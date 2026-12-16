@@ -1888,7 +1888,9 @@ window.__TMA_STATS = (function () {
 
     /* ── 방 나가기/들어가기 ── */
     function saveRoom() {
-      lsSet(K.room, { code: st.joined ? st.code : "", nick: st.nick, at: st.joined ? Date.now() : 0 });
+      const prev = ls(K.room, {}) || {};
+      /* 방 밖에서 닉네임만 바꿔도 '최근 방'은 남긴다(자동 입장은 하지 않음) */
+      lsSet(K.room, { code: st.joined ? st.code : String(prev.code || ""), nick: st.nick, at: st.joined ? Date.now() : 0 });
     }
     function inviteUrl(code) {
       try {
