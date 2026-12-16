@@ -328,12 +328,16 @@
   .room-btn.on .room-dot { display: grid; }
 
   .room-bar {
-    display: none; align-items: center; gap: 7px; padding: 5px 9px; border-radius: 11px;
+    position: relative; display: none; align-items: center; gap: 7px; padding: 5px 9px 9px; border-radius: 11px;
     background: linear-gradient(90deg, #0f766e 0%, #0e7490 100%);
     border: 1.5px solid #5eead4; color: #fff; cursor: pointer; font-size: 11px; font-weight: 800;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3); overflow: hidden;
   }
   .room-bar.on { display: flex; }
+  .room-bar .rm-cnt { font-size: 10.5px; white-space: nowrap; }
+  .room-bar .rm-goal-lbl { flex: 1; min-width: 0; text-align: right; font-size: 10.5px; white-space: nowrap; color: #fde047; overflow: hidden; text-overflow: ellipsis; }
+  .room-bar .rm-fill-line { position: absolute; left: 9px; right: 9px; bottom: 3.5px; height: 3px; border-radius: 999px; background: rgba(15,23,42,0.5); overflow: hidden; }
+  .room-bar .rm-fill-line > i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #fde047, #f59e0b); transition: width 0.3s ease; }
   .rm-code { font-family: var(--font-mono); font-size: 11px; font-weight: 900; letter-spacing: 1.5px;
     background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.45); padding: 1px 6px; border-radius: 999px; }
   .room-bar .rm-goal { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
@@ -2000,9 +2004,9 @@ window.__TMA_STATS = (function () {
       const goalN = nextM ? nextM.n : MILESTONES[MILESTONES.length - 1].n;
       const pct = Math.max(0, Math.min(100, Math.round((total / goalN) * 100)));
       bar.innerHTML = '<span class="rm-code">' + esc(st.code) + "</span>" +
-        '<span style="white-space:nowrap;">👥 ' + Math.max(1, count) + "명</span>" +
-        '<span class="rm-goal"><span class="rm-goal-top"><span>공동 ' + total + "주문</span><span>다음 " + goalN + "</span></span>" +
-        '<span class="rm-track"><span class="rm-fill" style="width:' + pct + '%"></span></span></span>';
+        '<span class="rm-cnt">👥 ' + Math.max(1, count) + "명</span>" +
+        '<span class="rm-goal-lbl">공동 ' + total + " / " + goalN + "주문</span>" +
+        '<span class="rm-fill-line"><i style="width:' + pct + '%"></i></span>';
       const dot = document.getElementById("roomDot");
       if (dot) dot.textContent = String(Math.max(1, count));
     }
