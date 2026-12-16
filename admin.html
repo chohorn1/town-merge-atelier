@@ -713,6 +713,8 @@
     $("#k-orders").innerHTML = orders.toLocaleString("ko-KR") + '<span class="u">건</span>';
     $("#k-ch").innerHTML = (maxCh || "–") + '<span class="u">CH</span>';
 
+    renderNovel(data.novel);
+
     const box = $("#rows");
     $("#list-meta").textContent = players.length ? players.length + "명 · 최근 접속순" : "";
     if (!players.length) {
@@ -732,8 +734,6 @@
         '<div class="when" title="' + esc(fmtTime(p.lastAt)) + '">' + esc(rel(p.lastAt)) + "</div>" +
         "</div>";
     }).join("");
-
-    renderNovel(data.novel);
   }
 
   /* ── 📖 AI 채팅 소설 탭 (요약 + 최근 친구) ── */
