@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>타운 머지 아틀리에</title>
+<style>
+  :root {
+    --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; min-height: 100%;
+    background: radial-gradient(circle at 50% 15%, #374151 0%, #1f2937 55%, #111827 100%);
+    font-family: var(--font-sans); overflow-x: hidden;
+  }
+  body {
+    display: flex; flex-direction: column; align-items: center;
+    padding: max(4px, env(safe-area-inset-top)) 2px calc(8px + env(safe-area-inset-bottom));
+  }
+  .app-shell { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 5px; }
+
+  @media (min-width: 800px) {
+    .app-shell {
+      max-width: 840px; display: grid; grid-template-columns: 1fr 310px;
+      grid-template-areas: "hud hud" "board orders" "bottom orders";
+      gap: 12px; align-items: start;
+    }
+    .top-hud { grid-area: hud; }
+    .board-frame { grid-area: board; }
+    .bottom-dock { grid-area: bottom; }
+    .orders-strip { grid-area: orders; flex-direction: column !important; }
+  }
+
+  /* Top HUD */
+  .top-hud { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 2px 4px; }
+  .avatar-wrap { position: relative; width: 46px; height: 46px; flex-shrink: 0; }
+  .avatar-ring {
+    width: 46px; height: 46px; border-radius: 50%;
+    background: linear-gradient(145deg, #f3d092, #b47b38); border: 2.5px solid #fef3c7;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.5); overflow: hidden; display: grid; place-items: center;
+  }
+  .lv-badge {
+    position: absolute; left: -2px; bottom: -2px; min-width: 20px; height: 16px; padding: 0 4px;
+    border-radius: 999px; background: #1e293b; border: 1.5px solid #fbbf24;
+    color: #fff; font-family: var(--font-mono); font-size: 10px; font-weight: 800; display: grid; place-items: center;
+  }
+  .hud-pills { display: flex; align-items: center; gap: 5px; flex: 1; justify-content: center; min-width: 0; }
+  .res-pill {
+    display: flex; align-items: center; gap: 4px;
+    background: linear-gradient(180deg, #4b5563, #334155); border: 1.5px solid #94a3b8;
+    border-radius: 999px; padding: 3px 7px 3px 5px; color: #fff;
+    font-family: var(--font-mono); font-size: 12px; font-weight: 800;
+    box-shadow: 0 2px 0 #1e293b, inset 0 1px 0 rgba(255,255,255,0.25); cursor: pointer; position: relative;
+  }
+  .res-plus {
+    width: 15px; height: 15px; border-radius: 50%;
+    background: linear-gradient(180deg, #4ade80, #16a34a); border: 1px solid #dcfce7;
+    color: #fff; font-size: 11px; font-weight: 900; display: grid; place-items: center;
+  }
+  .energy-tag {
+    position: absolute; bottom: -11px; left: 50%; transform: translateX(-50%);
+    font-size: 9px; color: #93c5fd; white-space: nowrap; font-weight: 700;
+  }
+  .cart-btn {
+    width: 40px; height: 40px; border-radius: 11px; border: 2px solid #ecfccb;
+    background: linear-gradient(180deg, #84cc16, #4d7c0f); box-shadow: 0 3px 0 #365314;
+    display: grid; place-items: center; cursor: pointer; flex-shrink: 0;
+  }
+  .cart-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #365314; }
+
+  /* Orders Strip */
+  .orders-strip { display: flex; gap: 6px; overflow-x: auto; padding: 6px 3px 4px; scrollbar-width: none; }
+  .orders-strip::-webkit-scrollbar { display: none; }
+
+  .order-card {
+    flex: 1 0 124px; background: linear-gradient(180deg, #fffdf9, #f3e6ce);
+    border: 2.5px solid #e5a93c; border-radius: 14px; padding: 6px 6px 5px;
+    display: flex; flex-direction: column; gap: 5px;
+    box-shadow: 0 3px 0 rgba(0,0,0,0.38); position: relative; cursor: pointer;
+    transition: transform 0.1s ease;
+  }
+  .order-card:active { transform: scale(0.97); }
+  .order-card.purple { border-color: #a855f7; }
+  .order-card.green { border-color: #22c55e; }
+  .order-card.ready {
+    background: linear-gradient(180deg, #f0fdf4, #bbf7d0);
+    border-color: #16a34a; box-shadow: 0 3px 0 #14532d, 0 0 14px rgba(34, 197, 94, 0.45);
+  }
+  .order-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+  .order-who { font-size: 11px; font-weight: 800; color: #3e2c14; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .order-badge {
+    min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+    background: linear-gradient(180deg, #fb923c, #ea580c); border: 1.5px solid #fff;
+    color: #fff; font-family: var(--font-mono); font-size: 10px; font-weight: 800; display: grid; place-items: center; flex-shrink: 0;
+  }
+  .order-reqs { display: flex; align-items: center; justify-content: center; gap: 5px; }
+  .order-req {
+    width: 44px; height: 44px; border-radius: 10px;
+    background: rgba(148, 163, 184, 0.22); border: 1.5px solid rgba(100, 116, 139, 0.35);
+    display: grid; place-items: center; padding: 2px; position: relative;
+  }
+  .order-req > svg, .order-req > img { width: 100%; height: 100%; transform: scale(1.08); }
+  .order-req.met { background: #86efac; border-color: #16a34a; }
+  .order-req .chk {
+    position: absolute; right: -4px; bottom: -4px; width: 15px; height: 15px; border-radius: 50%;
+    background: #16a34a; color: #fff; font-size: 10px; font-weight: 900; display: grid; place-items: center; border: 1.5px solid #fff;
+  }
+  .order-go-btn {
+    border: none; border-radius: 8px; padding: 4px 6px;
+    background: linear-gradient(180deg, #4ade80, #16a34a); color: #fff;
+    font-size: 11px; font-weight: 800; cursor: pointer; box-shadow: 0 2px 0 #14532d;
+  }
+  .order-hint { font-size: 9px; color: #785d3a; text-align: center; font-weight: 700; }
+
+  /* 7x9 Board */
+  .board-frame {
+    background: #7c8b9e; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 2px;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.5); position: relative;
+  }
+  .board-grid {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 1.5px;
+    background: #8e9cad; border-radius: 7px; padding: 1.5px; touch-action: none; position: relative;
+  }
+  .tile {
+    aspect-ratio: 1 / 1; border-radius: 5px; background: #bcc6d4;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -1px 0 rgba(0,0,0,0.08);
+    position: relative; display: grid; place-items: center; transition: transform 0.1s ease;
+  }
+  .tile.alt { background: #b1bccb; }
+  .tile.order-match {
+    background: linear-gradient(180deg, #a3e635 0%, #78c824 100%);
+    box-shadow: inset 0 0 0 1.5px #ecfccb, 0 0 6px rgba(132, 204, 22, 0.45);
+  }
+  .tile.locked { background: linear-gradient(180deg, #8693a4, #707d8e); box-shadow: inset 0 2px 5px rgba(0,0,0,0.35); }
+  .tile.selected { box-shadow: inset 0 0 0 2.5px #fde047, 0 0 10px rgba(253, 224, 71, 0.75); z-index: 3; }
+  .tile.merge-hint { box-shadow: inset 0 0 0 2.5px #38bdf8; animation: hintPulse 0.95s ease-in-out infinite; }
+  .tile.drop-over { transform: scale(1.06); box-shadow: inset 0 0 0 2.5px #fff; z-index: 4; }
+  @keyframes hintPulse { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.15); } }
+
+  .item-wrap {
+    width: 98%; height: 98%; display: grid; place-items: center; position: relative; pointer-events: none;
+    filter: drop-shadow(0 3px 3px rgba(15, 23, 42, 0.48));
+  }
+  .item-wrap > svg { width: 100%; height: 100%; transform: scale(1.12); }
+  .item-wrap > img { width: 100%; height: 100%; object-fit: contain; transform: scale(1.06); }
+  .item-wrap.pop { animation: popSpawn 0.26s cubic-bezier(0.22, 1.4, 0.36, 1); }
+  .item-wrap.merge { animation: mergeBoom 0.34s cubic-bezier(0.22, 1.4, 0.36, 1); }
+  .item-wrap.dim { opacity: 0.25; }
+  @keyframes popSpawn { 0% { transform: scale(0.25); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+  @keyframes mergeBoom { 0% { transform: scale(0.5); filter: brightness(1.4); } 60% { transform: scale(1.2); } 100% { transform: scale(1); filter: brightness(1); } }
+
+  .bolt-badge {
+    position: absolute; right: -1px; bottom: -1px; width: 15px; height: 15px; border-radius: 50%;
+    background: linear-gradient(180deg, #f472b6, #db2777); border: 1.5px solid #fff;
+    display: grid; place-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.5);
+  }
+  .bolt-badge.dormant { background: linear-gradient(180deg, #94a3b8, #64748b); }
+  .bolt-badge.cooldown { background: #1e293b; color: #fff; font-family: var(--font-mono); font-size: 8px; font-weight: 800; }
+
+  .lock-overlay { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(30, 41, 59, 0.28); border-radius: 5px; pointer-events: none; }
+
+  .drag-ghost {
+    position: fixed; left: 0; top: 0; width: 62px; height: 62px; pointer-events: none; z-index: 90;
+    display: none; place-items: center; filter: drop-shadow(0 12px 14px rgba(0,0,0,0.55)); will-change: transform;
+  }
+  .drag-ghost > svg { width: 100%; height: 100%; transform: scale(1.12); }
+  .drag-ghost > img { width: 100%; height: 100%; object-fit: contain; transform: scale(1.06); }
+
+  .fx-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 20; }
+  .float-txt {
+    position: absolute; font-family: var(--font-mono); font-size: 12px; font-weight: 900;
+    color: #fef08a; text-shadow: 0 2px 4px rgba(0,0,0,0.9); animation: floatUp 0.75s ease-out forwards; white-space: nowrap;
+  }
+  @keyframes floatUp { 0% { opacity: 0; transform: translate(-50%, 0); } 20% { opacity: 1; transform: translate(-50%, -8px); } 100% { opacity: 0; transform: translate(-50%, -28px); } }
+
+  /* Bottom Dock */
+  .bottom-dock { display: grid; grid-template-columns: 50px 1fr 50px; gap: 8px; align-items: center; padding: 8px 3px 0; position: relative; }
+  .chain-left, .chain-right { position: absolute; top: -4px; width: 10px; height: 14px; border-left: 3px dashed #cbd5e1; border-right: 3px dashed #94a3b8; pointer-events: none; }
+  .chain-left { left: 90px; } .chain-right { right: 90px; }
+  .dock-sq-btn {
+    width: 50px; height: 50px; border-radius: 13px; border: 2.5px solid #e2e8f0;
+    background: linear-gradient(180deg, #475569, #334155); display: grid; place-items: center;
+    cursor: pointer; position: relative; box-shadow: 0 4px 0 #1e293b;
+  }
+  .dock-sq-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #1e293b; }
+  .dock-sq-btn.blue { background: linear-gradient(180deg, #38bdf8, #0284c7); box-shadow: 0 4px 0 #075985; }
+  .inv-count {
+    position: absolute; right: -4px; top: -4px; min-width: 18px; height: 18px; border-radius: 999px;
+    background: #ef4444; border: 1.5px solid #fff; color: #fff; font-family: var(--font-mono);
+    font-size: 10px; font-weight: 800; display: grid; place-items: center; padding: 0 4px;
+  }
+  .wood-sign {
+    background: linear-gradient(180deg, #f9f1dc, #eddcb8); border: 2.5px solid #8a6c45;
+    border-radius: 12px; padding: 7px 10px; min-height: 54px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    box-shadow: 0 4px 0 #5c4529, inset 0 1px 0 #fff;
+  }
+  .sign-info { min-width: 0; flex: 1; }
+  .sign-title { font-size: 12px; font-weight: 800; color: #3e2c14; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sign-sub { font-size: 10px; color: #6b5335; margin-top: 1px; }
+  .sign-action {
+    border: none; border-radius: 8px; padding: 6px 10px; font-size: 11px; font-weight: 800; cursor: pointer; flex-shrink: 0;
+    background: linear-gradient(180deg, #f472b6, #db2777); color: #fff; box-shadow: 0 2px 0 #831843;
+  }
+  .sign-action.sell { background: linear-gradient(180deg, #fbbf24, #d97706); color: #1f1402; box-shadow: 0 2px 0 #92400e; }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.74); backdrop-filter: blur(4px);
+    z-index: 100; display: none; align-items: center; justify-content: center; padding: 14px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 400px; max-height: 84vh; background: #fffdf7;
+    border: 3px solid #8a6c45; border-radius: 18px; padding: 14px;
+    display: flex; flex-direction: column; gap: 10px; box-shadow: 0 20px 50px rgba(0,0,0,0.6); overflow: hidden;
+  }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; }
+  .modal-head h2 { margin: 0; font-size: 16px; color: #3e2c14; }
+  .modal-close {
+    width: 28px; height: 28px; border-radius: 8px; border: 1.5px solid #cbd5e1;
+    background: #f1f5f9; color: #334155; font-weight: 800; cursor: pointer;
+  }
+  .inv-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .inv-slot { aspect-ratio: 1 / 1; border-radius: 10px; background: #e2e8f0; border: 2px solid #cbd5e1; display: grid; place-items: center; cursor: pointer; }
+  .inv-slot > svg { width: 84%; height: 84%; }
+  .inv-slot > img { width: 84% !important; height: 84% !important; object-fit: contain; }
+  .shop-row { display: flex; align-items: center; justify-content: space-between; padding: 10px; border-radius: 12px; background: #f3e8d2; border: 1.5px solid #d6c3a1; }
+  .shop-buy { border: none; border-radius: 8px; padding: 6px 12px; background: linear-gradient(180deg, #4ade80, #16a34a); color: #fff; font-weight: 800; cursor: pointer; box-shadow: 0 2px 0 #14532d; }
+
+  /* Recipe / Merge Chain Modal */
+  .recipe-card {
+    background: #f5ebd1; border: 2px solid #d6c3a1; border-radius: 14px; padding: 10px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .recipe-head { display: flex; align-items: center; gap: 8px; }
+  .recipe-gen-pill {
+    display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 999px;
+    background: #fce7f3; border: 1.5px solid #ec4899; color: #9d174d; font-size: 11px; font-weight: 800;
+  }
+  .chain-row {
+    display: flex; align-items: center; gap: 4px; overflow-x: auto; padding: 4px 2px;
+  }
+  .chain-step {
+    flex: 0 0 54px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    padding: 4px; border-radius: 10px; background: #e2e8f0; border: 2px solid #cbd5e1; position: relative;
+  }
+  .chain-step.target {
+    background: #bbf7d0; border-color: #16a34a; box-shadow: 0 0 10px rgba(22, 163, 74, 0.35);
+  }
+  .chain-step > svg { width: 36px; height: 36px; }
+  .chain-step > img { width: 36px !important; height: 36px !important; object-fit: contain; }
+  .recipe-gen-pill > img { width: 18px !important; height: 18px !important; object-fit: contain; }
+  .avatar-ring > img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  .chain-step-lv { font-family: var(--font-mono); font-size: 9px; font-weight: 800; color: #334155; }
+  .chain-arrow { font-size: 12px; color: #8a6c45; font-weight: 900; flex-shrink: 0; }
+
+  /* Story Banner */
+  .story-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: linear-gradient(90deg, #312e81 0%, #4c1d95 60%, #701a75 100%);
+    border: 1.5px solid #c084fc; border-radius: 12px; padding: 6px 10px;
+    color: #fff; cursor: pointer; box-shadow: 0 3px 8px rgba(0,0,0,0.35);
+    transition: transform 0.1s ease;
+  }
+  .story-bar:active { transform: scale(0.985); }
+  .story-bar.claimable {
+    background: linear-gradient(90deg, #15803d 0%, #16a34a 55%, #ca8a04 100%);
+    border-color: #fde047; animation: hintPulse 1.1s ease-in-out infinite;
+  }
+  .story-left { display: flex; align-items: center; gap: 7px; min-width: 0; flex: 1; }
+  .story-ch-pill {
+    font-family: var(--font-mono); font-size: 10px; font-weight: 900;
+    background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.35);
+    padding: 2px 6px; border-radius: 999px; flex-shrink: 0;
+  }
+  .story-title-txt { font-size: 11px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .story-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .story-prog-pill {
+    font-family: var(--font-mono); font-size: 10px; font-weight: 800;
+    background: rgba(15,23,42,0.45); padding: 2px 7px; border-radius: 999px; color: #fde047;
+  }
+
+  /* Story & Perks Modal */
+  .story-dialogue {
+    background: linear-gradient(180deg, #fefce8, #fef3c7); border: 2px solid #eab308;
+    border-radius: 14px; padding: 11px 12px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .story-speaker { font-size: 11px; font-weight: 900; color: #92400e; display: flex; align-items: center; gap: 5px; }
+  .story-text { font-size: 12.5px; line-height: 1.55; color: #3e2c14; font-weight: 600; }
+  .story-quest-box {
+    background: #f1f5f9; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 9px 11px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .prog-track { width: 100%; height: 9px; border-radius: 999px; background: #cbd5e1; overflow: hidden; }
+  .prog-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #a855f7, #ec4899); transition: width 0.3s ease; }
+  .perk-card {
+    display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 11px;
+    border: 1.5px solid #cbd5e1; background: #f8fafc;
+  }
+  .perk-card.unlocked { background: #f0fdf4; border-color: #22c55e; }
+  .perk-icon { font-size: 18px; flex-shrink: 0; }
+  .perk-body { flex: 1; min-width: 0; }
+  .perk-name { font-size: 12px; font-weight: 800; color: #1e293b; }
+  .perk-desc { font-size: 10.5px; color: #475569; margin-top: 1px; }
+  .story-claim-btn {
+    border: none; border-radius: 12px; padding: 10px 14px; width: 100%;
+    background: linear-gradient(180deg, #4ade80, #16a34a); color: #fff;
+    font-size: 13px; font-weight: 900; cursor: pointer; box-shadow: 0 3px 0 #14532d;
+  }
+  .story-claim-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #14532d; }
+</style>
+</head>
+<body>
+
+<!-- Shared 3D Realistic Gradient & Lighting Definitions -->
+<svg style="position:absolute;width:0;height:0;overflow:hidden;" aria-hidden="true">
+  <defs>
+    <linearGradient id="gIceBlue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e0f2fe"/><stop offset="35%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0369a1"/>
+    </linearGradient>
+    <linearGradient id="gSteel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/><stop offset="50%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>
+    <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fef9c3"/><stop offset="40%" stop-color="#facc15"/><stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+    <linearGradient id="gWood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f59e0b"/><stop offset="55%" stop-color="#b45309"/><stop offset="100%" stop-color="#78350f"/>
+    </linearGradient>
+    <radialGradient id="gCream" cx="35%" cy="30%">
+      <stop offset="0%" stop-color="#ffffff"/><stop offset="60%" stop-color="#fef3c7"/><stop offset="100%" stop-color="#eab308"/>
+    </radialGradient>
+    <radialGradient id="gBerry" cx="35%" cy="30%">
+      <stop offset="0%" stop-color="#ffe4e6"/><stop offset="45%" stop-color="#f43f5e"/><stop offset="100%" stop-color="#881337"/>
+    </radialGradient>
+    <linearGradient id="gCrimson" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fca5a5"/><stop offset="40%" stop-color="#ef4444"/><stop offset="100%" stop-color="#7f1d1d"/>
+    </linearGradient>
+    <linearGradient id="gRoyalBlue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#bfdbfe"/><stop offset="45%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#1e3a8a"/>
+    </linearGradient>
+    <radialGradient id="gGlass" cx="35%" cy="30%">
+      <stop offset="0%" stop-color="#e0f2fe"/><stop offset="55%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0f172a"/>
+    </radialGradient>
+  </defs>
+</svg>
+
+<div class="app-shell">
+  <div class="top-hud">
+    <div class="avatar-wrap">
+      <div class="avatar-ring" id="avatarRing"></div>
+      <div class="lv-badge" id="lvBadge">1</div>
+    </div>
+    <div class="hud-pills">
+      <div class="res-pill" id="energyPill">
+        <span id="hudBolt"></span><span id="energyVal">100</span><span class="res-plus">+</span>
+        <span class="energy-tag" id="energyTimerTag">MAX</span>
+      </div>
+      <div class="res-pill" id="gemPill">
+        <span id="hudGem"></span><span id="gemVal">15</span><span class="res-plus">+</span>
+      </div>
+      <div class="res-pill">
+        <span id="hudStar"></span><span id="coinVal">3595</span>
+      </div>
+    </div>
+    <button class="cart-btn" id="shopBtn" type="button" title="상점"></button>
+  </div>
+
+  <div class="story-bar" id="storyBar">
+    <div class="story-left">
+      <span class="story-ch-pill" id="storyChPill">CH.1</span>
+      <span class="story-title-txt" id="storyTitleTxt">먼지 쌓인 첫 오픈</span>
+    </div>
+    <div class="story-right">
+      <span class="story-prog-pill" id="storyProgPill">0/3</span>
+    </div>
+  </div>
+
+  <div class="orders-strip" id="ordersStrip"></div>
+
+  <div class="board-frame">
+    <div class="board-grid" id="boardGrid"></div>
+    <div class="fx-layer" id="fxLayer"></div>
+  </div>
+
+  <div class="bottom-dock">
+    <div class="chain-left"></div>
+    <div class="chain-right"></div>
+    <button class="dock-sq-btn" id="invBtn" type="button" title="보관함">
+      <span id="invBoxIcon"></span><span class="inv-count" id="invCount">0</span>
+    </button>
+    <div class="wood-sign">
+      <div class="sign-info">
+        <div class="sign-title" id="signTitle">생성기(⚡)를 두 번 탭해 소환하세요!</div>
+        <div class="sign-sub" id="signSub">손님 카드를 누르면 제작 조합표가 열려요</div>
+      </div>
+      <div id="signBtnWrap"></div>
+    </div>
+    <button class="dock-sq-btn blue" id="helpBtn" type="button" title="도감"></button>
+  </div>
+</div>
+
+<div class="drag-ghost" id="dragGhost"></div>
+
+<div class="modal-backdrop" id="invModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2>📦 보관함 (최대 8개)</h2>
+      <button class="modal-close" id="invCloseBtn" type="button">✕</button>
+    </div>
+    <p style="margin:0;font-size:11px;color:#6b5335;">보드가 좁을 때 아이템을 잠시 보관하거나 꺼낼 수 있어요.</p>
+    <div class="inv-grid" id="invGrid"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="shopModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h2 id="shopModalTitle">🛒 아틀리에 상점</h2>
+      <button class="modal-close" id="shopCloseBtn" type="button">✕</button>
+    </div>
+    <div id="shopBody" style="display:flex;flex-direction:column;gap:8px;overflow-y:auto;"></div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════════════
+   이용 현황 기록 (선택) — Google Apps Script(UsageLogs)에 조용히 보낸다.
+   · 첫 진입 ev=visit (같은 탭 세션·같은 날 한 번만)
+   · 손님 주문 완료 ev=order · 챕터 클리어 ev=chapter
+   · 기록이 실패해도 게임 플레이에는 아무 영향이 없다.
+   · pid 는 tma_… 로 만들어 AI 소설 기록과 섞이지 않게 하고,
+     ua 칸에 app=tma|ch=..|ord=..|rf=..|dev=.. 를 담는다(160자 제한).
+   ══════════════════════════════════════════════════════════════════ */
+window.__TMA_STATS = (function () {
+  var ENDPOINT = "https://script.google.com/macros/s/AKfycbzWZlNqOqDPqt3GKF6Xr4hf9We1c5xZWTXER7AArmwE7S8RGSfpEuqgvpDqvThjXZke/exec";
+  var K = { pid: "tma_web_pid", ref: "tma_web_ref", ord: "tma_web_ord", day: "tma_web_day", sess: "tma_web_sess" };
+
+  function rd(store, k) { try { return store.getItem(k) || ""; } catch (e) { return ""; } }
+  function wr(store, k, v) { try { store.setItem(k, v); } catch (e) {} }
+  function ls(k) { return rd(window.localStorage, k); }
+  function lsSet(k, v) { wr(window.localStorage, k, v); }
+
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function dayKey() {
+    var d = new Date(Date.now() + 9 * 3600 * 1000);   /* 한국 시간 */
+    return d.getUTCFullYear() + "-" + pad(d.getUTCMonth() + 1) + "-" + pad(d.getUTCDate());
+  }
+
+  function pid() {
+    var v = ls(K.pid);
+    if (/^tma_[a-z0-9]{6,24}$/.test(v)) return v;
+    v = "tma_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    lsSet(K.pid, v);
+    return v;
+  }
+
+  function slug(v) {
+    return String(v == null ? "" : v).toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 24);
+  }
+  /* ?ref=… 로 들어오면 이 브라우저에 남겨 모든 기록에 rf= 로 따라붙게 한다 */
+  function ref() {
+    var stored = slug(ls(K.ref));
+    try {
+      var m = String(location.search || "").match(/[?&]ref=([A-Za-z0-9_%.-]{1,48})/);
+      if (m) {
+        var s = "";
+        try { s = slug(decodeURIComponent(m[1])); } catch (e) { s = slug(m[1]); }
+        if (s) { lsSet(K.ref, s); stored = s; }
+      }
+    } catch (e) {}
+    return stored;
+  }
+
+  /* 긴 User-Agent 대신 사람이 읽는 기기명 (예: iPhone · Safari) */
+  function device() {
+    var ua = navigator.userAgent || "";
+    var os = "";
+    if (/iPhone|iPod/.test(ua)) os = "iPhone";
+    else if (/iPad/.test(ua)) os = "iPad";
+    else if (/Android/.test(ua)) os = "Android";
+    else if (/Windows/.test(ua)) os = "Windows";
+    else if (/CrOS/.test(ua)) os = "ChromeOS";
+    else if (/Macintosh|Mac OS X/.test(ua)) os = "Mac";
+    else if (/Linux/.test(ua)) os = "Linux";
+    var br = "";
+    if (/SamsungBrowser/.test(ua)) br = "Samsung Internet";
+    else if (/Whale/.test(ua)) br = "Whale";
+    else if (/Edg\//.test(ua)) br = "Edge";
+    else if (/OPR\/|Opera/.test(ua)) br = "Opera";
+    else if (/FxiOS|Firefox/.test(ua)) br = "Firefox";
+    else if (/CriOS|Chrome\//.test(ua)) br = "Chrome";
+    else if (/Safari/.test(ua)) br = "Safari";
+    if (os && br) return os + " · " + br;
+    return os || br || "기기 정보 없음";
+  }
+
+  /* 게임이 저장해 둔 값 (없으면 1챕터 / 0건) */
+  function chapterNow() {
+    try {
+      var v = JSON.parse(ls("tma_chapter_v1"));
+      if (isFinite(v) && v > 0) return Math.round(v);
+    } catch (e) {}
+    return 1;
+  }
+  function ordersNow() {
+    var n = Number(ls(K.ord));
+    return isFinite(n) && n > 0 ? Math.round(n) : 0;
+  }
+  function uaStr(ch) {
+    var parts = ["app=tma", "ch=" + ch, "ord=" + ordersNow()];
+    var r = ref();
+    if (r) parts.push("rf=" + r);
+    parts.push("dev=" + device());
+    return parts.join("|").slice(0, 160);
+  }
+
+  function send(ev, ch, title) {
+    try {
+      if (!ENDPOINT) return;
+      var body = JSON.stringify({
+        playerId: pid(),
+        heroName: device(),
+        heroGender: "",
+        worldId: "atelier",                 /* 한 사람 = 한 행 */
+        worldTitle: ("CH." + ch + " " + String(title || "")).replace(/\s+/g, " ").trim().slice(0, 80),
+        partnerName: "",
+        affection: ordersNow(),             /* 누적 주문 완료 */
+        turn: ch,                           /* 현재 챕터 */
+        endings: "",
+        event: ev,
+        reqCode: "",
+        mind: 0,
+        ua: uaStr(ch)
+      });
+      if (navigator.sendBeacon) {
+        var blob = new Blob([body], { type: "text/plain;charset=UTF-8" });
+        if (navigator.sendBeacon(ENDPOINT, blob)) return;
+      }
+      fetch(ENDPOINT, {
+        method: "POST",
+        mode: "no-cors",
+        keepalive: true,
+        headers: { "Content-Type": "text/plain;charset=UTF-8" },
+        body: body
+      }).catch(function () { /* 조용히 무시 */ });
+    } catch (e) { /* 통계 전송 실패는 앱 동작에 영향 없음 */ }
+  }
+
+  return {
+    /* 첫 진입 — 같은 탭 세션과 같은 날에는 한 번만 */
+    visit: function (ch, title) {
+      try {
+        ch = ch || chapterNow();
+        if (rd(window.sessionStorage, K.sess) === "1") return;
+        wr(window.sessionStorage, K.sess, "1");
+        if (ls(K.day) === dayKey()) return;
+        lsSet(K.day, dayKey());
+        send("visit", ch, title);
+      } catch (e) {}
+    },
+    /* 주문 완료 — 누적 주문 수를 하나 올려 보낸다 */
+    order: function (ch, title) {
+      try {
+        ch = ch || chapterNow();
+        lsSet(K.ord, String(ordersNow() + 1));
+        send("order", ch, title);
+      } catch (e) {}
+    },
+    /* 챕터 클리어(보상 받고 다음 화로) */
+    chapter: function (ch, title) {
+      try { send("chapter", ch || chapterNow(), title); } catch (e) {}
+    },
+    /* 콘솔에서 확인용 */
+    debug: function () {
+      return { pid: pid(), ref: ref(), device: device(), ch: chapterNow(), orders: ordersNow(), ua: uaStr(chapterNow()) };
+    }
+  };
+})();
+</script>
+
+<script>
+(() => {
+  const COLS = 7, ROWS = 9, TOTAL = COLS * ROWS;
+  const MAX_ENERGY = 100;
+  const ENERGY_REGEN_MS = 10000;
+
+  // High-Detail 3D Shaded Realistic Vector Sprites
+  const ICON_ASSETS = new Set([
+    'g_art_1','g_art_2','g_art_3','g_art_4','art_1','art_2','art_3','art_4','art_5','art_6',
+    'g_ice_1','g_ice_2','g_ice_3','g_ice_4','ice_1','ice_2','ice_3','ice_4','ice_5','ice_6',
+    'g_cam_1','g_cam_2','g_cam_3','g_cam_4','cam_1','cam_2','cam_3','cam_4','cam_5','cam_6',
+    'g_kit_1','g_kit_2','g_kit_3','g_kit_4','kit_1','kit_2','kit_3','kit_4','kit_5','kit_6',
+    'star_1','star_2','star_3','bolt_1','bolt_2','bolt_3'
+  ]);
+  function itemSVG(c, lv, s = 48) {
+    const k = `${c}:${lv}`;
+    if (ICON_ASSETS.has(`${c}_${lv}`)) {
+      return `<img src="assets/${c}_${lv}.png" alt="" draggable="false" style="width:100%;height:100%;object-fit:contain;pointer-events:none;">`;
+    }
+    switch (k) {
+      case 'g_ice:1':
+        return `<svg width="${s}" height="${s}" viewBox="0 0 64 64"><ellipse cx="32" cy="54" rx="16" ry="4.5" fill="rgba(0,0,0,0.28)"/><path d="M16,22 L20,51 Q32,56 44,51 L48,22 Z" fill="url(#gIceBlue)" stroke="#1e293b" stroke-width="2.2"/><ellipse cx="32" cy="22" rx="16" ry="5" fill="url(#gSteel)" stroke="#1e293b" stroke-width="2"/><path d="M27,10 L37,10 L34,22 L30,22 Z" fill="url(#gSteel)" stroke="#1e293b" stroke-width="1.8"/><path d="M21,28 L23,46" stroke="rgba(255,255,255,0.55)" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+      case 'g_ice:2':
+        return `<svg width="${s}" height="${s}" viewBox="0 0 64 64"><ellipse cx="32" cy="54" rx="18" ry="4.5" fill="rgba(0,0,0,0.28)"/><rect x="15" y="23" width="34" height="30" rx="7" fill="url(#gIceBlue)" stroke="#1e293b" stroke-width="2.2"/><rect x="19" y="11" width="26" height="14" rx="6" fill="url(#gSteel)" stroke="#1e293b" stroke-width="2"/><circle cx="32" cy="38" r="8" fill="#fff" stroke="#1e293b" stroke-width="2"/><path d="M29,38 L35,38 M32,35 L32,41" stroke="#0284c7" stroke-width="2.5" stroke-linecap="round"/><path d="M19,27 L19,47" stroke="rgba(255,255,255,0.45)" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+      case 'g_ice:3':
+        return `<svg width="${s}" height="${s}" viewBox="0 0 64 64"><ellipse cx="32" cy="56" rx="22" ry="4.5" fill="rgba(0,0,0,0.3)"/><rect x="12" y="19" width="40" height="34" rx="8" fill="url(#gIceBlue)" stroke="#1e293b" stroke-width="2.2"/><rect x="16" y="8" width="32" height="14" rx="6" fill="url(#gSteel)" stroke="#1e293b" stroke-width="2"/><rect x="18" y="26" width="28" height="19" rx="5" fill="#e0f2fe" stroke="#0f172a" stroke-width="1.8"/><path d="M26,35.5 H38 M32,29.5 V41.5 M28,31.5 L36,39.5 M36,31.5 L28,39.5" stroke="#0284c7" stroke-width="2.2" stroke-linecap="round"/><rect x="9" y="49" width="46" height="7" rx="3.5" fill="url(#gSteel)" stroke="#1e293b" stroke-width="2"/></svg>`;
+      case 'g_ice:4':
+        return `<svg width="${s}" height="${s}" viewBox="0 0 64 64"><ellipse cx="32" cy="57" rx="23" ry="4.5" fill="rgba(0,0,0,0.32)"/><rect x="11" y="17" width="42" height="35" rx="9" fill="url(#gRoyalBlue)" stroke="#1e293b" stroke-width="2.2"/><path d="M15,17 Q32,4 49,17 Z" fill="url(#gGold)" stroke="#1e293b" stroke-width="2"/><rect x="17" y="24" width="30" height="20" rx="5" fill="url(#gSteel)" stroke="#0f172a" stroke-width="1.8"/><path d="M25,34 H39 M32,27 V41 M27,29 L37,39 M37,29 L27,39" stroke="#0284c7" stroke-width="2.4" stroke-linecap="round"/><rect x="9" y="49" width="46" height="7" rx="3.5" fill="url(#gGold)" stroke="#1e293b" stroke-width="2"/></svg>`;
+
+      case 'ice:1':
+        return `<svg width="${s}" height="${s}" viewBox="0 0 64 64"><ellipse cx="32" cy="56" rx="13" ry="3.5" fill="rgba(0,0,0,0.25)"/><path d="M20,34 L44,34 L39,54 Q32,57 25,54 Z" fill="url(#gBerry)" stroke="#1e293b" stroke-width="2.2"/><circle cx="32" cy="26" r="13" fill="url(#gCream)" stroke="#1e293b" stroke-width="2.2"/><path d="M23,23 Q32,16 41,23" fill="none" stroke="#f43f5e" stroke-width="4" stroke-linecap="round"/><circle cx="27" cy="20" r="3" fill="rgba(255,255,255,0.75)"/></svg>`;
+      case 'ice:2':
+        return `<svg width="${s}" height="${s}" viewBox="0 0 64 64"><ellipse cx="32" cy="56" rx="15" ry="3.5" fill="rgba(0,0,0,0.28)"/><path d="M18,32 L46,32 L40,54 Q32,57 24,54 Z" fill="url(#gBerry)" stroke="#1e293b" stroke-width="2.2"/><path d="M21,39 L43,39 M23,46 L41,46" stroke="rgba(255,255,255,0.5)" stroke-width="2"/><circle cx="26" cy="26" r="10.5" fill="url(#gCream)" stroke="#1e293b" stroke-width="2"/><circle cx="38" cy="25" r="10.5" fill="url(#gBerry)" stroke="#1e293b" stroke-width="2"/><circle cx="32" cy="14" r="5" fill="url(#gCrimson)" stroke="#1e293b" stroke-width="1.8"/><circle cx="30" cy="12" r="1.6" fill="#fff"/></svg>`;
+      case 'ice:3':
+        return `<svg width="${s}" height="${s}" viewBox="0 0 64 64"><ellipse cx="32" cy="57" rx="16" ry="3.5" fill="rgba(0,0,0,0.28)"/><path d="M19,32 L45,32 L38,50 L26,50 Z" fill="url(#gSteel)" stroke="#1e293b" stroke-width="2.2"/><rect x="23" y="50" width="18" height="6" rx="3" fill="url(#gSteel)" stroke="#1e293b" stroke-width="2"/><circle cx="32" cy="26" r="13.5" fill="url(#gCream)" stroke="#1e293b" stroke-width="2.2"/><path d="M21,23 Q32,14 43,23" fill="none" stroke="#db2777" stroke-width="4.5" stroke-linecap="round"/><circle cx="32" cy="12" r="4.8" fill="url(#gCrimson)" stroke="#1e293b" stroke-width="1.8"/><rect x="38" y="9" width="4.5" height="17" rx="2" transform="rotate(20 38 9)" fill="url(#gWood)" stroke="#1e293b" stroke-width="1.5"/></svg>`;
+      case 'ice:4':
+        return `<svg width="${s}" height="${s}" viewBox="0 0 64 64"><rect x="13" y="41" width="38" height="13" rx="4" fill="url(#gBerry)" stroke="#1e293b" stroke-width="2.2"/><rect x="17" y="27" width="30" height="14" rx="4" fill="url(#gCream)" stroke="#1e293b" stroke-width="2.2"/><circle cx="25" cy="22" r="6" fill="url(#gCrimson)" stroke="#1e293b" stroke-width="1.8"/><circle cx="39" cy="22" r="6" fill="url(#gIceBlue)" stroke="#1e293b" stroke-width="1.8"/><circle cx="32" cy="15" r="6" fill="url(#gCream)" stroke="#1e293b" stroke-width="1.8"/></svg>`;
+      case 'ice:5':
+        return `<svg width="${s}" height="${s}" viewBox="0 0 64 64"><rect x="11" y="40" width="42" height="14" rx="4" fill="url(#gCream)" stroke="#1e293b" stroke-width="2.2"/><rect x="16" y="26" width="32" height="14" rx="4" fill="url(#gBerry)" stroke="#1e293b" stroke-width="2.2"/><rect x="21" y="14" width="22" height="12" rx="3" fill="url(#gCream)" stroke="#1e293b" stroke-width="2"/><circle cx="32" cy="9" r="4.5" fill="url(#gCrimson)" stroke="#1e293b" stroke-width="1.8"/></svg>`;
+      case 'ice:6':
+        return `<svg width="${s}" height="${s}" viewBox="0 0 64 64"><path d="M13,42 L51,42 L45,55 L19,55 Z" fill="url(#gGold)" stroke="#1e293b" stroke-width="2.2"/><circle cx="32" cy="28" r="15" fill="url(#gCream)" stroke="#1e293b" stroke-width="2.2"/><path d="M21,22 L27,11 L32,18 L37,11 L43,22 Z" fill="url(#gGold)" stroke="#1e293b" stroke-width="2"/></svg>`;
+
+      case 'g_art:1':
+        return `<svg width="${s}" height="${s}" viewBox="0 0 64 64"><rect x="14" y="10" width="36" height="44" rx="5" fill="url(#gCream)" stroke="#1e293b" stroke-width="2.2"/><rect x="14" y="10" width="9" height="44" rx="2" fill="url(#gWood)" stroke="#1e293b" stroke-width="2"/><circle cx="36" cy="31" r="9" fill="url(#gRoyalBlue)" stroke="#1e293b" stroke-width="2"/></svg>`;
+      case 'g_art:2':
+        return `<svg width="${s}" height="${s}" viewBox="0 0 64 64"><rect x="11" y="21" width="42" height="32" rx="6" fill="url(#gIceBlue)" stroke="#1e293b" stroke-width="2.2"/><rect x="17" y="10" width="7" height="17" rx="2" fill="url(#gCrimson)" stroke="#1e293b" stroke-width="1.8"/><rect x="28" y="8" width="7" height="19" rx="2" fill="url(#gGold)" stroke="#1e293b" stroke-width="1.8"/><rect x="39" y="11" width="7" height="16" rx="2" fill="url(#gRoyalBlue)" stroke="#1e293b" stroke-width="1.8"/></svg>`;
+      case 'g_art:3':
+        return `<svg width="${s}" height="${s}" viewBox="0 0 64 64"><ellipse cx="32" cy="35" rx="23" ry="18" fill="url(#gWood)" stroke="#1e293b" stroke-width="2.2"/><circle cx="21" cy="28" r="5" fill="url(#gCrimson)" stroke="#1e293b" stroke-width="1.6"/><circle cx="33" cy="23" r="5" fill="url(#gGold)" stroke="#1e293b" stroke-width="1.6"/><circle cx="44" cy="31" r="5" fill="url(#gRoyalBlue)" stroke="#1e293b" stroke-width="1.6"/><circle cx="36" cy="43" r="5" fill="url(#gBerry)" stroke="#1e293b" stroke-width="1.6"/><circle cx="19" cy="41" r="4" fill="#1e293b"/></svg>`;
+      case 'g_art:4':
+        return `<svg width="${s}" height="${s}" viewBox="0 0 64 64"><rect x="10" y="22" width="44" height="31" rx="6" fill="url(#gWood)" stroke="#1e293b" stroke-width="2.2"/><rect x="16" y="11" width="10" height="16" rx="2" fill="url(#gBerry)" stroke="#1e293b" stroke-width="1.8"/><rect x="28" y="8" width="8" height="19" rx="2" fill="url(#gGold)" stroke="#1e293b" stroke-width="1.8"/><rect x="38" y="12" width="10" height="15" rx="2" fill="url(#gIceBlue)" stroke="#1e293b" stroke-width="1.8"/><rect x="14" y="29" width="36" height="18" rx="3" fill="url(#gCream)" stroke="#1e293b" stroke-width="1.8"/></svg>`;
+
+      case 'art:1':
+        return `<svg width="${s}" height="${s}" viewBox="0 0 64 64"><rect x="18" y="19" width="28" height="33" rx="4" transform="rotate(-15 32 36)" fill="url(#gCrimson)" stroke="#1e293b" stroke-width="2.2"/><rect x="26" y="9" width="12" height="10" rx="2" transform="rotate(-15 32 14)" fill="url(#gSteel)" stroke="#1e293b" stroke-width="1.8"/><path d="M23,28 L27,44" stroke="rgba(255,255,255,0.45)" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+      case 'art:2':
+        return `<svg width="${s}" height="${s}" viewBox="0 0 64 64"><rect x="11" y="14" width="42" height="36" rx="5" fill="url(#gRoyalBlue)" stroke="#1e293b" stroke-width="2.2"/><rect x="16" y="19" width="32" height="26" rx="3" fill="#f8fafc" stroke="#1e293b" stroke-width="1.8"/><circle cx="27" cy="29" r="5" fill="url(#gGold)"/><path d="M17,43 L28,32 L36,40 L46,29 L46,43 Z" fill="#10b981"/></svg>`;
+      case 'art:3':
+        return `<svg width="${s}" height="${s}" viewBox="0 0 64 64"><rect x="9" y="15" width="46" height="34" rx="4" fill="url(#gWood)" stroke="#1e293b" stroke-width="2.2"/><rect x="15" y="21" width="34" height="22" fill="url(#gIceBlue)" stroke="#1e293b" stroke-width="1.8"/><path d="M15,35 Q25,27 33,35 T49,33 L49,43 L15,43 Z" fill="url(#gRoyalBlue)"/><circle cx="40" cy="27" r="4" fill="#fef08a"/></svg>`;
+      case 'art:4':
+        return `<svg width="${s}" height="${s}" viewBox="0 0 64 64"><path d="M23,10 L41,10 L38,18 C49,24 49,45 38,54 L26,54 C15,45 15,24 26,18 Z" fill="url(#gBerry)" stroke="#1e293b" stroke-width="2.2"/><path d="M21,32 Q32,26 43,32 Q32,38 21,32 Z" fill="url(#gRoyalBlue)" stroke="#1e293b" stroke-width="1.5"/><path d="M24,22 L22,42" stroke="rgba(255,255,255,0.45)" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+      case 'art:5':
+        return `<svg width="${s}" height="${s}" viewBox="0 0 64 64"><path d="M22,10 L42,10 L39,18 C50,24 50,45 39,54 L25,54 C14,45 14,24 25,18 Z" fill="url(#gRoyalBlue)" stroke="#1e293b" stroke-width="2.2"/><polygon points="24,28 32,21 40,28 36,39 28,39" fill="url(#gGold)" stroke="#1e293b" stroke-width="1.6"/></svg>`;
+      case 'art:6':
+        return `<svg width="${s}" height="${s}" viewBox="0 0 64 64"><rect x="10" y="12" width="44" height="40" rx="5" fill="url(#gGold)" stroke="#1e293b" stroke-width="2.2"/><rect x="16" y="18" width="32" height="28" fill="url(#gRoyalBlue)" stroke="#1e293b" stroke-width="1.8"/><circle cx="32" cy="30" r="8" fill="url(#gCream)"/><path d="M22,42 L32,32 L42,42 Z" fill="url(#gGold)"/></svg>`;
+
+      case 'g_cam:1':
+        return `<svg width="${s}" height="${s}" viewBox="0 0 64 64"><rect x="13" y="13" width="38" height="40" rx="4" fill="url(#gSteel)" stroke="#1e293b" stroke-width="2.2"/><rect x="18" y="18" width="28" height="23" fill="url(#gBerry)" stroke="#1e293b" stroke-width="1.8"/></svg>`;
+      case 'g_cam:2':
+        return `<svg width="${s}" height="${s}" viewBox="0 0 64 64"><rect x="11" y="18" width="42" height="31" rx="7" fill="url(#gIceBlue)" stroke="#1e293b" stroke-width="2.2"/><circle cx="32" cy="33.5" r="10.5" fill="url(#gSteel)" stroke="#1e293b" stroke-width="2"/><circle cx="32" cy="33.5" r="6.5" fill="url(#gGlass)"/><circle cx="29" cy="30" r="2" fill="#fff"/><rect x="41" y="21" width="7" height="5" rx="1.5" fill="url(#gGold)"/></svg>`;
+      case 'g_cam:3':
+        return `<svg width="${s}" height="${s}" viewBox="0 0 64 64"><circle cx="24" cy="20" r="9.5" fill="url(#gIceBlue)" stroke="#1e293b" stroke-width="2.2"/><circle cx="40" cy="20" r="9.5" fill="url(#gIceBlue)" stroke="#1e293b" stroke-width="2.2"/><rect x="13" y="27" width="35" height="23" rx="6" fill="url(#gRoyalBlue)" stroke="#1e293b" stroke-width="2.2"/><polygon points="48,32 58,26 58,49 48,43" fill="url(#gSteel)" stroke="#1e293b" stroke-width="2"/><circle cx="29" cy="38" r="5.5" fill="url(#gGlass)" stroke="#fff" stroke-width="1.5"/></svg>`;
+      case 'g_cam:4':
+        return `<svg width="${s}" height="${s}" viewBox="0 0 64 64"><circle cx="22" cy="18" r="10" fill="url(#gGold)" stroke="#1e293b" stroke-width="2.2"/><circle cx="42" cy="18" r="10" fill="url(#gGold)" stroke="#1e293b" stroke-width="2.2"/><rect x="12" y="26" width="36" height="24" rx="6" fill="url(#gRoyalBlue)" stroke="#1e293b" stroke-width="2.2"/><polygon points="48,31 58,25 58,49 48,43" fill="url(#gGold)" stroke="#1e293b" stroke-width="2"/><circle cx="30" cy="38" r="6" fill="url(#gGlass)" stroke="#fff" stroke-width="1.5"/></svg>`;
+
+      case 'cam:1':
+        return `<svg width="${s}" height="${s}" viewBox="0 0 64 64"><rect x="12" y="14" width="37" height="37" rx="4" transform="rotate(-8 32 32)" fill="url(#gSteel)" stroke="#1e293b" stroke-width="2.2"/><rect x="17" y="19" width="27" height="21" transform="rotate(-8 32 32)" fill="url(#gIceBlue)" stroke="#1e293b" stroke-width="1.8"/></svg>`;
+      case 'cam:2':
+        return `<svg width="${s}" height="${s}" viewBox="0 0 64 64"><rect x="14" y="12" width="36" height="40" rx="4" fill="url(#gWood)" stroke="#1e293b" stroke-width="2.2"/><rect x="19" y="17" width="26" height="30" fill="url(#gCream)" stroke="#1e293b" stroke-width="1.8"/><circle cx="32" cy="28" r="6.5" fill="url(#gBerry)"/></svg>`;
+      case 'cam:3':
+        return `<svg width="${s}" height="${s}" viewBox="0 0 64 64"><circle cx="32" cy="32" r="21" fill="url(#gRoyalBlue)" stroke="#1e293b" stroke-width="2.2"/><circle cx="32" cy="32" r="6" fill="#1e293b"/><circle cx="32" cy="19" r="4.2" fill="url(#gSteel)" stroke="#1e293b" stroke-width="1.5"/><circle cx="32" cy="45" r="4.2" fill="url(#gSteel)" stroke="#1e293b" stroke-width="1.5"/><circle cx="19" cy="32" r="4.2" fill="url(#gSteel)" stroke="#1e293b" stroke-width="1.5"/><circle cx="45" cy="32" r="4.2" fill="url(#gSteel)" stroke="#1e293b" stroke-width="1.5"/></svg>`;
+      case 'cam:4':
+        return `<svg width="${s}" height="${s}" viewBox="0 0 64 64"><rect x="9" y="18" width="46" height="28" rx="4" fill="url(#gSteel)" stroke="#1e293b" stroke-width="2.2"/><rect x="15" y="23" width="34" height="12" rx="2" fill="#f8fafc" stroke="#1e293b" stroke-width="1.8"/><circle cx="24" cy="29" r="3.2" fill="#1e293b"/><circle cx="40" cy="29" r="3.2" fill="#1e293b"/><polygon points="18,46 46,46 42,39 22,39" fill="#334155"/></svg>`;
+      case 'cam:5':
+        return `<svg width="${s}" height="${s}" viewBox="0 0 64 64"><rect x="11" y="22" width="42" height="24" rx="5" fill="#1e293b" stroke="#e2e8f0" stroke-width="2"/><circle cx="24" cy="34" r="6.5" fill="url(#gGlass)"/><circle cx="40" cy="34" r="6.5" fill="url(#gGlass)"/></svg>`;
+      case 'cam:6':
+        return `<svg width="${s}" height="${s}" viewBox="0 0 64 64"><path d="M20,13 L44,13 L40,34 Q32,42 24,34 Z" fill="url(#gGold)" stroke="#1e293b" stroke-width="2.2"/><rect x="28" y="36" width="8" height="12" fill="url(#gWood)" stroke="#1e293b" stroke-width="1.8"/><rect x="19" y="48" width="26" height="6" rx="2" fill="#78350f" stroke="#1e293b" stroke-width="2"/></svg>`;
+
+      case 'g_kit:1':
+        return `<svg width="${s}" height="${s}" viewBox="0 0 64 64"><rect x="20" y="11" width="24" height="42" rx="12" fill="none" stroke="#cbd5e1" stroke-width="6.5"/><rect x="20" y="11" width="24" height="42" rx="12" fill="none" stroke="#1e293b" stroke-width="2"/><rect x="38" y="24" width="8" height="16" rx="2" fill="url(#gCrimson)" stroke="#1e293b" stroke-width="1.8"/></svg>`;
+      case 'g_kit:2':
+        return `<svg width="${s}" height="${s}" viewBox="0 0 64 64"><rect x="18" y="18" width="28" height="28" rx="4" fill="url(#gCrimson)" stroke="#1e293b" stroke-width="2.2"/><rect x="14" y="11" width="36" height="8" rx="3" fill="url(#gGold)" stroke="#1e293b" stroke-width="1.8"/><rect x="14" y="45" width="36" height="8" rx="3" fill="url(#gGold)" stroke="#1e293b" stroke-width="1.8"/></svg>`;
+      case 'g_kit:3':
+      case 'g_kit:4':
+        return `<svg width="${s}" height="${s}" viewBox="0 0 64 64"><rect x="10" y="18" width="44" height="34" rx="8" fill="url(#gCrimson)" stroke="#1e293b" stroke-width="2.2"/><path d="M24,18 V12 H40 V18" fill="none" stroke="#1e293b" stroke-width="4"/><rect x="16" y="28" width="32" height="14" rx="3" fill="url(#gCream)" stroke="#1e293b" stroke-width="1.8"/><path d="M29,35 H35 M32,32 V38" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/></svg>`;
+      case 'kit:1':
+        return `<svg width="${s}" height="${s}" viewBox="0 0 64 64"><circle cx="32" cy="34" r="18" fill="url(#gGold)" stroke="#1e293b" stroke-width="2.2"/><circle cx="32" cy="34" r="12" fill="#f8fafc" stroke="#1e293b" stroke-width="1.8"/><polygon points="32,23 36,34 32,45 28,34" fill="url(#gCrimson)"/></svg>`;
+      case 'kit:2':
+        return `<svg width="${s}" height="${s}" viewBox="0 0 64 64"><rect x="22" y="14" width="20" height="36" rx="5" fill="url(#gGold)" stroke="#1e293b" stroke-width="2.2"/><rect x="26" y="22" width="12" height="16" fill="url(#gCream)" stroke="#1e293b" stroke-width="1.8"/></svg>`;
+      case 'kit:3':
+        return `<svg width="${s}" height="${s}" viewBox="0 0 64 64"><rect x="14" y="18" width="14" height="28" rx="4" fill="#334155" stroke="#1e293b" stroke-width="2.2"/><rect x="36" y="18" width="14" height="28" rx="4" fill="#334155" stroke="#1e293b" stroke-width="2.2"/><rect x="28" y="26" width="8" height="10" fill="url(#gSteel)" stroke="#1e293b" stroke-width="1.8"/><circle cx="21" cy="46" r="5" fill="url(#gGlass)" stroke="#1e293b" stroke-width="1.8"/><circle cx="43" cy="46" r="5" fill="url(#gGlass)" stroke="#1e293b" stroke-width="1.8"/></svg>`;
+      case 'kit:4':
+      case 'kit:5':
+      case 'kit:6':
+        return `<svg width="${s}" height="${s}" viewBox="0 0 64 64"><rect x="12" y="22" width="40" height="28" rx="6" fill="url(#gWood)" stroke="#1e293b" stroke-width="2.2"/><rect x="12" y="22" width="40" height="12" rx="4" fill="url(#gGold)" stroke="#1e293b" stroke-width="2.2"/><rect x="28" y="29" width="8" height="10" rx="2" fill="url(#gCream)" stroke="#1e293b" stroke-width="1.8"/></svg>`;
+
+      case 'star:1':
+        return `<svg width="${s}" height="${s}" viewBox="0 0 64 64"><polygon points="32,7 39,23 56,25 43,36 47,53 32,44 17,53 21,36 8,25 25,23" fill="url(#gGold)" stroke="#78350f" stroke-width="2.2" stroke-linejoin="round"/><polygon points="32,12 36,24 48,26 39,34 41,45 32,39" fill="rgba(255,255,255,0.45)"/></svg>`;
+      case 'star:2':
+        return `<svg width="${s}" height="${s}" viewBox="0 0 64 64"><polygon points="24,14 29,25 41,26 32,34 34,46 24,40 14,46 16,34 7,26 19,25" fill="url(#gWood)" stroke="#78350f" stroke-width="2"/><polygon points="40,20 45,31 57,32 48,40 50,52 40,46 30,52 32,40 23,32 35,31" fill="url(#gGold)" stroke="#78350f" stroke-width="2"/></svg>`;
+      case 'star:3':
+        return `<svg width="${s}" height="${s}" viewBox="0 0 64 64"><rect x="12" y="28" width="40" height="24" rx="5" fill="url(#gWood)" stroke="#1e293b" stroke-width="2.2"/><polygon points="32,8 38,20 51,22 41,31 44,44 32,37 20,44 23,31 13,22 26,20" fill="url(#gGold)" stroke="#78350f" stroke-width="2"/></svg>`;
+      case 'bolt:1':
+        return `<svg width="${s}" height="${s}" viewBox="0 0 64 64"><polygon points="36,8 16,35 30,35 26,56 48,27 33,27" fill="url(#gIceBlue)" stroke="#1e293b" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
+      case 'bolt:2':
+      case 'bolt:3':
+        return `<svg width="${s}" height="${s}" viewBox="0 0 64 64"><polygon points="30,8 12,35 25,35 21,54 41,27 28,27" fill="url(#gRoyalBlue)" stroke="#1e293b" stroke-width="2"/><polygon points="42,12 24,39 37,39 33,58 53,31 40,31" fill="url(#gIceBlue)" stroke="#1e293b" stroke-width="2"/></svg>`;
+    }
+    return `<svg width="${s}" height="${s}" viewBox="0 0 64 64"><circle cx="32" cy="32" r="20" fill="url(#gSteel)" stroke="#1e293b" stroke-width="2.2"/></svg>`;
+  }
+
+  document.getElementById('avatarRing').innerHTML = `<img src="assets/avatar.png" alt="" draggable="false" style="width:100%;height:100%;object-fit:cover;pointer-events:none;">`;
+  document.getElementById('hudBolt').innerHTML = `<svg width="16" height="16" viewBox="0 0 64 64"><polygon points="36,6 14,35 30,35 25,58 50,27 33,27" fill="#38bdf8" stroke="#0c4a6e" stroke-width="3"/></svg>`;
+  document.getElementById('hudGem').innerHTML = `<svg width="16" height="16" viewBox="0 0 64 64"><polygon points="18,12 46,12 56,28 32,56 8,28" fill="#e879f9" stroke="#4a044e" stroke-width="3"/></svg>`;
+  document.getElementById('hudStar').innerHTML = `<svg width="16" height="16" viewBox="0 0 64 64"><polygon points="32,6 39,23 57,25 43,37 47,55 32,45 17,55 21,37 7,25 25,23" fill="#facc15" stroke="#78350f" stroke-width="3"/></svg>`;
+  document.getElementById('shopBtn').innerHTML = `<svg width="22" height="22" viewBox="0 0 64 64"><path d="M10,16 H18 L24,44 H48 L54,22 H20" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="52" r="4" fill="#fff"/><circle cx="46" cy="52" r="4" fill="#fff"/></svg>`;
+  document.getElementById('invBoxIcon').innerHTML = `<svg width="26" height="26" viewBox="0 0 64 64"><rect x="12" y="22" width="40" height="30" rx="5" fill="#cbd5e1" stroke="#1e293b" stroke-width="2.5"/><path d="M12,22 L20,12 H44 L52,22 Z" fill="#e2e8f0" stroke="#1e293b" stroke-width="2.5"/><rect x="25" y="31" width="14" height="6" rx="2" fill="#475569"/></svg>`;
+  document.getElementById('helpBtn').innerHTML = `<svg width="24" height="24" viewBox="0 0 64 64"><path d="M16,32 H48 M36,20 L48,32 L36,44" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+  const GEN_FOR_CHAIN = {
+    art: { genChain: 'g_art', genLv: 3, genName: '물감 팔레트(⚡)' },
+    ice: { genChain: 'g_ice', genLv: 3, genName: '젤라또 머신(⚡)' },
+    cam: { genChain: 'g_cam', genLv: 3, genName: '빈티지 카메라(⚡)' },
+    kit: { genChain: 'g_kit', genLv: 3, genName: '구조 파우치(⚡)' }
+  };
+
+  const CATALOG = {
+    g_art: [null,
+      { name: '스케치 노트', gen: false, max: 4 },
+      { name: '색연필 케이스', gen: false, max: 4 },
+      { name: '물감 팔레트', gen: true, spawns: 'art', max: 4 },
+      { name: '마스터 화구함', gen: true, spawns: 'art', max: 4, bonus: true }
+    ],
+    art: [null,
+      { name: '물감 튜브', price: 2, max: 6 },
+      { name: '미술 팔레트', price: 5, max: 6 },
+      { name: '파도 풍경화', price: 12, max: 6 },
+      { name: '도자기 화병', price: 28, max: 6 },
+      { name: '아르카나 화병', price: 60, max: 6 },
+      { name: '왕실 명화', price: 130, max: 6 }
+    ],
+    g_ice: [null,
+      { name: '미니 얼음컵', gen: false, max: 4 },
+      { name: '셰이커 믹서', gen: false, max: 4 },
+      { name: '젤라또 머신', gen: true, spawns: 'ice', max: 4 },
+      { name: '로열 파르페 머신', gen: true, spawns: 'ice', max: 4, bonus: true }
+    ],
+    ice: [null,
+      { name: '딸기 아이스크림', price: 2, max: 6 },
+      { name: '베리 투스쿱', price: 5, max: 6 },
+      { name: '선데 파르페', price: 12, max: 6 },
+      { name: '디저트 세트', price: 28, max: 6 },
+      { name: '웨딩 케이크', price: 60, max: 6 },
+      { name: '황금 크라운 케이크', price: 130, max: 6 }
+    ],
+    g_cam: [null,
+      { name: '즉석 필름', gen: false, max: 4 },
+      { name: '폴라로이드', gen: false, max: 4 },
+      { name: '빈티지 카메라', gen: true, spawns: 'cam', max: 4 },
+      { name: '시네마 캠코더', gen: true, spawns: 'cam', max: 4, bonus: true }
+    ],
+    cam: [null,
+      { name: '스냅 사진', price: 2, max: 6 },
+      { name: '추억 앨범', price: 5, max: 6 },
+      { name: '필름 릴', price: 12, max: 6 },
+      { name: '레트로 카세트', price: 28, max: 6 },
+      { name: '미니 영사기', price: 60, max: 6 },
+      { name: '시네마 트로피', price: 130, max: 6 }
+    ],
+    g_kit: [null,
+      { name: '카라비너', gen: false, max: 4 },
+      { name: '실타래', gen: false, max: 4 },
+      { name: '구조 파우치', gen: true, spawns: 'kit', max: 4 },
+      { name: '탐험가 키트', gen: true, spawns: 'kit', max: 4, bonus: true }
+    ],
+    kit: [null,
+      { name: '나침반', price: 2, max: 6 },
+      { name: '손전등', price: 5, max: 6 },
+      { name: '쌍안경', price: 12, max: 6 },
+      { name: '보물 상자', price: 28, max: 6 },
+      { name: '황금 상자', price: 60, max: 6 },
+      { name: '로열 상자', price: 130, max: 6 }
+    ],
+    star: [null,
+      { name: '작은 별조각', collectCoin: 5, max: 3 },
+      { name: '쌍둥이 별', collectCoin: 15, max: 3 },
+      { name: '별무리 상자', collectCoin: 45, max: 3 }
+    ],
+    bolt: [null,
+      { name: '미니 번개', collectEnergy: 4, max: 3 },
+      { name: '더블 번개', collectEnergy: 12, max: 3 },
+      { name: '오버차지 코어', collectEnergy: 35, max: 3 }
+    ]
+  };
+
+  const CUSTOMERS = ['지수', '민준', '클로이', '도윤', '서연', '하린'];
+  const CARD_COLORS = ['', 'purple', 'green'];
+  const CHAPTERS = [
+    {
+      ch: 1, title: '먼지 쌓인 첫 오픈', diff: '★☆☆☆☆',
+      speaker: '🐈 집사 루이',
+      intro: '“주인님, 이 낡은 화방 정말 다시 열 거예요? 빚쟁이보다 먼저 첫 단골 지수 님 전시회 그림부터 챙겨야죠!”',
+      outro: '“오, 제법인데요? 손님들이 줄을 서기 시작했어요! 이제 옆 골목 젤라또 가게도 도와줄 시간이에요.”',
+      goalOrders: 3, minReqs: 1, maxReqs: 1, minLv: 1, maxLv: 3,
+      rewardCoin: 150, rewardGem: 5, rewardEnergy: 25,
+      perkId: 'fast_regen', perkIcon: '⚡', perkName: '신속 충전', perkDesc: '에너지 자연 회복 속도 10초 → 8초 단축'
+    },
+    {
+      ch: 2, title: '한밤의 젤라또 소동', diff: '★★☆☆☆',
+      speaker: '🍨 미식가 민준',
+      intro: '“큰일 났어요! 내일 미식 블로거가 오는데 레시피를 다 까먹었어요! 달콤한 디저트 세트를 부탁해요!”',
+      outro: '“인생 젤라또라며 극찬이 쏟아졌어요! 답례로 제 럭키 손기술을 전수해 드릴게요.”',
+      goalOrders: 4, minReqs: 1, maxReqs: 2, minLv: 2, maxLv: 4,
+      mustInclude: { c: 'ice', lv: 4, label: '디저트 세트(Lv.4)' },
+      rewardCoin: 280, rewardGem: 8, rewardEnergy: 35,
+      perkId: 'lucky_spawn', perkIcon: '🍀', perkName: '럭키 핸드', perkDesc: '생성기 소환 시 Lv.2 완성품 등장 확률 +12%'
+    },
+    {
+      ch: 3, title: '수상한 필름과 사라진 반지', diff: '★★★☆☆',
+      speaker: '📷 포토그래퍼 클로이',
+      intro: '“어젯밤 파티에서 보석 반지가 사라졌대요! 내 옛날 카세트랑 필름 속에 범인의 단서가 찍혀 있을 거예요!”',
+      outro: '“찾았다! 범인은 반지를 훔친 까마귀였네요! 감사의 뜻으로 비밀 창고 열쇠를 드릴게요.”',
+      goalOrders: 5, minReqs: 2, maxReqs: 2, minLv: 2, maxLv: 5,
+      mustInclude: { c: 'cam', lv: 4, label: '레트로 카세트(Lv.4)' },
+      rewardCoin: 450, rewardGem: 12, rewardEnergy: 50,
+      perkId: 'big_bag', perkIcon: '🎒', perkName: '비밀 창고 확장', perkDesc: '최대 에너지 +20 (120) & 보관함 +2칸 (10칸)'
+    },
+    {
+      ch: 4, title: '폭풍우 속 야간 구조대', diff: '★★★★☆',
+      speaker: '🧭 대장 도윤',
+      intro: '“태풍 때문에 마을 다리가 잠겼어요! 고립된 캠핑객들을 도우려면 튼튼한 보물·구조 상자가 꼭 필요해요!”',
+      outro: '“무사히 전원 구조 완료! 다들 아틀리에 덕분이라며 박수를 보냈어요. 작업 속도도 한층 빨라졌죠?”',
+      goalOrders: 6, minReqs: 2, maxReqs: 3, minLv: 3, maxLv: 5,
+      mustInclude: { c: 'kit', lv: 5, label: '황금 상자(Lv.5)' },
+      rewardCoin: 700, rewardGem: 18, rewardEnergy: 60,
+      perkId: 'overdrive', perkIcon: '🔥', perkName: '장인의 손놀림', perkDesc: '생성기 과열 쿨타임 8초 → 4초 & 연속 탭 +4회'
+    },
+    {
+      ch: 5, title: '라이벌 갤러리의 도발', diff: '★★★★★',
+      speaker: '🎩 골든프레임 관장',
+      intro: '“흥, 이 구질구질한 공방이 버틸 수 있을 것 같나? 진짜 왕실 명화(Lv.6)를 내놓지 못하면 가게를 넘기게!”',
+      outro: '“말도 안 돼… 이런 걸작을 만들어 내다니! 완패를 인정하네. 이제 이 마을의 VIP는 자네야!”',
+      goalOrders: 7, minReqs: 2, maxReqs: 3, minLv: 3, maxLv: 6,
+      mustInclude: { c: 'art', lv: 6, label: '왕실 명화(Lv.6)' },
+      rewardCoin: 1200, rewardGem: 30, rewardEnergy: 80,
+      perkId: 'vip_gold', perkIcon: '👑', perkName: 'VIP 장인 특권', perkDesc: '모든 손님 주문 별(⭐) 보상 영구 +25% 증가'
+    },
+    {
+      ch: 6, title: '전설의 달빛 대축제', diff: '★★★★★+',
+      speaker: '🎉 마을 주민 일동',
+      intro: '“달빛 아틀리에가 마을의 전설이 됐어요! 이제 무한 마스터 모드에서 끝없는 주문과 보물 보상을 즐겨 보세요!”',
+      outro: '“축제 대성공! 보물 상자가 도착했어요. 다음 축제도 계속 이어집니다!”',
+      goalOrders: 8, minReqs: 2, maxReqs: 3, minLv: 4, maxLv: 6,
+      rewardCoin: 1500, rewardGem: 20, rewardEnergy: 100,
+      perkId: 'master', perkIcon: '✨', perkName: '마스터 반복 보상', perkDesc: '8건마다 ⭐1,500 + 💎20 + ⚡100 무한 지급'
+    }
+  ];
+
+  const KEYS = {
+    board: 'tma_board_v1', inv: 'tma_inv_v1', energy: 'tma_energy_v1',
+    energyTs: 'tma_energy_ts_v1', gems: 'tma_gems_v1', coins: 'tma_coins_v1',
+    lv: 'tma_lv_v1', xp: 'tma_xp_v1', orders: 'tma_orders_v1',
+    ch: 'tma_chapter_v1', chProg: 'tma_ch_prog_v1', chSpecial: 'tma_ch_special_v1',
+    perks: 'tma_perks_v1', chSeen: 'tma_ch_seen_v1'
+  };
+  function readJSON(k, fb) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch { return fb; } }
+  function writeKey(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+
+  function makeInitialBoard() {
+    const b = Array(TOTAL).fill(null);
+    b[20] = { c: 'g_ice', lv: 4, locked: false, cd: 0, taps: 0 };
+    b[27] = { c: 'g_cam', lv: 3, locked: false, cd: 0, taps: 0 };
+    b[34] = { c: 'g_art', lv: 4, locked: false, cd: 0, taps: 0 };
+    b[41] = { c: 'g_kit', lv: 3, locked: false, cd: 0, taps: 0 };
+    b[17] = { c: 'g_ice', lv: 2, locked: false };
+    b[18] = { c: 'g_ice', lv: 3, locked: false };
+    b[26] = { c: 'g_cam', lv: 2, locked: false };
+    b[33] = { c: 'g_art', lv: 2, locked: false };
+    b[40] = { c: 'g_kit', lv: 2, locked: true };
+    b[8] = { c: 'art', lv: 4, locked: false };
+    b[10] = { c: 'art', lv: 3, locked: false };
+    b[15] = { c: 'art', lv: 1, locked: false };
+    b[16] = { c: 'art', lv: 1, locked: false };
+    b[22] = { c: 'cam', lv: 1, locked: false };
+    b[23] = { c: 'cam', lv: 2, locked: true };
+    b[49] = { c: 'star', lv: 2, locked: false };
+    b[50] = { c: 'star', lv: 1, locked: false };
+    b[56] = { c: 'star', lv: 3, locked: false };
+    b[59] = { c: 'ice', lv: 3, locked: true };
+    b[60] = { c: 'ice', lv: 3, locked: true };
+    b[61] = { c: 'ice', lv: 3, locked: false };
+    return b;
+  }
+
+  let board = readJSON(KEYS.board, null);
+  let inv = readJSON(KEYS.inv, []);
+  let energy = readJSON(KEYS.energy, 100);
+  let energyTs = readJSON(KEYS.energyTs, Date.now());
+  let gems = readJSON(KEYS.gems, 15);
+  let coins = readJSON(KEYS.coins, 3595);
+  let lv = readJSON(KEYS.lv, 1);
+  let xp = readJSON(KEYS.xp, 0);
+  let orders = readJSON(KEYS.orders, null);
+  let chapter = readJSON(KEYS.ch, 1);
+  let chProg = readJSON(KEYS.chProg, 0);
+  let chSpecialDone = readJSON(KEYS.chSpecial, false);
+  let perks = readJSON(KEYS.perks, []);
+  let chSeen = readJSON(KEYS.chSeen, 0);
+  if (!Array.isArray(perks)) perks = [];
+  if (!Array.isArray(board) || board.length !== TOTAL) board = makeInitialBoard();
+
+  function hasPerk(id) { return perks.includes(id); }
+  function curChapter() { return CHAPTERS[Math.min(chapter - 1, CHAPTERS.length - 1)]; }
+  function getMaxEnergy() { return hasPerk('big_bag') ? 120 : MAX_ENERGY; }
+  function getRegenMs() { return hasPerk('fast_regen') ? 8000 : ENERGY_REGEN_MS; }
+  function getInvSlots() { return hasPerk('big_bag') ? 10 : 8; }
+  function getGenCooldownMs() { return hasPerk('overdrive') ? 4000 : 8000; }
+  function getGenTapLimit() { return hasPerk('overdrive') ? 16 : 12; }
+  function getBonusSpawnChance() { return hasPerk('lucky_spawn') ? 0.12 : 0; }
+  function getCoinMult() { return hasPerk('vip_gold') ? 1.25 : 1; }
+  function isChapterReadyToClaim() {
+    const ch = curChapter();
+    return chProg >= ch.goalOrders && (!ch.mustInclude || chSpecialDone);
+  }
+
+  function activeChains() {
+    const set = new Set();
+    board.forEach(it => { if (it && !it.locked && CATALOG[it.c]?.[it.lv]?.gen) set.add(CATALOG[it.c][it.lv].spawns); });
+    return set.size ? Array.from(set) : ['art', 'ice'];
+  }
+
+  function makeOrder(forceReq = null) {
+    const ch = curChapter();
+    const chains = activeChains();
+    const count = ch.minReqs + Math.floor(Math.random() * (ch.maxReqs - ch.minReqs + 1));
+    const reqs = [];
+    if (forceReq) reqs.push({ c: forceReq.c, lv: forceReq.lv });
+    while (reqs.length < count) {
+      const c = chains[Math.floor(Math.random() * chains.length)];
+      const itemLv = ch.minLv + Math.floor(Math.random() * (ch.maxLv - ch.minLv + 1));
+      reqs.push({ c, lv: Math.min(6, Math.max(1, itemLv)) });
+    }
+    const baseCoin = reqs.reduce((a, r) => a + r.lv * 32 + 15, 0);
+    const rewardCoin = Math.round(baseCoin * getCoinMult());
+    const rewardGem = count >= 2 && Math.random() < (0.35 + chapter * 0.08) ? (chapter >= 4 ? 3 : 2) : 0;
+    return { id: Math.random().toString(36).slice(2, 8), who: CUSTOMERS[Math.floor(Math.random() * CUSTOMERS.length)], reqs, rewardCoin, rewardGem };
+  }
+
+  if (!Array.isArray(orders) || orders.length !== 3) {
+    orders = [
+      { id: 'o1', who: '지수', reqs: [{ c: 'art', lv: 3 }], rewardCoin: 85, rewardGem: 0 },
+      { id: 'o2', who: '민준', reqs: [{ c: 'ice', lv: 3 }, { c: 'art', lv: 1 }], rewardCoin: 120, rewardGem: 2 },
+      { id: 'o3', who: '클로이', reqs: [{ c: 'cam', lv: 2 }], rewardCoin: 65, rewardGem: 0 }
+    ];
+  }
+
+  function syncEnergy() {
+    const now = Date.now();
+    const maxE = getMaxEnergy();
+    const regenMs = getRegenMs();
+    if (energy < maxE && energyTs) {
+      const gained = Math.floor((now - energyTs) / regenMs);
+      if (gained > 0) {
+        energy = Math.min(maxE, energy + gained);
+        energyTs = energy >= maxE ? now : energyTs + gained * regenMs;
+        writeKey(KEYS.energy, energy); writeKey(KEYS.energyTs, energyTs);
+      }
+    } else if (energy >= maxE) energyTs = now;
+  }
+  syncEnergy();
+
+  const boardGrid = document.getElementById('boardGrid');
+  const fxLayer = document.getElementById('fxLayer');
+  const dragGhost = document.getElementById('dragGhost');
+  const ordersStrip = document.getElementById('ordersStrip');
+  const signTitle = document.getElementById('signTitle');
+  const signSub = document.getElementById('signSub');
+  const signBtnWrap = document.getElementById('signBtnWrap');
+  const shopModal = document.getElementById('shopModal');
+
+  let selectedIdx = -1, popIdx = -1, mergeIdx = -1;
+
+  function saveAll() {
+    writeKey(KEYS.board, board); writeKey(KEYS.inv, inv); writeKey(KEYS.energy, energy);
+    writeKey(KEYS.energyTs, energyTs); writeKey(KEYS.gems, gems); writeKey(KEYS.coins, coins);
+    writeKey(KEYS.lv, lv); writeKey(KEYS.xp, xp); writeKey(KEYS.orders, orders);
+    writeKey(KEYS.ch, chapter); writeKey(KEYS.chProg, chProg); writeKey(KEYS.chSpecial, chSpecialDone);
+    writeKey(KEYS.perks, perks); writeKey(KEYS.chSeen, chSeen);
+  }
+
+  function floatText(idx, txt, color = '#fef08a') {
+    const el = boardGrid.children[idx];
+    if (!el) return;
+    const bR = boardGrid.getBoundingClientRect(), cR = el.getBoundingClientRect();
+    const f = document.createElement('div');
+    f.className = 'float-txt';
+    f.style.left = (cR.left - bR.left + cR.width / 2) + 'px';
+    f.style.top = (cR.top - bR.top + cR.height / 2) + 'px';
+    f.style.color = color; f.textContent = txt;
+    fxLayer.appendChild(f);
+    setTimeout(() => f.remove(), 750);
+  }
+
+  function neededMap() {
+    const map = {};
+    orders.forEach(o => o.reqs.forEach(r => { const k = `${r.c}:${r.lv}`; map[k] = (map[k] || 0) + 1; }));
+    return map;
+  }
+
+  function openOrderRecipe(ord) {
+    document.getElementById('shopModalTitle').textContent = `📋 ${ord.who}님의 주문 조합표`;
+    const body = document.getElementById('shopBody');
+    body.innerHTML = '';
+
+    ord.reqs.forEach(req => {
+      const genInfo = GEN_FOR_CHAIN[req.c];
+      const card = document.createElement('div');
+      card.className = 'recipe-card';
+
+      const stepsHtml = [];
+      for (let i = 1; i <= req.lv; i++) {
+        const meta = CATALOG[req.c][i];
+        const isTarget = i === req.lv;
+        stepsHtml.push(`
+          <div class="chain-step${isTarget ? ' target' : ''}">
+            ${itemSVG(req.c, i, 36)}
+            <span class="chain-step-lv">Lv.${i}</span>
+          </div>
+        `);
+        if (i < req.lv) stepsHtml.push(`<span class="chain-arrow">→</span>`);
+      }
+
+      const targetMeta = CATALOG[req.c][req.lv];
+      card.innerHTML = `
+        <div class="recipe-head">
+          <span class="recipe-gen-pill">${itemSVG(genInfo.genChain, genInfo.genLv, 18)} ${genInfo.genName}에서 소환</span>
+          <span style="font-size:12px;font-weight:800;color:#3e2c14;">→ ${targetMeta.name} (Lv.${req.lv})</span>
+        </div>
+        <div class="chain-row">${stepsHtml.join('')}</div>
+      `;
+      body.appendChild(card);
+    });
+
+    const tip = document.createElement('div');
+    tip.style.cssText = 'font-size:11px;color:#6b5335;text-align:center;padding-top:2px;';
+    tip.textContent = '보드에서 같은 등급끼리 합치면 다음 단계로 진화합니다!';
+    body.appendChild(tip);
+    shopModal.classList.add('open');
+  }
+
+  function renderOrders() {
+    const boardCounts = {};
+    board.forEach(it => { if (it && !it.locked) { const k = `${it.c}:${it.lv}`; boardCounts[k] = (boardCounts[k] || 0) + 1; } });
+
+    ordersStrip.innerHTML = '';
+    orders.forEach((ord, oIdx) => {
+      const temp = { ...boardCounts };
+      const reqStates = ord.reqs.map(r => {
+        const k = `${r.c}:${r.lv}`;
+        const ok = (temp[k] || 0) > 0;
+        if (ok) temp[k]--;
+        return { ...r, ok };
+      });
+      const ready = reqStates.every(r => r.ok);
+
+      const card = document.createElement('div');
+      card.className = `order-card ${CARD_COLORS[oIdx % 3]}${ready ? ' ready' : ''}`;
+      card.innerHTML = `
+        <div class="order-head">
+          <span class="order-who">${ord.who}</span>
+          <span class="order-badge">⭐${ord.rewardCoin}</span>
+        </div>
+        <div class="order-reqs">
+          ${reqStates.map(r => `
+            <div class="order-req${r.ok ? ' met' : ''}">
+              ${itemSVG(r.c, r.lv, 32)}
+              ${r.ok ? '<span class="chk">✓</span>' : ''}
+            </div>
+          `).join('')}
+        </div>
+        ${ready ? `<button class="order-go-btn" type="button">완료!</button>` : `<div class="order-hint">눌러서 조합 보기</div>`}
+      `;
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('.order-go-btn')) return;
+        openOrderRecipe(ord);
+      });
+      if (ready) {
+        card.querySelector('.order-go-btn').addEventListener('click', (e) => {
+          e.stopPropagation();
+          deliverOrder(oIdx);
+        });
+      }
+      ordersStrip.appendChild(card);
+    });
+  }
+
+  function deliverOrder(oIdx) {
+    const ord = orders[oIdx];
+    const ch = curChapter();
+    for (const r of ord.reqs) {
+      const idx = board.findIndex(it => it && !it.locked && it.c === r.c && it.lv === r.lv);
+      if (idx === -1) return;
+      if (ch.mustInclude && r.c === ch.mustInclude.c && r.lv >= ch.mustInclude.lv) chSpecialDone = true;
+      floatText(idx, `+⭐${ord.rewardCoin}`, '#86efac');
+      board[idx] = null;
+    }
+    coins += ord.rewardCoin; gems += ord.rewardGem; xp += 35;
+    chProg += 1;
+    try { window.__TMA_STATS && window.__TMA_STATS.order(chapter, ch.title); } catch (e) {}
+    if (xp >= lv * 100) {
+      xp -= lv * 100; lv++; energy = Math.min(getMaxEnergy() + 50, energy + 25);
+      const empty = board.findIndex(v => v === null);
+      if (empty !== -1) {
+        const gChains = ['g_art', 'g_ice', 'g_cam', 'g_kit'];
+        board[empty] = { c: gChains[Math.floor(Math.random() * gChains.length)], lv: 1, locked: false };
+        popIdx = empty;
+      }
+    }
+    const needSpecial = ch.mustInclude && !chSpecialDone &&
+      !orders.some((o, idx) => idx !== oIdx && o.reqs.some(r => r.c === ch.mustInclude.c && r.lv >= ch.mustInclude.lv));
+    orders[oIdx] = makeOrder(needSpecial ? ch.mustInclude : null);
+    selectedIdx = -1; saveAll(); render();
+    if (isChapterReadyToClaim()) setTimeout(() => openStoryModal(true), 250);
+  }
+
+  function spawnFromGenerator(genIdx) {
+    const gen = board[genIdx];
+    if (!gen || gen.locked) return;
+    const meta = CATALOG[gen.c]?.[gen.lv];
+    if (!meta || !meta.gen) return;
+    const now = Date.now();
+    if (gen.cd && gen.cd > now) { floatText(genIdx, '충전중', '#93c5fd'); return; }
+    if (energy < 1) { floatText(genIdx, '에너지 부족!', '#fca5a5'); return; }
+
+    const empties = [];
+    const gr = Math.floor(genIdx / COLS), gc = genIdx % COLS;
+    for (let i = 0; i < TOTAL; i++) if (board[i] === null) empties.push({ i, d: Math.hypot(Math.floor(i / COLS) - gr, (i % COLS) - gc) });
+    if (empties.length === 0) { floatText(genIdx, '보드 꽉 참!', '#fca5a5'); return; }
+    empties.sort((a, b) => a.d - b.d);
+    const target = empties[0].i;
+
+    if (energy >= getMaxEnergy()) energyTs = now;
+    energy -= 1;
+
+    const r = Math.random();
+    const bonusChance = getBonusSpawnChance();
+    const spawnLv = (meta.bonus && r < (0.25 + bonusChance)) ? 2 : (r < (0.12 + bonusChance) ? 2 : 1);
+    board[target] = { c: meta.spawns, lv: spawnLv, locked: false };
+    popIdx = target;
+
+    gen.taps = (gen.taps || 0) + 1;
+    if (gen.taps >= getGenTapLimit()) {
+      const cdMs = getGenCooldownMs();
+      gen.taps = 0; gen.cd = now + cdMs; floatText(genIdx, `과열 ${cdMs / 1000}s`, '#f472b6');
+    }
+    saveAll(); render();
+  }
+
+  function updateSign() {
+    signBtnWrap.innerHTML = '';
+    if (selectedIdx < 0 || !board[selectedIdx]) {
+      signTitle.textContent = '생성기(⚡)를 두 번 탭해 소환하세요!';
+      signSub.textContent = '손님 카드를 누르면 제작 조합표가 열려요';
+      return;
+    }
+    const it = board[selectedIdx];
+    const meta = CATALOG[it.c][it.lv];
+    signTitle.textContent = `${meta.name} (Lv.${it.lv}/${meta.max})`;
+    if (it.locked) { signSub.textContent = '잠긴 칸: 같은 아이템을 끌어와 합치면 열려요!'; return; }
+
+    if (meta.gen) {
+      signSub.textContent = '탭하면 아이템을 보드에 소환합니다';
+      const btn = document.createElement('button');
+      btn.className = 'sign-action'; btn.textContent = '⚡ 생성';
+      btn.addEventListener('click', () => spawnFromGenerator(selectedIdx));
+      signBtnWrap.appendChild(btn);
+    } else if (meta.collectCoin) {
+      signSub.textContent = `Lv.${meta.max}까지 합치면 더 큰 별 획득`;
+      const btn = document.createElement('button');
+      btn.className = 'sign-action sell'; btn.textContent = `⭐ +${meta.collectCoin}`;
+      btn.addEventListener('click', () => {
+        coins += meta.collectCoin; floatText(selectedIdx, `+⭐${meta.collectCoin}`, '#fde047');
+        board[selectedIdx] = null; selectedIdx = -1; saveAll(); render();
+      });
+      signBtnWrap.appendChild(btn);
+    } else if (meta.collectEnergy) {
+      signSub.textContent = '사용해 에너지를 즉시 채우세요';
+      const btn = document.createElement('button');
+      btn.className = 'sign-action'; btn.textContent = `⚡ +${meta.collectEnergy}`;
+      btn.addEventListener('click', () => {
+        energy = Math.min(getMaxEnergy() + 50, energy + meta.collectEnergy);
+        floatText(selectedIdx, `+⚡${meta.collectEnergy}`, '#60a5fa');
+        board[selectedIdx] = null; selectedIdx = -1; saveAll(); render();
+      });
+      signBtnWrap.appendChild(btn);
+    } else {
+      signSub.textContent = it.lv < meta.max ? `같은 아이템과 합쳐 Lv.${it.lv + 1} 진화` : '최고 등급 달성!';
+      if (meta.price) {
+        const btn = document.createElement('button');
+        btn.className = 'sign-action sell'; btn.textContent = `판매 +${meta.price}`;
+        btn.addEventListener('click', () => {
+          coins += meta.price; floatText(selectedIdx, `+${meta.price}`, '#fde047');
+          board[selectedIdx] = null; selectedIdx = -1; saveAll(); render();
+        });
+        signBtnWrap.appendChild(btn);
+      }
+    }
+  }
+
+  function render() {
+    document.getElementById('energyVal').textContent = energy;
+    document.getElementById('gemVal').textContent = gems;
+    document.getElementById('coinVal').textContent = coins;
+    document.getElementById('lvBadge').textContent = lv;
+    document.getElementById('invCount').textContent = inv.length;
+
+    const ch = curChapter();
+    const readyClaim = isChapterReadyToClaim();
+    const storyBar = document.getElementById('storyBar');
+    storyBar.classList.toggle('claimable', readyClaim);
+    document.getElementById('storyChPill').textContent = chapter >= 6 ? `무한 Lv.${chapter - 5}` : `CH.${ch.ch} ${ch.diff}`;
+    document.getElementById('storyTitleTxt').textContent = readyClaim ? `🎁 ${ch.title} 클리어! 눌러서 보상 받기` : ch.title;
+    const specTxt = ch.mustInclude ? (chSpecialDone ? ' · 특별✓' : ` · ${ch.mustInclude.label}`) : '';
+    document.getElementById('storyProgPill').textContent = `${Math.min(chProg, ch.goalOrders)}/${ch.goalOrders}${specTxt}`;
+
+    const needed = neededMap();
+    const sel = selectedIdx >= 0 ? board[selectedIdx] : null;
+    const now = Date.now();
+
+    boardGrid.innerHTML = '';
+    for (let i = 0; i < TOTAL; i++) {
+      const tile = document.createElement('div');
+      const r = Math.floor(i / COLS), c = i % COLS;
+      tile.className = 'tile' + ((r + c) % 2 === 1 ? ' alt' : '');
+      tile.dataset.idx = i;
+
+      const it = board[i];
+      if (it) {
+        const meta = CATALOG[it.c][it.lv];
+        if (it.locked) tile.classList.add('locked');
+        else if (needed[`${it.c}:${it.lv}`]) tile.classList.add('order-match');
+        if (i === selectedIdx) tile.classList.add('selected');
+        if (sel && !sel.locked && i !== selectedIdx && it.c === sel.c && it.lv === sel.lv && it.lv < meta.max) {
+          tile.classList.add('merge-hint');
+        }
+
+        const wrap = document.createElement('div');
+        wrap.className = 'item-wrap';
+        if (i === popIdx) wrap.classList.add('pop');
+        if (i === mergeIdx) wrap.classList.add('merge');
+        wrap.innerHTML = itemSVG(it.c, it.lv, 48);
+
+        if (it.c.startsWith('g_') && !it.locked) {
+          const badge = document.createElement('span');
+          if (meta.gen) {
+            if (it.cd && it.cd > now) {
+              badge.className = 'bolt-badge cooldown';
+              badge.textContent = Math.ceil((it.cd - now) / 1000);
+            } else {
+              badge.className = 'bolt-badge';
+              badge.innerHTML = `<svg width="9" height="9" viewBox="0 0 24 24"><polygon points="13,2 4,14 11,14 9,22 20,10 13,10" fill="#fff"/></svg>`;
+            }
+          } else {
+            badge.className = 'bolt-badge dormant';
+            badge.innerHTML = `<svg width="9" height="9" viewBox="0 0 24 24"><polygon points="13,2 4,14 11,14 9,22 20,10 13,10" fill="#fff"/></svg>`;
+          }
+          wrap.appendChild(badge);
+        }
+        tile.appendChild(wrap);
+
+        if (it.locked) {
+          const lock = document.createElement('div');
+          lock.className = 'lock-overlay';
+          lock.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2" fill="#e2e8f0" stroke="#1e293b" stroke-width="2"/><path d="M8,11 V7 A4,4 0 0,1 16,7 V11" fill="none" stroke="#e2e8f0" stroke-width="2.5"/></svg>`;
+          tile.appendChild(lock);
+        }
+      }
+      boardGrid.appendChild(tile);
+    }
+    popIdx = -1; mergeIdx = -1;
+    renderOrders(); updateSign();
+  }
+
+  function tryMoveOrMerge(fromIdx, toIdx) {
+    if (fromIdx === toIdx || fromIdx < 0 || toIdx < 0) return false;
+    const a = board[fromIdx], b = board[toIdx];
+    if (!a || a.locked) return false;
+    if (!b) { board[toIdx] = a; board[fromIdx] = null; selectedIdx = toIdx; saveAll(); render(); return true; }
+    const meta = CATALOG[a.c][a.lv];
+    if (a.c === b.c && a.lv === b.lv && a.lv < meta.max) {
+      board[toIdx] = { c: a.c, lv: a.lv + 1, locked: false, cd: 0, taps: 0 };
+      board[fromIdx] = null; mergeIdx = toIdx; selectedIdx = toIdx;
+      floatText(toIdx, b.locked ? '잠금 해제!' : `Lv.${a.lv + 1}!`, '#86efac');
+      saveAll(); render(); return true;
+    }
+    if (!b.locked) { board[toIdx] = a; board[fromIdx] = b; selectedIdx = toIdx; saveAll(); render(); return true; }
+    return false;
+  }
+
+  let drag = null;
+  boardGrid.addEventListener('pointerdown', (e) => {
+    const tile = e.target.closest('.tile');
+    if (!tile) return;
+    const idx = Number(tile.dataset.idx);
+    const it = board[idx];
+    if (!it) { if (selectedIdx >= 0) tryMoveOrMerge(selectedIdx, idx); return; }
+    if (it.locked) { selectedIdx = idx; render(); return; }
+    drag = { fromIdx: idx, sx: e.clientX, sy: e.clientY, active: false, over: -1 };
+    boardGrid.setPointerCapture(e.pointerId);
+  });
+
+  boardGrid.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    if (!drag.active && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 7) {
+      drag.active = true;
+      const it = board[drag.fromIdx];
+      dragGhost.innerHTML = itemSVG(it.c, it.lv, 56);
+      dragGhost.style.display = 'grid';
+      boardGrid.children[drag.fromIdx]?.querySelector('.item-wrap')?.classList.add('dim');
+      selectedIdx = drag.fromIdx;
+    }
+    if (drag.active) {
+      dragGhost.style.transform = `translate3d(${e.clientX - 31}px, ${e.clientY - 31}px, 0) scale(1.15)`;
+      const el = document.elementFromPoint(e.clientX, e.clientY)?.closest('.tile');
+      const over = el ? Number(el.dataset.idx) : -1;
+      if (drag.over !== over) {
+        if (drag.over >= 0) boardGrid.children[drag.over]?.classList.remove('drop-over');
+        if (over >= 0 && over !== drag.fromIdx) boardGrid.children[over]?.classList.add('drop-over');
+        drag.over = over;
+      }
+    }
+  });
+
+  function endDrag() {
+    if (!drag) return;
+    const st = drag; drag = null; dragGhost.style.display = 'none';
+    if (st.over >= 0) boardGrid.children[st.over]?.classList.remove('drop-over');
+    if (st.active) {
+      boardGrid.children[st.fromIdx]?.querySelector('.item-wrap')?.classList.remove('dim');
+      if (st.over >= 0 && st.over !== st.fromIdx) { if (!tryMoveOrMerge(st.fromIdx, st.over)) render(); }
+      else render();
+    } else {
+      const idx = st.fromIdx, it = board[idx];
+      if (selectedIdx === idx) {
+        if (CATALOG[it.c]?.[it.lv]?.gen) spawnFromGenerator(idx);
+        else { selectedIdx = -1; render(); }
+      } else if (selectedIdx >= 0 && board[selectedIdx] && !board[selectedIdx].locked &&
+                 board[selectedIdx].c === it.c && board[selectedIdx].lv === it.lv) {
+        tryMoveOrMerge(selectedIdx, idx);
+      } else { selectedIdx = idx; render(); }
+    }
+  }
+  boardGrid.addEventListener('pointerup', endDrag);
+  boardGrid.addEventListener('pointercancel', endDrag);
+
+  const invModal = document.getElementById('invModal');
+  function renderInv() {
+    const slots = getInvSlots();
+    invModal.querySelector('h2').textContent = `📦 보관함 (최대 ${slots}개)`;
+    const grid = document.getElementById('invGrid'); grid.innerHTML = '';
+    for (let i = 0; i < slots; i++) {
+      const slot = document.createElement('div'); slot.className = 'inv-slot';
+      const it = inv[i];
+      if (it) {
+        slot.innerHTML = itemSVG(it.c, it.lv, 40);
+        slot.addEventListener('click', () => {
+          const empty = board.findIndex(v => v === null);
+          if (empty === -1) return;
+          board[empty] = it; inv.splice(i, 1); popIdx = empty;
+          invModal.classList.remove('open'); saveAll(); render();
+        });
+      } else if (selectedIdx >= 0 && board[selectedIdx] && !board[selectedIdx].locked) {
+        slot.innerHTML = `<span style="font-size:12px;color:#64748b;font-weight:800;">+ 보관</span>`;
+        slot.addEventListener('click', () => {
+          inv.push(board[selectedIdx]); board[selectedIdx] = null; selectedIdx = -1;
+          saveAll(); render(); renderInv();
+        });
+      }
+      grid.appendChild(slot);
+    }
+  }
+  document.getElementById('invBtn').addEventListener('click', () => { renderInv(); invModal.classList.add('open'); });
+  document.getElementById('invCloseBtn').addEventListener('click', () => invModal.classList.remove('open'));
+
+  function openShop() {
+    document.getElementById('shopModalTitle').textContent = '🛒 아틀리에 상점';
+    const body = document.getElementById('shopBody'); body.innerHTML = '';
+    [
+      { title: '⚡ 에너지 +50 충전', sub: '보석 5개 사용', run: () => { if (gems < 5) return; gems -= 5; energy += 50; } },
+      { title: '⚡ 에너지 +30 충전', sub: '코인 120개 사용', run: () => { if (coins < 120) return; coins -= 120; energy += 30; } },
+      { title: '🎁 랜덤 생성기 부품 Lv.1', sub: '보석 8개 사용', run: () => {
+        const empty = board.findIndex(v => v === null);
+        if (gems < 8 || empty === -1) return;
+        gems -= 8;
+        const gChains = ['g_art', 'g_ice', 'g_cam', 'g_kit'];
+        board[empty] = { c: gChains[Math.floor(Math.random() * gChains.length)], lv: 1, locked: false };
+        popIdx = empty;
+      }}
+    ].forEach(o => {
+      const row = document.createElement('div'); row.className = 'shop-row';
+      row.innerHTML = `<div><div style="font-size:13px;font-weight:800;color:#3e2c14;">${o.title}</div><div style="font-size:11px;color:#6b5335;">${o.sub}</div></div><button class="shop-buy" type="button">구매</button>`;
+      row.querySelector('.shop-buy').addEventListener('click', () => { o.run(); saveAll(); render(); shopModal.classList.remove('open'); });
+      body.appendChild(row);
+    });
+    shopModal.classList.add('open');
+  }
+  document.getElementById('shopBtn').addEventListener('click', openShop);
+  document.getElementById('energyPill').addEventListener('click', openShop);
+  document.getElementById('helpBtn').addEventListener('click', () => {
+    document.getElementById('shopModalTitle').textContent = '📖 게임 방법';
+    document.getElementById('shopBody').innerHTML = `<div class="shop-row" style="display:block;font-size:12px;color:#3e2c14;line-height:1.6;">1. <b>⚡ 생성기</b>를 두 번 탭(또는 하단 <b>[⚡ 생성]</b>)하면 에너지 1을 써서 아이템이 나옵니다.<br>2. 상단 <b>손님 카드</b>를 누르면 어떤 생성기에서 어떤 단계를 합쳐야 나오는지 조합표를 볼 수 있어요.<br>3. <b>연두색 칸</b>은 손님 주문에 필요한 아이템이에요!<br>4. <b>🔒 잠긴 칸</b>은 같은 아이템을 끌어와 합치면 풀립니다.</div>`;
+    shopModal.classList.add('open');
+  });
+  document.getElementById('shopCloseBtn').addEventListener('click', () => shopModal.classList.remove('open'));
+  shopModal.addEventListener('click', (e) => { if (e.target === shopModal) shopModal.classList.remove('open'); });
+
+  function openStoryModal(isCelebrate = false) {
+    const ch = curChapter();
+    const readyClaim = isChapterReadyToClaim();
+    document.getElementById('shopModalTitle').textContent = readyClaim
+      ? `🎉 CH.${ch.ch} 클리어!`
+      : `📖 스토리 · CH.${ch.ch} ${ch.title}`;
+    const body = document.getElementById('shopBody');
+    body.innerHTML = '';
+
+    const pct = Math.min(100, Math.round((Math.min(chProg, ch.goalOrders) / ch.goalOrders) * 100));
+    const dlg = document.createElement('div');
+    dlg.className = 'story-dialogue';
+    dlg.innerHTML = `
+      <div class="story-speaker">${ch.speaker} <span style="margin-left:auto;color:#b45309;">난이도 ${ch.diff}</span></div>
+      <div class="story-text">${readyClaim ? ch.outro : ch.intro}</div>
+    `;
+    body.appendChild(dlg);
+
+    const quest = document.createElement('div');
+    quest.className = 'story-quest-box';
+    quest.innerHTML = `
+      <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;color:#1e293b;">
+        <span>📋 챕터 목표: 손님 주문 ${ch.goalOrders}건</span>
+        <span>${Math.min(chProg, ch.goalOrders)} / ${ch.goalOrders}</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
+      ${ch.mustInclude ? `<div style="font-size:11px;font-weight:700;color:${chSpecialDone ? '#15803d' : '#b91c1c'};">
+        ${chSpecialDone ? '✅' : '🎯'} 특별 조건: ${ch.mustInclude.label} 납품 ${chSpecialDone ? '(완료!)' : '(미완료)'}
+      </div>` : ''}
+      <div style="font-size:11px;font-weight:700;color:#475569;">
+        🎁 클리어 보상: ⭐+${ch.rewardCoin} · 💎+${ch.rewardGem} · ⚡+${ch.rewardEnergy}
+      </div>
+    `;
+    body.appendChild(quest);
+
+    if (readyClaim) {
+      const btn = document.createElement('button');
+      btn.className = 'story-claim-btn';
+      btn.textContent = chapter < 6 ? `🎁 보상 & [${ch.perkName}] 혜택 받고 다음 화로!` : `🎁 축제 보물상자 받기!`;
+      btn.addEventListener('click', () => {
+        coins += ch.rewardCoin; gems += ch.rewardGem;
+        energy = Math.min(getMaxEnergy() + 80, energy + ch.rewardEnergy);
+        if (ch.perkId !== 'master' && !hasPerk(ch.perkId)) perks.push(ch.perkId);
+        chapter += 1; chProg = 0; chSpecialDone = false;
+        try { window.__TMA_STATS && window.__TMA_STATS.chapter(chapter, curChapter().title); } catch (e) {}
+        const nextCh = curChapter();
+        orders = [
+          makeOrder(nextCh.mustInclude || null),
+          makeOrder(),
+          makeOrder()
+        ];
+        chSeen = chapter;
+        saveAll(); render();
+        shopModal.classList.remove('open');
+        setTimeout(() => openStoryModal(false), 180);
+      });
+      body.appendChild(btn);
+    }
+
+    const perkTitle = document.createElement('div');
+    perkTitle.style.cssText = 'font-size:12px;font-weight:900;color:#3e2c14;margin-top:2px;';
+    perkTitle.textContent = '✨ 아틀리에 영구 혜택 (스토리 클리어 해금)';
+    body.appendChild(perkTitle);
+
+    CHAPTERS.slice(0, 5).forEach(c => {
+      const unlocked = hasPerk(c.perkId);
+      const row = document.createElement('div');
+      row.className = 'perk-card' + (unlocked ? ' unlocked' : '');
+      row.innerHTML = `
+        <span class="perk-icon">${unlocked ? c.perkIcon : '🔒'}</span>
+        <div class="perk-body">
+          <div class="perk-name">${c.perkName} <span style="font-size:10px;color:${unlocked ? '#16a34a' : '#64748b'};">(${unlocked ? '적용 중' : `CH.${c.ch} 클리어`})</span></div>
+          <div class="perk-desc">${c.perkDesc}</div>
+        </div>
+      `;
+      body.appendChild(row);
+    });
+
+    shopModal.classList.add('open');
+  }
+  document.getElementById('storyBar').addEventListener('click', () => openStoryModal(false));
+  document.getElementById('avatarRing').addEventListener('click', () => openStoryModal(false));
+
+  setInterval(() => {
+    const now = Date.now();
+    const maxE = getMaxEnergy();
+    const regenMs = getRegenMs();
+    if (energy >= maxE) document.getElementById('energyTimerTag').textContent = 'MAX';
+    else {
+      const elapsed = now - energyTs;
+      if (elapsed >= regenMs) { syncEnergy(); render(); }
+      else document.getElementById('energyTimerTag').textContent = `+1 (${Math.ceil((regenMs - elapsed) / 1000)}s)`;
+    }
+    if (board.some(it => it && it.cd && it.cd > now)) render();
+    else if (board.some(it => it && it.cd && it.cd <= now)) {
+      board.forEach(it => { if (it && it.cd && it.cd <= now) it.cd = 0; });
+      saveAll(); render();
+    }
+  }, 1000);
+
+  render();
+  if (chSeen < chapter) {
+    chSeen = chapter; saveAll();
+    openStoryModal(false);
+  }
+  /* 첫 진입 기록 — 실패해도 게임에는 영향 없음 */
+  try { window.__TMA_STATS && window.__TMA_STATS.visit(chapter, curChapter().title); } catch (e) {}
+})();
+</script>
+</body>
+</html>
