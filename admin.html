@@ -570,9 +570,21 @@
     });
     return o;
   }
+  /* 소설 관리자와 같은 기준으로 테스트·제어 행을 뺀다 */
+  const NOVEL_TEST_PIDS = [
+    "pmxlhqx886khgb", "pmxlh8d8yjkbon", "pmxlh7hqpt7qqt", "pmxlh691jvd27l",
+    "pmxlfouqp9g4l1", "pmxlfvboivymz7", "pmxlfu6k18jt29", "pmxlfsenuby6c3",
+    "pmxlfr9a0zvtaa", "pmxlfmjnol8yw4"
+  ];
+  function isNovelTestRow(r) {
+    const pid = String(r.playerId || "");
+    if (pid.indexOf("__") === 0) return true;            /* __rival__ 같은 제어 행 */
+    if (NOVEL_TEST_PIDS.indexOf(pid) >= 0) return true;
+    return isTestRow(r);
+  }
   function novelSummary(rawRows) {
     const today = todayKey();
-    const rows = (rawRows || []).filter((r) => String(r.playerId || "") && !isTmaRow(r) && !isTestRow(r) && !isSubRow(r));
+    const rows = (rawRows || []).filter((r) => String(r.playerId || "") && !isTmaRow(r) && !isNovelTestRow(r) && !isSubRow(r));
     const by = {};
     rows.forEach((r) => {
       const pid = String(r.playerId);
