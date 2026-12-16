@@ -711,7 +711,7 @@
     $("#k-users").innerHTML = users + '<span class="u">명</span>';
     $("#k-today").innerHTML = todayUsers + '<span class="u">명</span>';
     $("#k-orders").innerHTML = orders.toLocaleString("ko-KR") + '<span class="u">건</span>';
-    $("#k-ch").innerHTML = (maxCh || "–") + '<span class="u">CH</span>';
+    $("#k-ch").innerHTML = (maxCh ? "CH." + maxCh : "–");
 
     renderNovel(data.novel);
 
