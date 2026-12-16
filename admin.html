@@ -228,6 +228,17 @@
     </div>
     <div id="rows"></div>
   </div>
+
+  <div class="panel" id="rooms-panel" hidden>
+    <div class="panel-head">
+      <h2>👥 함께 플레이 방</h2>
+      <div class="meta" id="rooms-meta"></div>
+    </div>
+    <div style="padding:0 13px 12px;font-size:11.5px;color:#6b5335;line-height:1.5;">
+      방 코드(<code>?room=XXXX</code>)로 함께 플레이한 기록이에요. 위 이용자 수·주문 합계에는 넣지 않습니다.
+    </div>
+    <div id="room-rows"></div>
+  </div>
   </div><!-- /tab-tma -->
 
   <div id="tab-novel" role="tabpanel" aria-labelledby="tabbtn-novel" hidden>
@@ -505,7 +516,10 @@
         { playerId: "tma_demo3", heroName: "Windows · Chrome", worldId: "atelier", worldTitle: "CH.1 먼지 쌓인 첫 오픈", affection: 2, turn: 1, maxTurn: 1, visits: 0, lastEvent: "visit", firstSeen: ago(2000), updatedAt: ago(1500), dayKey: todayKey(), ua: "app=tma|ch=1|ord=2|dev=Windows · Chrome" },
         /* 아래 둘은 화면에 나오면 안 된다 */
         { playerId: "tma_9fheadless", heroName: "Linux · Chrome", worldId: "atelier", worldTitle: "CH.6", affection: 99, turn: 6, lastEvent: "order", firstSeen: ago(30), updatedAt: ago(1), dayKey: todayKey(), ua: "app=tma|ch=6|ord=99|dev=Linux · Chrome" },
-        { playerId: "p_8kd3m2xq", heroName: "지우", worldId: "showwindow", worldTitle: "1년짜리 쇼원도", affection: 88, turn: 19, lastEvent: "turn", firstSeen: ago(3000), updatedAt: ago(3), dayKey: todayKey(), ua: "fn=민수|iPhone · Safari|rf=ig" }
+        { playerId: "p_8kd3m2xq", heroName: "지우", worldId: "showwindow", worldTitle: "1년짜리 쇼원도", affection: 88, turn: 19, lastEvent: "turn", firstSeen: ago(3000), updatedAt: ago(3), dayKey: todayKey(), ua: "fn=민수|iPhone · Safari|rf=ig" },
+        /* 방 플레이 행 — 이용자 목록에는 안 나오고 '함께 플레이 방'에만 모인다 */
+        { playerId: "tma_rm_K7Q2_9fhead", heroName: "성민", worldId: "tma_rm_K7Q2", worldTitle: "CH.2 한밤의 젤라또 소동", affection: 120, turn: 4, lastEvent: "order", firstSeen: ago(20), updatedAt: ago(1), dayKey: todayKey(), reqCode: "K7Q2", ua: "app=tma_rm|rm=K7Q2|lv=3|ch=2|ord=4|dev=iPhone · Safari" },
+        { playerId: "tma_rm_K7Q2_8ce1ab", heroName: "지수", worldId: "tma_rm_K7Q2", worldTitle: "CH.2 한밤의 젤라또 소동", affection: 88, turn: 6, lastEvent: "turn", firstSeen: ago(18), updatedAt: ago(2), dayKey: todayKey(), reqCode: "K7Q2", ua: "app=tma_rm|rm=K7Q2|lv=2|ch=2|ord=6|dev=Android · Chrome" }
       ]
     };
   }
@@ -538,6 +552,34 @@
     const pid = String(r.playerId || "");
     const ua = String(r.ua || "");
     return /^tma_/i.test(pid) || /(?:^|\|)\s*app\s*=\s*tma(?:\||$)/i.test(ua);
+  }
+
+  /* 함께 플레이 방(tma_rm_…) 행 — 1인 플레이 통계와 섞이지 않게 따로 모은다 */
+  function isRoomRow(r) {
+    const pid = String(r.playerId || "");
+    const wid = String(r.worldId || "");
+    const ua = String(r.ua || "");
+    return /^tma_rm_/i.test(pid) || /^tma_rm_/i.test(wid) || /(?:^|\|)\s*app\s*=\s*tma_rm(?:\||$)/i.test(ua);
+  }
+
+  /* 방별 참여자·주문 합·최근 활동 */
+  function roomSummary(rawRows) {
+    const rooms = {};
+    (rawRows || []).forEach((r) => {
+      if (!isRoomRow(r) || isTestRow(r)) return;
+      const wid = String(r.worldId || "");
+      const code = (wid.match(/^tma_rm_([A-Z0-9]{4})$/i) || [])[1] || String(r.reqCode || "").toUpperCase() || "?";
+      const room = rooms[code] || (rooms[code] = { code, members: {}, orders: 0, lastAt: "" });
+      room.members[String(r.playerId || "")] = String(r.heroName || "손님");
+      room.orders += num(r.turn);
+      const at = String(r.updatedAt || "");
+      if (at > room.lastAt) room.lastAt = at;
+    });
+    return Object.keys(rooms).map((k) => {
+      const room = rooms[k];
+      const pids = Object.keys(room.members);
+      return { code: room.code, count: pids.length, names: pids.map((p) => room.members[p]), orders: room.orders, lastAt: room.lastAt };
+    }).sort((a, b) => String(b.lastAt).localeCompare(String(a.lastAt)));
   }
 
   /* 헤드리스/리눅스 자동 테스트 기기는 뺀다 */
@@ -614,7 +656,7 @@
 
   function normalize(payload) {
     const rawRows = Array.isArray(payload.rows) ? payload.rows : [];
-    const rows = rawRows.filter((r) => isTmaRow(r) && !isTestRow(r));
+    const rows = rawRows.filter((r) => isTmaRow(r) && !isRoomRow(r) && !isTestRow(r));
 
     const byPid = {};
     rows.forEach((r) => {
@@ -648,7 +690,7 @@
     const players = Object.keys(byPid).map((k) => byPid[k])
       .sort((a, b) => String(b.lastAt).localeCompare(String(a.lastAt)));
 
-    return { players, novel: novelSummary(rawRows), rawRows, updatedAt: payload.updatedAt || payload.today || "" };
+    return { players, rooms: roomSummary(rawRows), novel: novelSummary(rawRows), rawRows, updatedAt: payload.updatedAt || payload.today || "" };
   }
 
   /* ═══════════ 4. 그리기 ═══════════ */
@@ -726,6 +768,7 @@
     $("#k-ch").innerHTML = (maxCh ? "CH." + maxCh : "–");
 
     renderNovel(data.novel);
+    renderRooms(data.rooms || []);
 
     const box = $("#rows");
     $("#list-meta").textContent = players.length ? players.length + "명 · 최근 접속순" : "";
@@ -745,6 +788,24 @@
         '<div class="num">' + (p.ord || 0) + "</div>" +
         '<div class="when" title="' + esc(fmtTime(p.lastAt)) + '">' + esc(rel(p.lastAt)) + "</div>" +
         "</div>";
+    }).join("");
+  }
+
+  /* ── 👥 함께 플레이 방 (이용자 통계 제외) ── */
+  function renderRooms(list) {
+    const panel = $("#rooms-panel");
+    if (!panel) return;
+    if (!list || !list.length) { panel.hidden = true; return; }
+    panel.hidden = false;
+    $("#rooms-meta").textContent = list.length + "개 방 · 최근 활동순";
+    $("#room-rows").innerHTML = list.map((r) => {
+      const names = (r.names || []).slice(0, 4).map((n) => esc(n)).join(", ");
+      return '<div style="display:flex;align-items:center;gap:8px;padding:8px 13px;border-top:1px solid #efe6d8;font-size:12px;">' +
+        '<span style="font-family:monospace;font-weight:800;background:#f3e8ff;border:1px solid #d8b4fe;color:#6b21a8;border-radius:999px;padding:1px 7px;">' + esc(r.code) + "</span>" +
+        '<span style="font-weight:700;color:#3e2c14;">' + r.count + "명</span>" +
+        '<span style="flex:1;color:#6b5335;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + (names || "—") + "</span>" +
+        '<span style="font-weight:800;color:#1e293b;">주문 ' + r.orders + "</span>" +
+        '<span style="color:#8a6c45;font-size:11px;">' + esc(rel(r.lastAt)) + "</span></div>";
     }).join("");
   }
 
