@@ -358,7 +358,7 @@
   .rm-btn:active { transform: translateY(1px); box-shadow: 0 1px 0 #1e293b; }
   .rm-btn.primary { background: linear-gradient(180deg, #a855f7, #7e22ce); box-shadow: 0 2px 0 #4c1d95; }
   .rm-btn.tiny { padding: 5px 8px; font-size: 11px; }
-  .rm-btn.ghost { background: #f1f5f9; color: #475569; box-shadow: 0 2px 0 #cbd5e1; }
+  .rm-btn.ghost { background: #fff; color: #475569; border: 1.5px solid #cbd5e1; box-shadow: 0 2px 0 #e2e8f0; padding: 6px 10px; }
   .rm-top { display: flex; align-items: center; gap: 6px; }
   .rm-top .rm-code { background: #f3e8ff; border-color: #d8b4fe; color: #6b21a8; font-size: 12px; }
   .rm-goalcard { background: linear-gradient(180deg, #f0f9ff, #e0f2fe); border: 1.5px solid #7dd3fc; border-radius: 12px; padding: 9px 10px; display: flex; flex-direction: column; gap: 5px; }
@@ -1634,7 +1634,7 @@ window.__TMA_STATS = (function () {
       { n: 25, gem: 10, energy: 50 },
       { n: 50, gem: 20, energy: 60 }
     ];
-    const K = { room: "tma_room_v1", seen: "tma_room_seen_", goal: "tma_room_goal_", chat: "tma_room_chat_", seq: "tma_room_seq_" };
+    const K = { room: "tma_room_v1", seen: "tma_room_seen_", goal: "tma_room_goal_", chat: "tma_room_chat_", seq: "tma_room_seq_", base: "tma_room_base_" };
 
     const st = {
       code: "", nick: "", joined: false,
@@ -1642,7 +1642,7 @@ window.__TMA_STATS = (function () {
       baseline: false, slow: false, polling: false,
       lastPostAt: 0, loopTimer: 0, gen: 0,
       myGift: null, myChat: null, seq: { g: 0, c: 0 },
-      mode: "", open: false, chatLen: 0
+      mode: "", open: false, chatLen: 0, peopleSig: "", baseOrd: 0
     };
     let BASE_PID = "";
 
@@ -1678,11 +1678,13 @@ window.__TMA_STATS = (function () {
       return "tma_rm_" + st.code + "_" + BASE_PID;
     }
     function myOrders() { return num0(statsInfo().orders); }
+    /* 이 방에서 완료한 주문 수 = 지금까지 완료 수 − 방에 들어올 때의 수 */
+    function roomOrders() { return Math.max(0, myOrders() - (st.baseOrd || 0)); }
     function myDevice() { return String(statsInfo().device || "").slice(0, 22); }
 
     /* ── 올리기 (us 칸 160자 안에 압축) ── */
     function myUa() {
-      const head = ["app=tma_rm", "rm=" + st.code, "lv=" + lv, "ch=" + chapter, "ord=" + myOrders()];
+      const head = ["app=tma_rm", "rm=" + st.code, "lv=" + lv, "ch=" + chapter, "ord=" + roomOrders()];
       if (st.myGift) head.push("g=" + st.myGift.target + ":" + st.myGift.seq);
       const base = head.join("|");
       const devPart = myDevice() ? "|dev=" + myDevice() : "";
@@ -1708,7 +1710,7 @@ window.__TMA_STATS = (function () {
           worldTitle: ("CH." + chapter + " " + curChapter().title).replace(/\s+/g, " ").trim().slice(0, 80),
           partnerName: "",
           affection: coins,          /* ⭐ 보유 별 */
-          turn: myOrders(),          /* 완료 주문 수 */
+          turn: roomOrders(),        /* 이 방에서 완료한 주문 수 */
           endings: "",
           event: ev || "turn",
           reqCode: st.code,
@@ -1819,7 +1821,7 @@ window.__TMA_STATS = (function () {
         if (now - p.at > ACTIVE_MS) return;
         total += p.ord || 0;
       });
-      if (!own) total += myOrders();
+      if (!own) total += roomOrders();
       return total;
     }
     function checkGoal(peers) {
@@ -1871,7 +1873,7 @@ window.__TMA_STATS = (function () {
       st.lastPostAt = now;
       const p = st.peers[targetPid];
       toast("⚡" + GIFT_ENERGY + " 선물을 " + (p ? p.nick : "친구") + "에게 보냈어요");
-      paintPeople();
+      paintPeople(true);
     }
     function receiveGift(p) {
       energy = Math.min(getMaxEnergy() + 60, energy + GIFT_ENERGY);
@@ -1910,6 +1912,9 @@ window.__TMA_STATS = (function () {
       st.chat = ls(K.chat + c, []) || [];
       if (!Array.isArray(st.goals)) st.goals = [];
       if (!Array.isArray(st.chat)) st.chat = [];
+      let base = ls(K.base + c, null);
+      if (typeof base !== "number" || !isFinite(base)) { base = myOrders(); lsSet(K.base + c, base); }
+      st.baseOrd = base;
       st.seq = ls(K.seq + c, { g: 0, c: 0 }) || { g: 0, c: 0 };
       if (!st.seq || typeof st.seq.g !== "number") st.seq = { g: 0, c: 0 };
       st.myGift = null; st.myChat = null;
@@ -1924,13 +1929,14 @@ window.__TMA_STATS = (function () {
       toast("방 " + c + "에 들어왔어요 · 친구에게 코드를 알려 주세요");
     }
     function leave() {
+      const last = st.code;
       st.joined = false;
       st.gen += 1;
       clearTimeout(st.loopTimer);
       st.code = "";
       st.peers = {};
       st.baseline = false;
-      saveRoom();
+      lsSet(K.room, { code: last, nick: st.nick, at: 0 });   /* 최근 방으로는 남기고 자동 입장은 하지 않는다 */
       try { history.replaceState({}, "", inviteUrl("")); } catch (e) {}
       st.mode = "";
       paintBar();
@@ -2055,15 +2061,25 @@ window.__TMA_STATS = (function () {
           '<span class="rm-mark' + (st.goals.indexOf(m.n) >= 0 ? " done" : "") + '">' + m.n + "주문 · 💎" + m.gem + " ⚡" + m.energy + "</span>"
         ).join("") + "</div>";
     }
-    function paintPeople() {
+    function peopleSig(list) {
+      return list.map((p) => [
+        p.pid, p.nick, p.lv, p.ch, p.ord, p.stars, p.online ? 1 : 0,
+        p.online ? 0 : Math.floor((Date.now() - p.at) / 60000),
+        Math.max(0, Math.ceil(((st.gifts[p.pid] || 0) + GIFT_CD - Date.now()) / 1000))
+      ].join(",")).join(";");
+    }
+    function paintPeople(force) {
       const box = document.getElementById("rmPeople");
       if (!box) return;
       const self = myPid();
       const list = Object.keys(st.peers).map((k) => st.peers[k]);
       if (!list.some((p) => p.pid === self)) {
-        list.unshift({ pid: self, nick: st.nick, lv: lv, ch: chapter, ord: myOrders(), stars: coins, online: true, at: Date.now() });
+        list.unshift({ pid: self, nick: st.nick, lv: lv, ch: chapter, ord: roomOrders(), stars: coins, online: true, at: Date.now() });
       }
       list.sort((a, b) => (b.online ? 1 : 0) - (a.online ? 1 : 0) || b.at - a.at);
+      const sig = peopleSig(list);
+      if (!force && sig === st.peopleSig) return;   /* 화면이 그대로면 다시 그리지 않는다(버튼 깜빡임·탭 씹힘 방지) */
+      st.peopleSig = sig;
       box.innerHTML = list.map((p) => {
         const isMe = p.pid === self;
         const cd = Math.max(0, (st.gifts[p.pid] || 0) + GIFT_CD - Date.now());
