@@ -10,27 +10,36 @@
     --font-mono: 'JetBrains Mono', ui-monospace, monospace;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+  html { height: 100%; }
   html, body {
-    margin: 0; padding: 0; width: 100%; min-height: 100%;
+    margin: 0; padding: 0; width: 100%; height: 100%;
     background: radial-gradient(circle at 50% 15%, #374151 0%, #1f2937 55%, #111827 100%);
-    font-family: var(--font-sans); overflow-x: hidden;
+    font-family: var(--font-sans); overflow: hidden; overscroll-behavior: none;
   }
   body {
+    /* 폴드 펼친 화면·태블릿에서도 세로 스크롤 없이 1화면(100dvh)에 딱 맞춘다 */
+    height: 100vh; height: 100svh; height: 100dvh;
     display: flex; flex-direction: column; align-items: center;
     padding: max(4px, env(safe-area-inset-top)) 2px calc(8px + env(safe-area-inset-bottom));
   }
-  .app-shell { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 5px; }
+  .app-shell { width: 100%; max-width: 520px; height: 100%; min-height: 0; display: flex; flex-direction: column; gap: 5px; }
+  .app-shell > * { flex-shrink: 0; }
+  .top-flow { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .top-flow > * { flex-shrink: 0; }
 
   @media (min-width: 800px) {
     .app-shell {
-      max-width: 840px; display: grid; grid-template-columns: 1fr 310px;
-      grid-template-areas: "hud hud" "board orders" "bottom orders";
-      gap: 12px; align-items: start;
+      max-width: 840px; display: grid; grid-template-columns: minmax(0, 1fr) 310px;
+      grid-template-rows: auto auto minmax(0, 1fr) auto;
+      grid-template-areas: "hud hud" "top orders" "board orders" "bottom orders";
+      gap: 10px 12px; align-items: stretch;
     }
     .top-hud { grid-area: hud; }
-    .board-frame { grid-area: board; }
+    .top-flow { grid-area: top; }
+    .board-frame { grid-area: board; align-self: center; justify-self: center; }
     .bottom-dock { grid-area: bottom; }
-    .orders-strip { grid-area: orders; flex-direction: column !important; }
+    .orders-strip { grid-area: orders; flex-direction: column; overflow-x: hidden; overflow-y: auto; min-height: 0; }
+    .orders-strip .order-card { flex: 0 0 auto; }
   }
 
   /* Top HUD */
@@ -116,6 +125,7 @@
 
   /* 7x9 Board */
   .board-frame {
+    width: var(--board-w, 100%); margin: 0 auto; flex: 0 0 auto;
     background: #7c8b9e; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 2px;
     box-shadow: 0 8px 22px rgba(0,0,0,0.5); position: relative;
   }
@@ -398,6 +408,36 @@
     border-radius: 11px; border: 1.5px solid #a855f7; box-shadow: 0 8px 22px rgba(0,0,0,0.5); animation: rmToastIn 0.22s ease-out; word-break: break-word; }
   .rm-toast.out { opacity: 0; transform: translateY(6px); transition: all 0.3s ease; }
   @keyframes rmToastIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+  /* 짧은 세로 화면(예: 360×640) — 여백·버튼을 살짝 줄여 보드가 좌우를 거의 꽉 채운 채 한 화면에 들어가게 한다 */
+  @media (max-width: 799px) and (max-height: 700px) {
+    body { padding-top: max(3px, env(safe-area-inset-top)); padding-bottom: calc(4px + env(safe-area-inset-bottom)); }
+    .app-shell { gap: 4px; }
+    .top-flow { gap: 4px; }
+    .top-hud { padding: 0 2px; }
+    .avatar-wrap, .avatar-ring { width: 38px; height: 38px; }
+    .lv-badge { min-width: 18px; height: 14px; font-size: 9px; }
+    .res-pill { font-size: 11px; padding: 2px 6px 2px 4px; gap: 3px; }
+    .res-plus { width: 13px; height: 13px; font-size: 10px; }
+    .energy-tag { font-size: 8px; bottom: -9px; }
+    .room-btn { width: 32px; height: 32px; }
+    .cart-btn { width: 34px; height: 34px; border-radius: 10px; }
+    .story-bar { padding: 4px 8px; }
+    .orders-strip { padding: 3px 3px 2px; }
+    .order-card { padding: 4px 5px; gap: 3px; border-radius: 12px; }
+    .order-req { width: 32px; height: 32px; border-radius: 8px; }
+    .order-who { font-size: 10px; }
+    .order-badge { min-width: 16px; height: 16px; font-size: 9px; }
+    .order-hint { font-size: 8px; }
+    .order-go-btn { padding: 3px 5px; font-size: 10px; }
+    .bottom-dock { grid-template-columns: 42px 1fr 42px; gap: 6px; padding: 4px 3px 0; }
+    .dock-sq-btn { width: 42px; height: 42px; border-radius: 11px; }
+    .wood-sign { min-height: 44px; padding: 4px 8px; border-radius: 10px; }
+    .sign-title { font-size: 11px; }
+    .sign-sub { font-size: 9px; }
+    .sign-action { padding: 5px 8px; font-size: 10px; }
+    .chain-left { left: 76px; } .chain-right { right: 76px; }
+  }
 </style>
 </head>
 <body>
@@ -460,17 +500,19 @@
     <button class="cart-btn" id="shopBtn" type="button" title="상점"></button>
   </div>
 
-  <div class="story-bar" id="storyBar">
-    <div class="story-left">
-      <span class="story-ch-pill" id="storyChPill">CH.1</span>
-      <span class="story-title-txt" id="storyTitleTxt">먼지 쌓인 첫 오픈</span>
+  <div class="top-flow" id="topFlow">
+    <div class="story-bar" id="storyBar">
+      <div class="story-left">
+        <span class="story-ch-pill" id="storyChPill">CH.1</span>
+        <span class="story-title-txt" id="storyTitleTxt">먼지 쌓인 첫 오픈</span>
+      </div>
+      <div class="story-right">
+        <span class="story-prog-pill" id="storyProgPill">0/3</span>
+      </div>
     </div>
-    <div class="story-right">
-      <span class="story-prog-pill" id="storyProgPill">0/3</span>
-    </div>
-  </div>
 
-  <div class="room-bar" id="roomBar" role="button" tabindex="0" aria-label="함께 플레이 방"></div>
+    <div class="room-bar" id="roomBar" role="button" tabindex="0" aria-label="함께 플레이 방"></div>
+  </div>
 
   <div class="orders-strip" id="ordersStrip"></div>
 
@@ -1379,6 +1421,66 @@ window.__TMA_STATS = (function () {
     renderOrders(); updateSign();
   }
 
+  /* ── 화면 맞춤 ─────────────────────────────────────────────────────
+     남은 세로 공간(flex: 1) 안에서 7×9 보드가 정사각 타일 비율을 지키며
+     가로/세로 중 작은 쪽에 맞춰 줄어들게 한다. (갤럭시 폴드 펼친 화면·태블릿·가로모드)
+     보드 프레임 바깥 크기 = 7t + 19(가로) = 9t + 22(세로) — CSS의 border/padding/gap과 맞춘 값 */
+  const appShell = document.querySelector('.app-shell');
+  const topFlowEl = document.getElementById('topFlow');
+  const BOARD_CHROME_W = 19, BOARD_CHROME_H = 22;
+  let fitRaf = 0;
+  function fitLayout() {
+    fitRaf = 0;
+    if (!appShell) return;
+    const shellH = appShell.clientHeight;
+    if (shellH < 120) return;
+    const desktop = window.matchMedia('(min-width: 800px)').matches;
+    const shellCS = getComputedStyle(appShell);
+    const hudH = document.querySelector('.top-hud').getBoundingClientRect().height;
+    const flowH = topFlowEl.getBoundingClientRect().height;
+    const dockH = document.querySelector('.bottom-dock').getBoundingClientRect().height;
+    let availW, availH;
+    if (desktop) {
+      const colW = parseFloat((shellCS.gridTemplateColumns || '').split(' ')[0]) || 518;
+      const rowGap = parseFloat(shellCS.rowGap) || 0;
+      availW = colW;
+      availH = shellH - hudH - flowH - dockH - rowGap * 3;
+    } else {
+      const bodyCS = getComputedStyle(document.body);
+      const bodyPadX = (parseFloat(bodyCS.paddingLeft) || 0) + (parseFloat(bodyCS.paddingRight) || 0);
+      const maxShellW = parseFloat(shellCS.maxWidth) || 520;
+      const ordersH = ordersStrip.getBoundingClientRect().height;
+      const gap = parseFloat(shellCS.rowGap) || 0;
+      availW = Math.min(document.documentElement.clientWidth - bodyPadX, maxShellW);
+      availH = shellH - hudH - flowH - ordersH - dockH - gap * 4;
+    }
+    let tile = Math.min((availW - BOARD_CHROME_W) / 7, (availH - BOARD_CHROME_H - 1) / 9);
+    tile = Math.max(14, tile);
+    const boardW = 7 * tile + BOARD_CHROME_W;
+    appShell.style.setProperty('--board-w', boardW.toFixed(2) + 'px');
+    if (desktop) {
+      appShell.style.width = '';
+    } else {
+      /* 세로에 맞춰 줄어든 경우에는 HUD·주문·보드·하단 바가 같은 폭으로 정렬되게 셸 폭도 맞춘다 */
+      appShell.style.width = Math.min(availW, boardW).toFixed(2) + 'px';
+    }
+  }
+  function scheduleFit() {
+    if (fitRaf) return;
+    fitRaf = requestAnimationFrame(fitLayout);
+  }
+  window.addEventListener('resize', scheduleFit);
+  window.addEventListener('orientationchange', scheduleFit);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', scheduleFit);
+  if (window.ResizeObserver) {
+    const ro = new ResizeObserver(scheduleFit);
+    [document.querySelector('.top-hud'), topFlowEl, ordersStrip, document.querySelector('.bottom-dock'), appShell]
+      .forEach(el => { if (el) ro.observe(el); });
+  } else {
+    setInterval(scheduleFit, 800);
+  }
+  window.__TMA_FIT = fitLayout;
+
   function tryMoveOrMerge(fromIdx, toIdx) {
     if (fromIdx === toIdx || fromIdx < 0 || toIdx < 0) return false;
     const a = board[fromIdx], b = board[toIdx];
@@ -1997,6 +2099,7 @@ window.__TMA_STATS = (function () {
         bar.innerHTML = "";
         const dot0 = document.getElementById("roomDot");
         if (dot0) dot0.textContent = "0";
+        try { scheduleFit(); } catch (e) {}
         return;
       }
       bar.classList.add("on");
@@ -2011,6 +2114,7 @@ window.__TMA_STATS = (function () {
         '<span class="rm-fill-line"><i style="width:' + pct + '%"></i></span>';
       const dot = document.getElementById("roomDot");
       if (dot) dot.textContent = String(Math.max(1, count));
+      try { scheduleFit(); } catch (e) {}
     }
     function lobbyHtml() {
       const saved = ls(K.room, {});
@@ -2245,6 +2349,7 @@ window.__TMA_STATS = (function () {
 
   ROOM.boot();
   render();
+  fitLayout();
   if (chSeen < chapter) {
     chSeen = chapter; saveAll();
     openStoryModal(false);
