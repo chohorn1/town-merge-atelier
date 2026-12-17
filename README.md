@@ -45,4 +45,5 @@
 
 게임은 방문(`visit`) · 주문 완료(`order`) · 챕터 클리어(`chapter`)를 Google Apps Script로 조용히 보냅니다.
 기록은 기존 `UsageLogs` 시트에 `pid=tma_…`, `ua=app=tma|ch=..|ord=..|rf=..|dev=..` 형태로 남고,
-`admin.html`은 `tma_` 행만 골라 보여 줍니다. (헤드리스/리눅스 테스트 기기와 함께 플레이 방 행은 자동 제외)
+`admin.html`은 `tma_` 행만 골라 보여 줍니다. (헤드리스/리눅스 테스트 기기 행은 자동 제외)
+함께 플레이는 방 상태를 `UsageLogs`에 올리지 않습니다 — 초대 링크(`?ref=`) 유입 기록만 남습니다.
