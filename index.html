@@ -189,10 +189,15 @@
   .item-wrap > svg { width: 100%; height: 100%; transform: scale(1.12); }
   .item-wrap > img { width: 100%; height: 100%; object-fit: contain; transform: scale(1.06); }
   .item-wrap.pop { animation: popSpawn 0.26s cubic-bezier(0.22, 1.4, 0.36, 1); }
-  .item-wrap.merge { animation: mergeBoom 0.34s cubic-bezier(0.22, 1.4, 0.36, 1); }
+  .item-wrap.merge { animation: mergeBoom 0.42s cubic-bezier(0.22, 1.6, 0.36, 1); }
   .item-wrap.dim { opacity: 0.25; }
   @keyframes popSpawn { 0% { transform: scale(0.25); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
-  @keyframes mergeBoom { 0% { transform: scale(0.5); filter: brightness(1.4); } 60% { transform: scale(1.2); } 100% { transform: scale(1); filter: brightness(1); } }
+  @keyframes mergeBoom {
+    0% { transform: scale(0.4); filter: brightness(1.6); }
+    62% { transform: scale(1.25); }
+    82% { transform: scale(0.96); }
+    100% { transform: scale(1); filter: brightness(1); }
+  }
 
   .bolt-badge {
     position: absolute; right: -1px; bottom: -1px; width: 15px; height: 15px; border-radius: 50%;
@@ -211,12 +216,101 @@
   .drag-ghost > svg { width: 100%; height: 100%; transform: scale(1.12); }
   .drag-ghost > img { width: 100%; height: 100%; object-fit: contain; transform: scale(1.06); }
 
-  .fx-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 20; }
+  .fx-layer { position: absolute; inset: 0; pointer-events: none; overflow: visible; z-index: 20; }
   .float-txt {
     position: absolute; font-family: var(--font-mono); font-size: 12px; font-weight: 900;
     color: #fef08a; text-shadow: 0 2px 4px rgba(0,0,0,0.9); animation: floatUp 0.75s ease-out forwards; white-space: nowrap;
   }
   @keyframes floatUp { 0% { opacity: 0; transform: translate(-50%, 0); } 20% { opacity: 1; transform: translate(-50%, -8px); } 100% { opacity: 0; transform: translate(-50%, -28px); } }
+
+  /* ── 머지 임팩트 이펙트 (충격파 링·플래시·파티클·배지) ── */
+  .fx-ring {
+    position: absolute; left: 0; top: 0; width: 12px; height: 12px; margin: -6px 0 0 -6px;
+    border-radius: 50%; border: 3px solid var(--ring, #fde68a);
+    box-shadow: 0 0 12px var(--ring, #fde68a), inset 0 0 8px var(--ring, #fde68a);
+    animation: fxRing 0.52s ease-out forwards;
+  }
+  .fx-ring.big { border-width: 4px; animation-duration: 0.66s; animation-name: fxRingBig; }
+  @keyframes fxRing { 0% { transform: scale(0.25); opacity: 1; } 70% { opacity: 0.7; } 100% { transform: scale(7.2); opacity: 0; } }
+  @keyframes fxRingBig { 0% { transform: scale(0.3); opacity: 1; } 60% { opacity: 0.8; } 100% { transform: scale(11); opacity: 0; } }
+  .fx-ring.second { animation-delay: 0.09s; opacity: 0.8; }
+  .fx-flash {
+    position: absolute; left: 0; top: 0; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.98) 0%, var(--glow, #fde68a) 42%, rgba(255,255,255,0) 72%);
+    animation: fxFlash 0.34s ease-out forwards;
+  }
+  .fx-flash.big { width: 108px; height: 108px; margin: -54px 0 0 -54px; animation-duration: 0.44s; }
+  @keyframes fxFlash { 0% { transform: scale(0.3); opacity: 1; } 55% { opacity: 0.92; } 100% { transform: scale(1.55); opacity: 0; } }
+  .fx-spark {
+    position: absolute; left: 0; top: 0; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px;
+    background: var(--c, #fde047); animation: fxSpark 0.66s cubic-bezier(0.18, 0.7, 0.3, 1) forwards;
+    filter: drop-shadow(0 0 4px var(--c, #fde047));
+  }
+  .fx-spark.shape-star { clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+  .fx-spark.shape-gem { clip-path: polygon(50% 0%, 100% 38%, 50% 100%, 0% 38%); }
+  .fx-spark.shape-dot { border-radius: 50%; }
+  .fx-spark.big { width: 12px; height: 12px; margin: -6px 0 0 -6px; animation-duration: 0.8s; }
+  @keyframes fxSpark {
+    0% { transform: translate(0, 0) scale(0.5) rotate(0deg); opacity: 1; }
+    60% { opacity: 1; }
+    100% { transform: translate(var(--dx, 0px), var(--dy, -40px)) scale(0.15) rotate(240deg); opacity: 0; }
+  }
+  .fx-beam {
+    position: absolute; left: 0; top: 0; width: 5px; height: 74px; margin: -37px 0 0 -2.5px; border-radius: 999px;
+    background: linear-gradient(180deg, rgba(255,255,255,0), var(--c, #fde68a), rgba(255,255,255,0));
+    transform-origin: 50% 50%; animation: fxBeam 0.55s ease-out forwards;
+  }
+  @keyframes fxBeam {
+    0% { transform: rotate(var(--a, 0deg)) scaleY(0.2); opacity: 0; }
+    35% { opacity: 1; }
+    100% { transform: rotate(var(--a, 0deg)) scaleY(1.35); opacity: 0; }
+  }
+  .fx-badge {
+    position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); white-space: nowrap;
+    font-family: var(--font-mono); font-size: 12px; font-weight: 900; letter-spacing: -0.3px;
+    color: #fff; padding: 3px 8px; border-radius: 999px;
+    background: linear-gradient(180deg, rgba(251,191,36,0.96), rgba(217,119,6,0.96));
+    border: 1.5px solid #fffbeb; box-shadow: 0 3px 10px rgba(120, 53, 15, 0.6);
+    animation: fxBadge 0.95s cubic-bezier(0.2, 1.3, 0.4, 1) forwards; pointer-events: none;
+  }
+  .fx-badge.soft { background: linear-gradient(180deg, rgba(244,114,182,0.95), rgba(190,24,93,0.95)); box-shadow: 0 3px 10px rgba(88, 28, 135, 0.6); }
+  @keyframes fxBadge {
+    0% { opacity: 0; transform: translate(-50%, -30%) scale(0.55); }
+    22% { opacity: 1; transform: translate(-50%, -85%) scale(1.12); }
+    70% { opacity: 1; transform: translate(-50%, -110%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -160%) scale(0.95); }
+  }
+  .board-grid.fx-shake { animation: fxShake 0.36s ease-in-out; }
+  @keyframes fxShake {
+    0%, 100% { transform: translate(0, 0); }
+    18% { transform: translate(-2.5px, 1.6px); }
+    38% { transform: translate(2.6px, -1.6px); }
+    58% { transform: translate(-1.8px, -1.1px); }
+    78% { transform: translate(1.6px, 1.1px); }
+  }
+
+  /* ── 👑 재벌 2세 공주 테마 팔레트 ── */
+  .theme-btn {
+    width: 38px; height: 38px; border-radius: 12px; border: 2px solid #fde68a; flex-shrink: 0;
+    background: linear-gradient(180deg, #a855f7, #6b21a8); box-shadow: 0 3px 0 #3b0764;
+    display: grid; place-items: center; cursor: pointer; font-size: 19px; line-height: 1; padding: 0;
+  }
+  .theme-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #3b0764; }
+  .theme-btn.princess { background: linear-gradient(180deg, #fcd34d, #d97706); box-shadow: 0 3px 0 #92400e; border-color: #fffbeb; }
+  body.theme-princess { background: radial-gradient(circle at 50% 12%, #53264a 0%, #2d1430 55%, #150a17 100%); }
+  body.theme-princess .board-frame { background: linear-gradient(180deg, #4a2b3f 0%, #3a1f33 55%, #2c1727 100%); border-color: #e7c98a; }
+  body.theme-princess .board-grid { background: #b08a52; }
+  body.theme-princess .tile { background: #ece0c8; }
+  body.theme-princess .tile.alt { background: #e3d4b6; }
+  body.theme-princess .tile.locked { background: linear-gradient(180deg, #cbb28a, #a78a63); }
+  body.theme-princess .tile.order-match { background: linear-gradient(180deg, #f9c5dd 0%, #ec7fb5 100%); box-shadow: inset 0 0 0 1.5px #fff1f7, 0 0 7px rgba(236, 127, 181, 0.55); }
+  body.theme-princess .tile.selected { box-shadow: inset 0 0 0 2.5px #fde047, 0 0 12px rgba(253, 224, 71, 0.85); }
+  body.theme-princess .board-frame::after { box-shadow: inset 0 0 26px rgba(88, 28, 135, 0.22); }
+  body.theme-princess .order-card { background: linear-gradient(180deg, #fffaf5, #fbe9f0); border-color: #e890b4; }
+  body.theme-princess .order-card.ready { background: linear-gradient(180deg, #fff1f7, #fcd5e6); border-color: #db2777; box-shadow: 0 3px 0 #831843, 0 0 14px rgba(219, 39, 119, 0.4); }
+  body.theme-princess .wood-sign { background: linear-gradient(180deg, #fdf4f7, #f7dfe9); border-color: #a0527a; }
+  body.theme-princess .sign-title { color: #6d1b45; }
+  body.theme-princess .sign-sub { color: #8d4b6a; }
 
   /* Bottom Dock */
   .bottom-dock { display: grid; grid-template-columns: 50px 1fr 50px; gap: 8px; align-items: center; padding: 8px 3px 0; position: relative; }
@@ -299,6 +393,16 @@
   .avatar-ring > img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
   .chain-step-lv { font-family: var(--font-mono); font-size: 9px; font-weight: 800; color: #334155; }
   .chain-arrow { font-size: 12px; color: #8a6c45; font-weight: 900; flex-shrink: 0; }
+  .recipe-desc { font-size: 10.5px; color: #6b5335; line-height: 1.4; padding: 0 2px; }
+
+  /* 아이템 도감 (테마별 이름·그림) */
+  .codex-row { display: flex; align-items: stretch; gap: 3px; padding: 5px; border-radius: 12px; background: #f3e8d2; border: 1.5px solid #d6c3a1; }
+  .codex-item { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .codex-pic { width: 34px; height: 34px; display: grid; place-items: center; }
+  .codex-pic > img { width: 34px; height: 34px; object-fit: contain; }
+  .codex-pic > svg { width: 34px; height: 34px; }
+  .codex-name { font-size: 8.5px; font-weight: 800; color: #3e2c14; text-align: center; line-height: 1.15; word-break: keep-all; }
+  .codex-gen { flex: 0 0 16px; display: grid; place-items: center; font-size: 12px; opacity: 0.65; }
 
   /* Story Banner */
   .story-bar {
@@ -481,6 +585,7 @@
     .res-plus { width: 13px; height: 13px; font-size: 10px; }
     .energy-tag { font-size: 8px; bottom: -7px; }
     .room-btn { width: 32px; height: 32px; }
+    .theme-btn { width: 32px; height: 32px; font-size: 17px; border-radius: 10px; }
     .cart-btn { width: 34px; height: 34px; border-radius: 10px; }
     .story-bar { padding: 4px 8px; }
     .orders-strip { padding: 3px 3px 2px; }
@@ -511,6 +616,7 @@
     .res-plus { width: 12px; height: 12px; font-size: 9px; }
     .energy-tag { font-size: 7.5px; bottom: -6px; }
     .room-btn { width: 30px; height: 30px; }
+    .theme-btn { width: 30px; height: 30px; font-size: 16px; border-radius: 9px; }
     .room-btn svg { width: 17px; height: 17px; }
     .cart-btn { width: 30px; height: 30px; border-radius: 9px; }
     .cart-btn svg { width: 18px; height: 18px; }
@@ -589,6 +695,7 @@
         <span id="hudStar"></span><span id="coinVal">3595</span>
       </div>
     </div>
+    <button class="theme-btn" id="themeBtn" type="button" title="아이템 스타일 바꾸기" aria-label="아이템 스타일 바꾸기">🎨</button>
     <button class="room-btn" id="roomBtn" type="button" title="함께 플레이" aria-label="함께 플레이">
       <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9.2" cy="8" r="3.3" fill="#fff"/><path d="M2.6,19.6 C2.6,15.9 5.5,13.7 9.2,13.7 C12.9,13.7 15.8,15.9 15.8,19.6 Z" fill="#fff"/><circle cx="17.4" cy="9.3" r="2.5" fill="#fff" opacity="0.82"/><path d="M15.2,14.3 C18.9,14.3 21.4,16.4 21.4,19.9 L17.8,19.9 C17.8,17.5 16.8,15.5 15.2,14.3 Z" fill="#fff" opacity="0.82"/></svg>
       <span class="room-dot" id="roomDot">0</span>
@@ -833,6 +940,15 @@ window.__TMA_STATS = (function () {
   const MAX_ENERGY = 100;
   const ENERGY_REGEN_MS = 10000;
 
+  /* ── 아이템 스타일(테마) ────────────────────────────────────────────
+     · 체인 ID(art/ice/cam/kit, g_*)와 보드·주문·저장 데이터는 그대로 두고
+       화면에 보이는 이미지·이름·설명만 테마에 맞춰 바꾼다.
+     · 방(?room=XXXX)에서는 각자 자기 화면만 바꾸므로 2인 플레이가 100% 호환된다. */
+  const THEME_KEY = 'tma_theme_v1';
+  const THEME_ATELIER = 'atelier', THEME_PRINCESS = 'princess';
+  let theme = THEME_ATELIER;
+  try { if (localStorage.getItem(THEME_KEY) === THEME_PRINCESS) theme = THEME_PRINCESS; } catch (e) {}
+
   // High-Detail 3D Shaded Realistic Vector Sprites
   const ICON_ASSETS = new Set([
     'g_art_1','g_art_2','g_art_3','g_art_4','art_1','art_2','art_3','art_4','art_5','art_6',
@@ -841,10 +957,24 @@ window.__TMA_STATS = (function () {
     'g_kit_1','g_kit_2','g_kit_3','g_kit_4','kit_1','kit_2','kit_3','kit_4','kit_5','kit_6',
     'star_1','star_2','star_3','bolt_1','bolt_2','bolt_3'
   ]);
+  /* 👑 재벌 2세 공주 테마 전용 3D 아이콘 40개 */
+  const PRINCESS_ASSETS = new Set([
+    'g_art_1','g_art_2','g_art_3','g_art_4','art_1','art_2','art_3','art_4','art_5','art_6',
+    'g_ice_1','g_ice_2','g_ice_3','g_ice_4','ice_1','ice_2','ice_3','ice_4','ice_5','ice_6',
+    'g_cam_1','g_cam_2','g_cam_3','g_cam_4','cam_1','cam_2','cam_3','cam_4','cam_5','cam_6',
+    'g_kit_1','g_kit_2','g_kit_3','g_kit_4','kit_1','kit_2','kit_3','kit_4','kit_5','kit_6'
+  ]);
+  function assetPath(c, lv) {
+    const key = `${c}_${lv}`;
+    if (theme === THEME_PRINCESS && PRINCESS_ASSETS.has(key)) return `assets/princess/${key}.png`;
+    if (ICON_ASSETS.has(key)) return `assets/${key}.png`;
+    return '';
+  }
   function itemSVG(c, lv, s = 48) {
     const k = `${c}:${lv}`;
-    if (ICON_ASSETS.has(`${c}_${lv}`)) {
-      return `<img src="assets/${c}_${lv}.png" alt="" draggable="false" style="width:100%;height:100%;object-fit:contain;pointer-events:none;">`;
+    const src = assetPath(c, lv);
+    if (src) {
+      return `<img src="${src}" alt="" draggable="false" style="width:100%;height:100%;object-fit:contain;pointer-events:none;">`;
     }
     switch (k) {
       case 'g_ice:1':
@@ -1029,6 +1159,67 @@ window.__TMA_STATS = (function () {
       { name: '오버차지 코어', collectEnergy: 35, max: 3 }
     ]
   };
+
+  /* ── 테마별 아이템 이름·설명 ───────────────────────────────────────
+     · CATALOG는 게임 규칙(가격·최대레벨·생성기 여부)을 그대로 갖고 있고,
+       화면에 보이는 이름과 설명만 이 표에서 가져온다. */
+  const THEME_TEXT = {
+    atelier: {
+      label: '아틀리에', icon: '🎨', shopTitle: '🛒 아틀리에 상점', codexTitle: '📖 아틀리에 도감',
+      cat: {
+        g_art: [null, { n: '스케치 노트', d: '첫 아이디어를 적는 스케치 노트' }, { n: '색연필 케이스', d: '가지런한 색연필이 든 케이스' }, { n: '물감 팔레트', d: '다채로운 물감이 담긴 팔레트' }, { n: '마스터 화구함', d: '장인의 손때가 밴 화구함' }],
+        art: [null, { n: '물감 튜브', d: '짜면 나오는 알록달록 물감' }, { n: '미술 팔레트', d: '색을 섞어 만드는 팔레트' }, { n: '파도 풍경화', d: '푸른 파도가 일렁이는 풍경화' }, { n: '도자기 화병', d: '은은한 빛깔의 도자기 화병' }, { n: '아르카나 화병', d: '고대 문양이 새겨진 비밀의 화병' }, { n: '왕실 명화', d: '왕실 금고에 있던 걸작 명화' }],
+        g_ice: [null, { n: '미니 얼음컵', d: '시원한 열을 식히는 얼음컵' }, { n: '셰이커 믹서', d: '흔들어 섞는 셰이커 믹서' }, { n: '젤라또 머신', d: '부드러운 젤라또를 뽑는 기계' }, { n: '로열 파르페 머신', d: '왕실 등급 파르페를 만드는 기계' }],
+        ice: [null, { n: '딸기 아이스크림', d: '딸기 한 알을 얹은 콘 아이스크림' }, { n: '베리 투스쿱', d: '베리 두 스쿱의 달콤함' }, { n: '선데 파르페', d: '크림을 얹은 선데 파르페' }, { n: '디저트 세트', d: '케이크가 담긴 디저트 세트' }, { n: '웨딩 케이크', d: '축제의 하이라이트 웨딩 케이크' }, { n: '황금 크라운 케이크', d: '왕관을 얹은 황금 케이크' }],
+        g_cam: [null, { n: '즉석 필름', d: '아직 현상되지 않은 즉석 필름' }, { n: '폴라로이드', d: '찰칵, 폴라로이드 카메라' }, { n: '빈티지 카메라', d: '오래된 명기, 빈티지 카메라' }, { n: '시네마 캠코더', d: '영화를 담는 시네마 캠코더' }],
+        cam: [null, { n: '스냅 사진', d: '순간을 담은 스냅 사진' }, { n: '추억 앨범', d: '추억이 쌓인 앨범' }, { n: '필름 릴', d: '장면이 이어진 필름 릴' }, { n: '레트로 카세트', d: '그 시절의 소리가 담긴 카세트' }, { n: '미니 영사기', d: '벽에 영화를 비추는 영사기' }, { n: '시네마 트로피', d: '최고의 작품에 주는 트로피' }],
+        g_kit: [null, { n: '카라비너', d: '장비를 거는 튼튼한 카라비너' }, { n: '실타래', d: '언제나 요긴한 실타래' }, { n: '구조 파우치', d: '구조 장비가 든 파우치' }, { n: '탐험가 키트', d: '탐험을 준비하는 만능 키트' }],
+        kit: [null, { n: '나침반', d: '길을 알려주는 황금 나침반' }, { n: '손전등', d: '어둠을 밝히는 손전등' }, { n: '쌍안경', d: '멀리 보는 쌍안경' }, { n: '보물 상자', d: '무엇이 들었을까, 보물 상자' }, { n: '황금 상자', d: '반짝이는 황금 상자' }, { n: '로열 상자', d: '로열 인장이 찍힌 최고의 상자' }]
+      }
+    },
+    princess: {
+      label: '재벌 공주', icon: '👑', shopTitle: '🛒 로열 부티크', codexTitle: '👑 시그니처 컬렉션 도감',
+      cat: {
+        g_art: [null, { n: '벨벳 반지함', d: '로열 블루 벨벳에 금테두리를 두른 반지함' }, { n: '진주 보석함', d: '진주가 한 알씩 박힌 보석함' }, { n: '골드 금고함', d: '보석 다이얼이 달린 금고함' }, { n: '로열 하이주얼리 트렁크', d: '왕실 하이주얼리를 통째로 담는 트렁크' }],
+        art: [null, { n: '진주 귀걸이', d: '우아하게 떨어지는 진주 귀걸이' }, { n: '다이아 반지', d: '눈부신 다이아몬드 반지' }, { n: '루비 브로치', d: '루비와 다이아가 함께 빛나는 브로치' }, { n: '명품 미니백', d: '퀼팅 가죽에 크리스탈 참을 단 미니백' }, { n: '다이아몬드 목걸이', d: '목선을 장식하는 다이아 목걸이' }, { n: '로열 티아라', d: '왕관보다 빛나는 로열 티아라' }],
+        g_ice: [null, { n: '은제 티스푼', d: '은빛으로 빛나는 티스푼' }, { n: '본차이나 찻잔', d: '금테두리를 두른 본차이나 찻잔' }, { n: '로열 티포트', d: '왕실 티타임의 주인공 티포트' }, { n: '3단 애프터눈 티 스탠드', d: '디저트가 층층이 쌓인 티 스탠드' }],
+        ice: [null, { n: '마카롱', d: '겉바속촉 파스텔 마카롱' }, { n: '딸기 밀푀유', d: '겹겹이 쌓인 딸기 밀푀유' }, { n: '장미 컵케이크', d: '장미꽃 한 송이를 올린 컵케이크' }, { n: '애프터눈 티 세트', d: '티포트와 디저트의 완벽한 세트' }, { n: '샴페인 타워', d: '축하를 채우는 샴페인 타워' }, { n: '골드 리프 케이크', d: '금박을 입힌 시그니처 케이크' }],
+        g_cam: [null, { n: '실크 파우치', d: '부드러운 실크 파우치' }, { n: '골드 손거울', d: '손에 쥐는 골드 손거울' }, { n: '로열 뷰티 박스', d: '왕실 뷰티 아이템이 든 박스' }, { n: '크리스탈 화장대', d: '빛이 흩어지는 크리스탈 화장대' }],
+        cam: [null, { n: '루비 립스틱', d: '도톰하게 발리는 루비 립스틱' }, { n: '골드 쿠션 팩트', d: '광채를 더하는 골드 쿠션' }, { n: '크리스탈 향수병', d: '크리스탈에 담긴 시그니처 향기' }, { n: '로즈 골드 세럼', d: '피부를 깨우는 로즈 골드 세럼' }, { n: '럭셔리 스킨케어 세트', d: '하루를 완성하는 스킨케어 세트' }, { n: '마스터 퍼퓸 컬렉션', d: '나만의 향을 모은 퍼퓸 컬렉션' }],
+        g_kit: [null, { n: '새틴 리본 상자', d: '리본을 곱게 묶은 새틴 상자' }, { n: '초대장 함', d: '초대장이 잠든 초대장 함' }, { n: '오트쿠튀르 행거', d: '드레스를 거는 오트쿠튀르 행거' }, { n: 'VIP 펜트하우스 라운지', d: '하늘 위에서 열리는 VIP 라운지' }],
+        kit: [null, { n: '크리스탈 유리구두', d: '발에 맞춰지는 크리스탈 유리구두' }, { n: '실크 이브닝 클러치', d: '밤을 위해 준비한 실크 클러치' }, { n: '핑크 칵테일 드레스', d: '가볍게 흔들리는 핑크 드레스' }, { n: '오트쿠튀르 볼가운', d: '홀을 가득 채우는 볼가운' }, { n: 'VVIP 갈라 초대권', d: '아무도 못 받은 VVIP 초대권' }, { n: '프라이빗 제트기', d: '어디든 데려다주는 프라이빗 제트기' }]
+      }
+    }
+  };
+  function themePack() { return THEME_TEXT[theme] || THEME_TEXT.atelier; }
+  function itemName(c, lv) {
+    const p = themePack().cat[c];
+    if (p && p[lv] && p[lv].n) return p[lv].n;
+    return (CATALOG[c] && CATALOG[c][lv] && CATALOG[c][lv].name) || '';
+  }
+  function itemDesc(c, lv) {
+    const p = themePack().cat[c];
+    return (p && p[lv] && p[lv].d) || '';
+  }
+  function itemLabel(c, lv) { return `${itemName(c, lv)}(Lv.${lv})`; }
+
+  function paintThemeUI() {
+    const btn = document.getElementById('themeBtn');
+    if (btn) {
+      btn.textContent = theme === THEME_PRINCESS ? '👑' : '🎨';
+      btn.classList.toggle('princess', theme === THEME_PRINCESS);
+      btn.title = theme === THEME_PRINCESS ? '재벌 공주 스타일 · 눌러서 아틀리에로' : '아틀리에 스타일 · 눌러서 재벌 공주로';
+    }
+    document.body.classList.toggle('theme-princess', theme === THEME_PRINCESS);
+  }
+  /* 테마 전환 — 보드·별·챕터·주문·에너지는 그대로 두고 보이는 것만 바꾼다 */
+  function setTheme(next, silent) {
+    theme = next === THEME_PRINCESS ? THEME_PRINCESS : THEME_ATELIER;
+    try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+    paintThemeUI();
+    if (!silent) { try { render(); } catch (e) {} }
+  }
+  paintThemeUI();
 
   const CUSTOMERS = ['지수', '민준', '클로이', '도윤', '서연', '하린'];
   const CARD_COLORS = ['', 'purple', 'green'];
@@ -1264,6 +1455,102 @@ window.__TMA_STATS = (function () {
     setTimeout(() => f.remove(), 750);
   }
 
+  /* ── 머지 임팩트 연출 ─────────────────────────────────────────────
+     · 합쳐진 칸 좌표에 빛 충격파 링 + 중앙 플래시 + 별·보석 파티클을 뿌리고,
+       Lv.4 이상(생성기 업그레이드 포함)은 보드 마이크로 쉐이크 + 곱드 빛줄기 + 배지까지.
+     · fxLayer는 pointer-events:none 오버레이 레이어라 레이아웃을 건드리지 않는다. */
+  const FX_PALETTE = {
+    atelier: { ring: '#fde68a', glow: '#fef9c3', beam: '#fbbf24', sparks: ['#fde047', '#fbbf24', '#6ee7b7', '#a7f3d0', '#fff7cc'] },
+    princess: { ring: '#f9a8d4', glow: '#ffe4f0', beam: '#fcd34d', sparks: ['#f9a8d4', '#fcd34d', '#fff1f7', '#e879f9', '#fde68a'] }
+  };
+  const FX_SHAPES = ['shape-star', 'shape-gem', 'shape-dot'];
+  const fxRecent = {};   /* idx -> 직전에 임팩트를 터뜨린 시각(중복 방지) */
+  /* 보드 변화 감시 — 상대(방 공유) 머지처럼 내가 누르지 않은 합치기도 놓치지 않는다 */
+  let boardSig = null;
+  function detectMergeFx() {
+    const now = Date.now();
+    const sig = board.map((it) => (it ? `${it.c}:${it.lv}` : ''));
+    if (!boardSig) { boardSig = sig; return; }
+    const cands = [];
+    sig.forEach((cur, i) => {
+      const prev = boardSig[i];
+      if (!prev || prev === cur) return;
+      const [pc, pl] = prev.split(':');
+      const [cc, cl] = cur.split(':');
+      if (pc === cc && Number(cl) > Number(pl)) cands.push({ i, lv: Number(cl), c: cc });
+    });
+    boardSig = sig;
+    /* 방에 새로 들어가며 보드 전체가 한꺼번에 바뀌는 경우는 머지 연출을 뛰어넘는다 */
+    if (cands.length > 3) return;
+    cands.forEach((m) => {
+      if (fxRecent[m.i] && now - fxRecent[m.i] < 700) return;   /* 방금 내가 터뜨린 것 */
+      mergeFx(m.i, m.lv, m.c, true);
+    });
+  }
+  function mergeFx(idx, lv, chain, remote) {
+    fxRecent[idx] = Date.now();
+    const el = boardGrid.children[idx];
+    if (!el || !fxLayer) return;
+    const tR = el.getBoundingClientRect(), bR = boardGrid.getBoundingClientRect();
+    const cx = tR.left - bR.left + tR.width / 2;
+    const cy = tR.top - bR.top + tR.height / 2;
+    const pal = FX_PALETTE[theme] || FX_PALETTE.atelier;
+    const meta = (CATALOG[chain] && CATALOG[chain][lv]) || {};
+    const isGen = !!meta.gen || String(chain || '').startsWith('g_');
+    const big = lv >= 4 || isGen;
+    const unit = Math.max(26, tR.width || 40);
+    const mk = (cls, vars) => {
+      const d = document.createElement('div');
+      d.className = cls;
+      d.style.left = cx + 'px';
+      d.style.top = cy + 'px';
+      if (vars) Object.keys(vars).forEach(k => d.style.setProperty(k, vars[k]));
+      fxLayer.appendChild(d);
+      return d;
+    };
+
+    mk('fx-ring', { '--ring': pal.ring });
+    const r2 = mk('fx-ring second', { '--ring': pal.glow });
+    r2.style.animationDelay = '0.08s';
+    if (big) mk('fx-ring big', { '--ring': pal.beam });
+    mk('fx-flash' + (big ? ' big' : ''), { '--glow': pal.glow });
+
+    if (big) {
+      for (let i = 0; i < 6; i++) {
+        const b = mk('fx-beam', { '--a': (i * 60 + 15) + 'deg', '--c': pal.beam });
+        b.style.animationDelay = (i % 2) * 0.05 + 's';
+      }
+    }
+
+    const n = 8 + Math.floor(Math.random() * 7);   /* 8~14개 */
+    for (let i = 0; i < n; i++) {
+      const a = (Math.PI * 2 * i) / n + (Math.random() - 0.5) * 0.5;
+      const dist = unit * (0.9 + Math.random() * 1.5) * (big ? 1.25 : 1);
+      const s = mk('fx-spark ' + FX_SHAPES[i % FX_SHAPES.length] + (big ? ' big' : ''), {
+        '--dx': Math.cos(a) * dist + 'px',
+        '--dy': (Math.sin(a) * dist - unit * 0.35) + 'px',
+        '--c': pal.sparks[i % pal.sparks.length]
+      });
+      s.style.animationDelay = (Math.random() * 0.05).toFixed(3) + 's';
+      s.style.transform = 'rotate(' + Math.round(Math.random() * 180) + 'deg)';
+      setTimeout(() => s.remove(), 900);
+    }
+
+    if (big) {
+      const txt = isGen ? `⚡ ${itemName(chain, lv)} 등급 UP!` : `✨ Lv.${lv} 완성!`;
+      const bd = mk('fx-badge' + (theme === THEME_PRINCESS ? '' : ' soft'));
+      bd.textContent = txt;
+      bd.style.left = Math.min(Math.max(cx, 58), Math.max(58, bR.width - 58)) + 'px';
+      bd.style.marginTop = (-unit * 0.85) + 'px';
+      setTimeout(() => bd.remove(), 1000);
+      if (!remote) {
+        boardGrid.classList.add('fx-shake');
+        setTimeout(() => boardGrid.classList.remove('fx-shake'), 400);
+      }
+    }
+    setTimeout(() => { fxLayer.querySelectorAll('.fx-ring, .fx-flash, .fx-beam').forEach(d => d.remove()); }, 900);
+  }
+
   function neededMap() {
     const map = {};
     orders.forEach(o => o.reqs.forEach(r => { const k = `${r.c}:${r.lv}`; map[k] = (map[k] || 0) + 1; }));
@@ -1294,12 +1581,14 @@ window.__TMA_STATS = (function () {
       }
 
       const targetMeta = CATALOG[req.c][req.lv];
+      const targetName = itemName(req.c, req.lv);
       card.innerHTML = `
         <div class="recipe-head">
-          <span class="recipe-gen-pill">${itemSVG(genInfo.genChain, genInfo.genLv, 18)} ${genInfo.genName}에서 소환</span>
-          <span style="font-size:12px;font-weight:800;color:#3e2c14;">→ ${targetMeta.name} (Lv.${req.lv})</span>
+          <span class="recipe-gen-pill">${itemSVG(genInfo.genChain, genInfo.genLv, 18)} ${itemName(genInfo.genChain, genInfo.genLv)}(⚡)에서 소환</span>
+          <span style="font-size:12px;font-weight:800;color:#3e2c14;">→ ${targetName} (Lv.${req.lv})</span>
         </div>
         <div class="chain-row">${stepsHtml.join('')}</div>
+        <div class="recipe-desc">${itemDesc(req.c, req.lv)}</div>
       `;
       body.appendChild(card);
     });
@@ -1429,7 +1718,7 @@ window.__TMA_STATS = (function () {
     }
     const it = board[selectedIdx];
     const meta = CATALOG[it.c][it.lv];
-    signTitle.textContent = `${meta.name} (Lv.${it.lv}/${meta.max})`;
+    signTitle.textContent = `${itemName(it.c, it.lv)} (Lv.${it.lv}/${meta.max})`;
     if (it.locked) { signSub.textContent = '잠긴 칸: 같은 아이템을 끌어와 합치면 열려요!'; return; }
 
     if (meta.gen) {
@@ -1485,7 +1774,7 @@ window.__TMA_STATS = (function () {
     storyBar.classList.toggle('claimable', readyClaim);
     document.getElementById('storyChPill').textContent = chapter >= 6 ? `무한 Lv.${chapter - 5}` : `CH.${ch.ch} ${ch.diff}`;
     document.getElementById('storyTitleTxt').textContent = readyClaim ? `🎁 ${ch.title} 클리어! 눌러서 보상 받기` : ch.title;
-    const specTxt = ch.mustInclude ? (chSpecialDone ? ' · 특별✓' : ` · ${ch.mustInclude.label}`) : '';
+    const specTxt = ch.mustInclude ? (chSpecialDone ? ' · 특별✓' : ` · ${itemLabel(ch.mustInclude.c, ch.mustInclude.lv)}`) : '';
     document.getElementById('storyProgPill').textContent = `${Math.min(chProg, ch.goalOrders)}/${ch.goalOrders}${specTxt}`;
 
     const needed = neededMap();
@@ -1543,6 +1832,7 @@ window.__TMA_STATS = (function () {
       boardGrid.appendChild(tile);
     }
     popIdx = -1; mergeIdx = -1;
+    try { detectMergeFx(); } catch (e) {}
     /* 방 모드: 상대 선택 테두리·닉네임 뱃지·원격 변경 반짝임을 얹는다 */
     try { if (window.__TMA_ROOM_DECOR) window.__TMA_ROOM_DECOR(); } catch (e) {}
     renderOrders(); updateSign();
@@ -1620,8 +1910,10 @@ window.__TMA_STATS = (function () {
     if (a.c === b.c && a.lv === b.lv && a.lv < meta.max) {
       board[toIdx] = { c: a.c, lv: a.lv + 1, locked: false, cd: 0, taps: 0 };
       board[fromIdx] = null; mergeIdx = toIdx; selectedIdx = toIdx;
-      floatText(toIdx, b.locked ? '잠금 해제!' : `Lv.${a.lv + 1}!`, '#86efac');
-      saveAll(); render(); return true;
+      if (a.lv + 1 < 4) floatText(toIdx, b.locked ? '잠금 해제!' : `Lv.${a.lv + 1}!`, '#86efac');
+      try { mergeFx(toIdx, a.lv + 1, a.c, false); } catch (e) {}
+      saveAll(); render();
+      return true;
     }
     if (!b.locked) { board[toIdx] = a; board[fromIdx] = b; selectedIdx = toIdx; saveAll(); render(); return true; }
     return false;
@@ -1713,7 +2005,7 @@ window.__TMA_STATS = (function () {
   document.getElementById('invCloseBtn').addEventListener('click', () => invModal.classList.remove('open'));
 
   function openShop() {
-    document.getElementById('shopModalTitle').textContent = '🛒 아틀리에 상점';
+    document.getElementById('shopModalTitle').textContent = themePack().shopTitle;
     const body = document.getElementById('shopBody'); body.innerHTML = '';
     [
       { title: '⚡ 에너지 +50 충전', sub: '보석 5개 사용', run: () => { if (gems < 5) return; gems -= 5; energy += 50; } },
@@ -1735,10 +2027,27 @@ window.__TMA_STATS = (function () {
     shopModal.classList.add('open');
   }
   document.getElementById('shopBtn').addEventListener('click', openShop);
+  document.getElementById('themeBtn').addEventListener('click', () => {
+    setTheme(theme === THEME_PRINCESS ? THEME_ATELIER : THEME_PRINCESS, false);
+  });
   document.getElementById('energyPill').addEventListener('click', openShop);
   document.getElementById('helpBtn').addEventListener('click', () => {
-    document.getElementById('shopModalTitle').textContent = '📖 게임 방법';
-    document.getElementById('shopBody').innerHTML = `<div class="shop-row" style="display:block;font-size:12px;color:#3e2c14;line-height:1.6;">1. <b>⚡ 생성기</b>를 두 번 탭(또는 하단 <b>[⚡ 생성]</b>)하면 에너지 1을 써서 아이템이 나옵니다.<br>2. 상단 <b>손님 카드</b>를 누르면 어떤 생성기에서 어떤 단계를 합쳐야 나오는지 조합표를 볼 수 있어요.<br>3. <b>연두색 칸</b>은 손님 주문에 필요한 아이템이에요!<br>4. <b>🔒 잠긴 칸</b>은 같은 아이템을 끌어와 합치면 풀립니다.</div>`;
+    document.getElementById('shopModalTitle').textContent = themePack().codexTitle;
+    const chains = [['art', 'g_art'], ['ice', 'g_ice'], ['cam', 'g_cam'], ['kit', 'g_kit']];
+    const codex = chains.map(([c, g]) => `
+      <div class="codex-row">
+        ${[1, 2, 3, 4, 5, 6].map(lv => `
+          <div class="codex-item">
+            <div class="codex-pic">${itemSVG(c, lv, 34)}</div>
+            <div class="codex-name">${itemName(c, lv)}</div>
+          </div>`).join('')}
+        <div class="codex-gen" title="${itemName(g, 3)}(⚡)에서 생성">⚡</div>
+      </div>`).join('');
+    document.getElementById('shopBody').innerHTML = `
+      <div class="shop-row" style="display:block;font-size:12px;color:#3e2c14;line-height:1.6;">1. <b>⚡ 생성기</b>를 두 번 탭(또는 하단 <b>[⚡ 생성]</b>)하면 에너지 1을 써서 아이템이 나옵니다.<br>2. 상단 <b>손님 카드</b>를 누르면 어떤 생성기에서 어떤 단계를 합쳐야 나오는지 조합표를 볼 수 있어요.<br>3. <b>연두색 칸</b>은 손님 주문에 필요한 아이템이에요!<br>4. <b>🔒 잠긴 칸</b>은 같은 아이템을 끌어와 합치면 풀립니다.<br>5. 상단 <b>${theme === THEME_PRINCESS ? '👑' : '🎨'}</b> 버튼을 누르면 진행 상황은 그대로 둔 채 아이템 스타일만 <b>${theme === THEME_PRINCESS ? '아틀리에' : '재벌 공주'}</b>로 바뀝니다.</div>
+      <div style="font-size:12px;font-weight:900;color:#3e2c14;margin-top:4px;">${themePack().codexTitle} — 지금 스타일의 아이템</div>
+      ${codex}
+    `;
     shopModal.classList.add('open');
   });
   document.getElementById('shopCloseBtn').addEventListener('click', () => shopModal.classList.remove('open'));
@@ -1771,7 +2080,7 @@ window.__TMA_STATS = (function () {
       </div>
       <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
       ${ch.mustInclude ? `<div style="font-size:11px;font-weight:700;color:${chSpecialDone ? '#15803d' : '#b91c1c'};">
-        ${chSpecialDone ? '✅' : '🎯'} 특별 조건: ${ch.mustInclude.label} 납품 ${chSpecialDone ? '(완료!)' : '(미완료)'}
+        ${chSpecialDone ? '✅' : '🎯'} 특별 조건: ${itemLabel(ch.mustInclude.c, ch.mustInclude.lv)} 납품 ${chSpecialDone ? '(완료!)' : '(미완료)'}
       </div>` : ''}
       <div style="font-size:11px;font-weight:700;color:#475569;">
         🎁 클리어 보상: ⭐+${ch.rewardCoin} · 💎+${ch.rewardGem} · ⚡+${ch.rewardEnergy}
@@ -2090,6 +2399,7 @@ window.__TMA_STATS = (function () {
     function applyRemote(msg) {
       const b = String(msg.f || "");
       const cellsBefore = [];
+      const merged = [];
       const before = S.cells.map((c) => (c ? c.v : null));
       const fBefore = {};
       FKEYS.forEach((k) => { fBefore[k] = S.f[k] ? S.f[k].v : null; });
