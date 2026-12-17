@@ -141,15 +141,22 @@
   }
   .order-hint { font-size: 9px; color: #785d3a; text-align: center; font-weight: 700; }
 
-  /* 7x9 Board */
+  /* 9x9 Board (81칸) */
   .board-frame {
     width: var(--board-w, 100%); margin: 0 auto; flex: 0 0 auto;
     background: linear-gradient(180deg, #8a99ad 0%, #75859a 55%, #6b7b90 100%);
     border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 2px;
     box-shadow: 0 8px 22px rgba(0,0,0,0.5); position: relative;
   }
+  /* 모바일·폴드 1단: 정사각 보드가 화면 세로를 다 쓰지 못할 때 남는 공간을 테이블(프레임)이 채우고
+     그 안에서 9×9 그리드를 가운데 정렬한다 — 빈 검은 여백이 생기지 않게 */
+  @media (max-width: 1023.98px) {
+    .board-frame {
+      flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center;
+    }
+  }
   .board-grid {
-    display: grid; grid-template-columns: repeat(7, var(--tile-w, 44px));
+    display: grid; grid-template-columns: repeat(9, var(--tile-w, 44px));
     width: max-content; margin: 0 auto; gap: 1.5px;
     background: #8e9cad; border-radius: 7px; padding: 1.5px; touch-action: none; position: relative;
   }
@@ -788,7 +795,8 @@ window.__TMA_STATS = (function () {
 
 <script>
 (() => {
-  const COLS = 7, ROWS = 9, TOTAL = COLS * ROWS;
+  const COLS = 9, ROWS = 9, TOTAL = COLS * ROWS;   /* 9×9 정사각 보드 = 81칸 */
+  const OLD_COLS = 7, OLD_ROWS = 9, OLD_TOTAL = OLD_COLS * OLD_ROWS;   /* 7×9 시절 저장 데이터(63칸) 마이그레이션용 */
   const MAX_ENERGY = 100;
   const ENERGY_REGEN_MS = 10000;
 
@@ -1062,30 +1070,47 @@ window.__TMA_STATS = (function () {
   function readJSON(k, fb) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch { return fb; } }
   function writeKey(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 
+  /* 초기 보드 — 9×9(81칸): 생성기 4종·기본 아이템·잠긴 칸·별·보물상자를 균형 있게 배치 */
   function makeInitialBoard() {
     const b = Array(TOTAL).fill(null);
-    b[20] = { c: 'g_ice', lv: 4, locked: false, cd: 0, taps: 0 };
-    b[27] = { c: 'g_cam', lv: 3, locked: false, cd: 0, taps: 0 };
-    b[34] = { c: 'g_art', lv: 4, locked: false, cd: 0, taps: 0 };
-    b[41] = { c: 'g_kit', lv: 3, locked: false, cd: 0, taps: 0 };
-    b[17] = { c: 'g_ice', lv: 2, locked: false };
-    b[18] = { c: 'g_ice', lv: 3, locked: false };
-    b[26] = { c: 'g_cam', lv: 2, locked: false };
-    b[33] = { c: 'g_art', lv: 2, locked: false };
-    b[40] = { c: 'g_kit', lv: 2, locked: true };
-    b[8] = { c: 'art', lv: 4, locked: false };
-    b[10] = { c: 'art', lv: 3, locked: false };
-    b[15] = { c: 'art', lv: 1, locked: false };
-    b[16] = { c: 'art', lv: 1, locked: false };
-    b[22] = { c: 'cam', lv: 1, locked: false };
-    b[23] = { c: 'cam', lv: 2, locked: true };
-    b[49] = { c: 'star', lv: 2, locked: false };
-    b[50] = { c: 'star', lv: 1, locked: false };
-    b[56] = { c: 'star', lv: 3, locked: false };
-    b[59] = { c: 'ice', lv: 3, locked: true };
-    b[60] = { c: 'ice', lv: 3, locked: true };
-    b[61] = { c: 'ice', lv: 3, locked: false };
+    const put = (r, c, it) => { b[r * COLS + c] = it; };
+    const gen = (chain, lv) => ({ c: chain, lv, locked: false, cd: 0, taps: 0 });
+    const item = (chain, lv, locked) => (locked ? { c: chain, lv, locked: true } : { c: chain, lv, locked: false });
+
+    /* 왼쪽 보관 구역 — 사슬별 Lv.1 한 쌍 + 한 단계 높은 아이템 (9칸 모두 사용) */
+    put(0, 0, item('art', 1)); put(1, 0, item('art', 1)); put(0, 1, item('art', 2));
+    put(2, 0, item('ice', 1)); put(3, 0, item('ice', 1)); put(2, 1, item('ice', 2));
+    put(4, 0, item('cam', 1)); put(5, 0, item('cam', 1)); put(4, 1, item('cam', 2));
+    put(6, 0, item('kit', 1)); put(7, 0, item('kit', 1)); put(6, 1, item('kit', 2));
+    put(0, 4, item('art', 4));                 /* 목표 미리보기 — 도자기 화병 */
+    /* 가운데 잠긴 칸 3개 — 같은 아이템을 끌어와 합치면 열린다 */
+    put(2, 4, item('ice', 3, true)); put(4, 4, item('cam', 2, true)); put(6, 4, item('kit', 3, true));
+    /* 오른쪽 생성기 4종 — 생성기 바로 옆에 Lv.1 한 쌍과 Lv.2 하나 */
+    put(1, 6, gen('g_art', 4)); put(1, 5, item('art', 1)); put(2, 5, item('art', 1)); put(1, 7, item('art', 2));
+    put(3, 6, gen('g_ice', 4)); put(3, 5, item('ice', 1)); put(4, 5, item('ice', 1)); put(3, 7, item('ice', 2));
+    put(5, 6, gen('g_cam', 3)); put(5, 5, item('cam', 1)); put(6, 5, item('cam', 1)); put(5, 7, item('cam', 2));
+    put(7, 6, gen('g_kit', 3)); put(7, 5, item('kit', 1)); put(8, 5, item('kit', 1)); put(7, 7, item('kit', 2));
+    /* 아래·오른쪽 — 별 3종(별조각 수집)과 보물상자 */
+    put(8, 0, item('star', 1)); put(8, 1, item('star', 2)); put(8, 2, item('star', 3));
+    put(8, 8, item('kit', 4)); put(4, 8, item('kit', 5)); put(0, 8, item('kit', 2));
     return b;
+  }
+
+  /* 7×9(63칸) 시절 저장 보드 → 9×9(81칸)
+     · 각 행의 7칸을 가운데(c=1..7)로 옮겨 좌우 대칭으로 정렬하고, 양 끝 1열씩(총 18칸)은 빈 칸으로 둔다.
+     · 아이템 정보(c·lv·locked·cd·taps)는 손대지 않고 그대로 옮긴다 — 진행 상황 무손실
+     · 원본은 tma_board_v1_7x9_backup 에 한 번 보관해 두어 되돌릴 여지를 남긴다. */
+  const BOARD_BACKUP_7x9 = 'tma_board_v1_7x9_backup';
+  function boardFrom7x9(old) {
+    const nb = Array(TOTAL).fill(null);
+    const off = Math.floor((COLS - OLD_COLS) / 2);       /* = 1 */
+    for (let r = 0; r < Math.min(OLD_ROWS, ROWS); r++) {
+      for (let c = 0; c < OLD_COLS; c++) {
+        const v = old[r * OLD_COLS + c];
+        if (v) nb[r * COLS + c + off] = v;
+      }
+    }
+    return nb;
   }
 
   let board = readJSON(KEYS.board, null);
@@ -1103,7 +1128,14 @@ window.__TMA_STATS = (function () {
   let perks = readJSON(KEYS.perks, []);
   let chSeen = readJSON(KEYS.chSeen, 0);
   if (!Array.isArray(perks)) perks = [];
-  if (!Array.isArray(board) || board.length !== TOTAL) board = makeInitialBoard();
+  /* 보드 로드: 81칸이면 그대로, 63칸(7×9)이면 무손실 마이그레이션, 그 밖에는 새 9×9 초기 보드 */
+  if (Array.isArray(board) && board.length === OLD_TOTAL) {
+    writeKey(BOARD_BACKUP_7x9, board);                   /* 원본 백업 */
+    board = boardFrom7x9(board);
+    writeKey(KEYS.board, board);                         /* 81칸으로 즉시 저장 — 새로고침해도 다시 변환하지 않는다 */
+  } else if (!Array.isArray(board) || board.length !== TOTAL) {
+    board = makeInitialBoard();
+  }
 
   function hasPerk(id) { return perks.includes(id); }
   function curChapter() { return CHAPTERS[Math.min(chapter - 1, CHAPTERS.length - 1)]; }
@@ -1405,6 +1437,7 @@ window.__TMA_STATS = (function () {
   }
 
   function render() {
+    if (!(selectedIdx >= -1 && selectedIdx < TOTAL)) selectedIdx = -1;   /* 9×9 범위(0..80) 밖 인덱스 방어 */
     document.getElementById('energyVal').textContent = energy;
     document.getElementById('gemVal').textContent = gems;
     document.getElementById('coinVal').textContent = coins;
@@ -1483,10 +1516,11 @@ window.__TMA_STATS = (function () {
        타일 너비는 가로를 채울 만큼 늘리되(최대 높이×1.32) 너무 납작해지지 않게 제한하고,
        남는 가로 공간은 보드 프레임(테마 배경)이 자연스럽게 채운다.
      · 데스크톱(>=1024px, 2단): 왼쪽 보드 열 안에서 정사각 타일로 맞춘다.
-     보드 프레임 바깥 크기 = 7×tileW + 19(가로) = 9×tileH + 22(세로) — CSS의 border/padding/gap과 맞춘 값 */
+     보드 프레임 바깥 크기 = 9×tileW + 22(가로) = 9×tileH + 22(세로) — CSS의 border/padding/gap과 맞춘 값.
+     가로·세로 모두 9칸 기준으로 같은 t를 쓰므로 보드 전체와 타일이 항상 1:1 정사각형이 된다. */
   const appShell = document.querySelector('.app-shell');
   const topFlowEl = document.getElementById('topFlow');
-  const BOARD_CHROME_W = 19, BOARD_CHROME_H = 22;
+  const BOARD_CHROME_W = 22, BOARD_CHROME_H = 22;
   let fitRaf = 0;
   function fitLayout() {
     fitRaf = 0;
@@ -1504,9 +1538,9 @@ window.__TMA_STATS = (function () {
       const rowGap = parseFloat(shellCS.rowGap) || 0;
       const availW = colW;
       const availH = shellH - hudH - flowH - dockH - rowGap * 3;
-      const t = Math.max(8, Math.min((availW - BOARD_CHROME_W) / 7, (availH - BOARD_CHROME_H - 1) / 9));
+      const t = Math.max(8, Math.min((availW - BOARD_CHROME_W) / COLS, (availH - BOARD_CHROME_H - 1) / ROWS));
       tileW = tileH = t;
-      boardW = 7 * t + BOARD_CHROME_W;
+      boardW = COLS * t + BOARD_CHROME_W;
     } else {
       const bodyCS = getComputedStyle(document.body);
       const bodyPadX = (parseFloat(bodyCS.paddingLeft) || 0) + (parseFloat(bodyCS.paddingRight) || 0);
@@ -1514,8 +1548,8 @@ window.__TMA_STATS = (function () {
       const gap = parseFloat(shellCS.rowGap) || 0;
       const availW = document.documentElement.clientWidth - bodyPadX;
       const availH = shellH - hudH - flowH - ordersH - dockH - gap * 4;
-      /* 7×9 칸은 모든 뷰포트에서 정확한 1:1 정사각형 — 가로·세로 중 좁은 쪽에 맞춘다 */
-      const t = Math.max(8, Math.min((availW - BOARD_CHROME_W) / 7, (availH - BOARD_CHROME_H - 1) / 9));
+      /* 9×9 칸은 모든 뷰포트에서 정확한 1:1 정사각형 — 가로·세로 중 좁은 쪽에 맞춘다 */
+      const t = Math.max(8, Math.min((availW - BOARD_CHROME_W) / COLS, (availH - BOARD_CHROME_H - 1) / ROWS));
       tileW = tileH = t;
       boardW = availW;   /* 보드 프레임은 화면 가로를 꽉 채우고 타일 그리드는 그 안에서 가운데 정렬 */
     }
