@@ -6,6 +6,8 @@
 **바로 하기 → https://chohorn1.github.io/town-merge-atelier/**
 
 - 설치 없이 브라우저에서 실행되고, 진행 상황은 그 브라우저에만 저장됩니다.
+- **앱처럼 설치(PWA)**: 안드로이드 크롬·삼성 인터넷에서 주소창 메뉴의 **앱 설치 / 홈 화면에 추가**를 누르면 브라우저 UI 없이 단독 앱(standalone)으로 실행됩니다. (`manifest.webmanifest`, `sw.js`, `icons/`)
+- 갤럭시 폴드 펼친 화면 등 넓은 모바일 화면에서는 좌우 여백 없이 화면을 꽉 채우고, 남은 세로 높이에 맞춰 보드 타일이 자동으로 맞춰집니다. (2단 배치는 1024px 이상 데스크톱/태블릿 가로에서만)
 - 친구에게 보낼 때는 `?ref=` 를 붙이면 유입 경로가 함께 기록됩니다. 예) `…/town-merge-atelier/?ref=kakao`
 
 ## 함께 플레이 (방 코드)
@@ -24,6 +26,9 @@
 | `index.html` | 게임 본체 (단일 파일 + `assets/` 그림 47장) |
 | `admin.html` | 이용 현황 관리자 페이지 (4자리 잠금) |
 | `assets/` | 아이템·생성기 그림 |
+| `manifest.webmanifest` | PWA 매니페스트 (앱 이름·아이콘·standalone) |
+| `sw.js` | 서비스 워커 (앱 셸 오프라인 캐시 · `script.google.com` API는 캐시 없이 네트워크 통과) |
+| `icons/` | 앱 아이콘 192×192 · 512×512 PNG |
 
 ## 이용 현황
 

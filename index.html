@@ -4,30 +4,48 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>타운 머지 아틀리에</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f2937">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="타운머지">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
 <style>
   :root {
     --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, monospace;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
-  html { height: 100%; }
+  html { height: 100%; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   html, body {
     margin: 0; padding: 0; width: 100%; height: 100%;
     background: radial-gradient(circle at 50% 15%, #374151 0%, #1f2937 55%, #111827 100%);
     font-family: var(--font-sans); overflow: hidden; overscroll-behavior: none;
   }
   body {
-    /* 폴드 펼친 화면·태블릿에서도 세로 스크롤 없이 1화면(100dvh)에 딱 맞춘다 */
+    /* 폴드 펼친 화면·태블릿에서도 세로 스크롤 없이 1화면(100dvh)에 딱 맞춘다. 좌우 여백 0 */
     height: 100vh; height: 100svh; height: 100dvh;
     display: flex; flex-direction: column; align-items: center;
-    padding: max(4px, env(safe-area-inset-top)) 2px calc(8px + env(safe-area-inset-bottom));
+    padding: max(4px, env(safe-area-inset-top)) 0 calc(8px + env(safe-area-inset-bottom));
   }
-  .app-shell { width: 100%; max-width: 520px; height: 100%; min-height: 0; display: flex; flex-direction: column; gap: 5px; }
-  .app-shell > * { flex-shrink: 0; }
-  .top-flow { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  /* 모바일·폴드: 셸이 화면 가로를 꽉 채운다(좌우 빈 여백 없음) */
+  .app-shell { width: 100%; max-width: none; height: 100%; min-height: 0; display: flex; flex-direction: column; gap: 5px; }
+  .app-shell > * { flex-shrink: 0; min-height: 0; }
+  /* 섹션마다 stacking 기준과 z-index를 분리해 어떤 경우에도 서로 위로 파고들지 않게 한다 */
+  .top-hud, .top-flow, .orders-strip, .board-frame, .bottom-dock { position: relative; }
+  .top-hud { z-index: 5; }
+  .top-flow { z-index: 4; }
+  .orders-strip { z-index: 3; }
+  .board-frame { z-index: 2; }
+  .bottom-dock { z-index: 6; }
+  .top-flow { display: flex; flex-direction: column; gap: 5px; min-width: 0; flex-shrink: 0; }
   .top-flow > * { flex-shrink: 0; }
 
-  @media (min-width: 800px) {
+  /* 2단 배치(보드 | 주문)는 태블릿 가로·데스크톱(>=1024px)에서만 켠다.
+     갤럭시 폴드 펼친 화면(가로 660~959px)은 항상 1단 세로 스택으로 둔다. */
+  @media (min-width: 1024px) {
     .app-shell {
       max-width: 840px; display: grid; grid-template-columns: minmax(0, 1fr) 310px;
       grid-template-rows: auto auto minmax(0, 1fr) auto;
@@ -36,7 +54,7 @@
     }
     .top-hud { grid-area: hud; }
     .top-flow { grid-area: top; }
-    .board-frame { grid-area: board; align-self: center; justify-self: center; }
+    .board-frame { grid-area: board; align-self: center; justify-self: center; max-height: 100%; }
     .bottom-dock { grid-area: bottom; }
     .orders-strip { grid-area: orders; flex-direction: column; overflow-x: hidden; overflow-y: auto; min-height: 0; }
     .orders-strip .order-card { flex: 0 0 auto; }
@@ -55,7 +73,7 @@
     border-radius: 999px; background: #1e293b; border: 1.5px solid #fbbf24;
     color: #fff; font-family: var(--font-mono); font-size: 10px; font-weight: 800; display: grid; place-items: center;
   }
-  .hud-pills { display: flex; align-items: center; gap: 5px; flex: 1; justify-content: center; min-width: 0; }
+  .hud-pills { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; row-gap: 2px; gap: 5px; flex: 1; min-width: 0; }
   .res-pill {
     display: flex; align-items: center; gap: 4px;
     background: linear-gradient(180deg, #4b5563, #334155); border: 1.5px solid #94a3b8;
@@ -126,15 +144,18 @@
   /* 7x9 Board */
   .board-frame {
     width: var(--board-w, 100%); margin: 0 auto; flex: 0 0 auto;
-    background: #7c8b9e; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 2px;
+    background: linear-gradient(180deg, #8a99ad 0%, #75859a 55%, #6b7b90 100%);
+    border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 2px;
     box-shadow: 0 8px 22px rgba(0,0,0,0.5); position: relative;
   }
   .board-grid {
-    display: grid; grid-template-columns: repeat(7, 1fr); gap: 1.5px;
+    display: grid; grid-template-columns: repeat(7, var(--tile-w, 44px));
+    width: max-content; margin: 0 auto; gap: 1.5px;
     background: #8e9cad; border-radius: 7px; padding: 1.5px; touch-action: none; position: relative;
   }
   .tile {
-    aspect-ratio: 1 / 1; border-radius: 5px; background: #bcc6d4;
+    width: var(--tile-w, 44px); height: var(--tile-h, 44px);
+    border-radius: 5px; background: #bcc6d4;
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -1px 0 rgba(0,0,0,0.08);
     position: relative; display: grid; place-items: center; transition: transform 0.1s ease;
   }
@@ -209,7 +230,7 @@
   }
   .sign-info { min-width: 0; flex: 1; }
   .sign-title { font-size: 12px; font-weight: 800; color: #3e2c14; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .sign-sub { font-size: 10px; color: #6b5335; margin-top: 1px; }
+  .sign-sub { font-size: 10px; color: #6b5335; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sign-action {
     border: none; border-radius: 8px; padding: 6px 10px; font-size: 11px; font-weight: 800; cursor: pointer; flex-shrink: 0;
     background: linear-gradient(180deg, #f472b6, #db2777); color: #fff; box-shadow: 0 2px 0 #831843;
@@ -409,8 +430,8 @@
   .rm-toast.out { opacity: 0; transform: translateY(6px); transition: all 0.3s ease; }
   @keyframes rmToastIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
-  /* 짧은 세로 화면(예: 360×640) — 여백·버튼을 살짝 줄여 보드가 좌우를 거의 꽉 채운 채 한 화면에 들어가게 한다 */
-  @media (max-width: 799px) and (max-height: 700px) {
+  /* 짧은 세로 화면(폴드 펼친 화면·인앱 브라우저·360×640) — 여백·버튼을 줄여 보드가 한 화면에 들어가게 한다 */
+  @media (max-width: 1023px) and (max-height: 740px) {
     body { padding-top: max(3px, env(safe-area-inset-top)); padding-bottom: calc(4px + env(safe-area-inset-bottom)); }
     .app-shell { gap: 4px; }
     .top-flow { gap: 4px; }
@@ -419,7 +440,7 @@
     .lv-badge { min-width: 18px; height: 14px; font-size: 9px; }
     .res-pill { font-size: 11px; padding: 2px 6px 2px 4px; gap: 3px; }
     .res-plus { width: 13px; height: 13px; font-size: 10px; }
-    .energy-tag { font-size: 8px; bottom: -9px; }
+    .energy-tag { font-size: 8px; bottom: -7px; }
     .room-btn { width: 32px; height: 32px; }
     .cart-btn { width: 34px; height: 34px; border-radius: 10px; }
     .story-bar { padding: 4px 8px; }
@@ -437,6 +458,42 @@
     .sign-sub { font-size: 9px; }
     .sign-action { padding: 5px 8px; font-size: 10px; }
     .chain-left { left: 76px; } .chain-right { right: 76px; }
+  }
+
+  /* 더 낮은 화면(폴드 + 인앱 브라우저 상하단 바, 높이 <= 600px) — 주문 카드를 한 번 더 압축 */
+  @media (max-width: 1023px) and (max-height: 600px) {
+    body { padding-top: max(2px, env(safe-area-inset-top)); padding-bottom: calc(3px + env(safe-area-inset-bottom)); }
+    .app-shell { gap: 3px; }
+    .top-flow { gap: 3px; }
+    .top-hud { padding: 0 1px; }
+    .avatar-wrap, .avatar-ring { width: 34px; height: 34px; }
+    .lv-badge { min-width: 16px; height: 13px; font-size: 8px; }
+    .res-pill { font-size: 10.5px; padding: 2px 5px 2px 4px; gap: 2px; }
+    .res-plus { width: 12px; height: 12px; font-size: 9px; }
+    .energy-tag { font-size: 7.5px; bottom: -6px; }
+    .room-btn { width: 30px; height: 30px; }
+    .room-btn svg { width: 17px; height: 17px; }
+    .cart-btn { width: 30px; height: 30px; border-radius: 9px; }
+    .cart-btn svg { width: 18px; height: 18px; }
+    .story-bar { padding: 3px 7px; }
+    .story-title-txt { font-size: 10.5px; }
+    .room-bar { padding: 3px 8px 7px; font-size: 10.5px; }
+    .orders-strip { padding: 2px 3px 1px; gap: 5px; }
+    .order-card { padding: 3px 4px; gap: 2px; border-radius: 11px; }
+    .order-req { width: 28px; height: 28px; border-radius: 7px; }
+    .order-who { font-size: 9.5px; }
+    .order-badge { min-width: 15px; height: 15px; font-size: 8.5px; }
+    .order-hint { display: none; }
+    .order-go-btn { padding: 2px 5px; font-size: 9.5px; }
+    .bottom-dock { grid-template-columns: 38px 1fr 38px; gap: 5px; padding: 2px 3px 0; }
+    .dock-sq-btn { width: 38px; height: 38px; border-radius: 10px; }
+    .dock-sq-btn svg { width: 20px; height: 20px; }
+    .inv-count { min-width: 16px; height: 16px; font-size: 9px; }
+    .wood-sign { min-height: 38px; padding: 3px 7px; border-radius: 9px; gap: 5px; }
+    .sign-title { font-size: 10.5px; }
+    .sign-sub { font-size: 8.5px; }
+    .sign-action { padding: 4px 7px; font-size: 9.5px; }
+    .chain-left { left: 68px; } .chain-right { right: 68px; }
   }
 </style>
 </head>
@@ -1422,48 +1479,51 @@ window.__TMA_STATS = (function () {
   }
 
   /* ── 화면 맞춤 ─────────────────────────────────────────────────────
-     남은 세로 공간(flex: 1) 안에서 7×9 보드가 정사각 타일 비율을 지키며
-     가로/세로 중 작은 쪽에 맞춰 줄어들게 한다. (갤럭시 폴드 펼친 화면·태블릿·가로모드)
-     보드 프레임 바깥 크기 = 7t + 19(가로) = 9t + 22(세로) — CSS의 border/padding/gap과 맞춘 값 */
+     · 모바일·폴드(1단 세로 스택): 화면 가로를 꽉 채우고, 남은 세로 공간에 맞춰 타일 높이를 정한다.
+       타일 너비는 가로를 채울 만큼 늘리되(최대 높이×1.32) 너무 납작해지지 않게 제한하고,
+       남는 가로 공간은 보드 프레임(테마 배경)이 자연스럽게 채운다.
+     · 데스크톱(>=1024px, 2단): 왼쪽 보드 열 안에서 정사각 타일로 맞춘다.
+     보드 프레임 바깥 크기 = 7×tileW + 19(가로) = 9×tileH + 22(세로) — CSS의 border/padding/gap과 맞춘 값 */
   const appShell = document.querySelector('.app-shell');
   const topFlowEl = document.getElementById('topFlow');
   const BOARD_CHROME_W = 19, BOARD_CHROME_H = 22;
+  const TILE_STRETCH_MAX = 1.32;
   let fitRaf = 0;
   function fitLayout() {
     fitRaf = 0;
     if (!appShell) return;
     const shellH = appShell.clientHeight;
     if (shellH < 120) return;
-    const desktop = window.matchMedia('(min-width: 800px)').matches;
+    const desktop = window.matchMedia('(min-width: 1024px)').matches;
     const shellCS = getComputedStyle(appShell);
     const hudH = document.querySelector('.top-hud').getBoundingClientRect().height;
     const flowH = topFlowEl.getBoundingClientRect().height;
     const dockH = document.querySelector('.bottom-dock').getBoundingClientRect().height;
-    let availW, availH;
+    let tileW, tileH, boardW;
     if (desktop) {
       const colW = parseFloat((shellCS.gridTemplateColumns || '').split(' ')[0]) || 518;
       const rowGap = parseFloat(shellCS.rowGap) || 0;
-      availW = colW;
-      availH = shellH - hudH - flowH - dockH - rowGap * 3;
+      const availW = colW;
+      const availH = shellH - hudH - flowH - dockH - rowGap * 3;
+      const t = Math.max(8, Math.min((availW - BOARD_CHROME_W) / 7, (availH - BOARD_CHROME_H - 1) / 9));
+      tileW = tileH = t;
+      boardW = 7 * t + BOARD_CHROME_W;
     } else {
       const bodyCS = getComputedStyle(document.body);
       const bodyPadX = (parseFloat(bodyCS.paddingLeft) || 0) + (parseFloat(bodyCS.paddingRight) || 0);
-      const maxShellW = parseFloat(shellCS.maxWidth) || 520;
       const ordersH = ordersStrip.getBoundingClientRect().height;
       const gap = parseFloat(shellCS.rowGap) || 0;
-      availW = Math.min(document.documentElement.clientWidth - bodyPadX, maxShellW);
-      availH = shellH - hudH - flowH - ordersH - dockH - gap * 4;
+      const availW = document.documentElement.clientWidth - bodyPadX;
+      const availH = shellH - hudH - flowH - ordersH - dockH - gap * 4;
+      tileH = Math.max(8, (availH - BOARD_CHROME_H - 1) / 9);
+      tileW = Math.max(8, Math.min((availW - BOARD_CHROME_W) / 7, tileH * TILE_STRETCH_MAX));
+      boardW = availW;   /* 보드 프레임은 화면 가로를 꽉 채우고 타일 그리드는 그 안에서 가운데 정렬 */
     }
-    let tile = Math.min((availW - BOARD_CHROME_W) / 7, (availH - BOARD_CHROME_H - 1) / 9);
-    tile = Math.max(14, tile);
-    const boardW = 7 * tile + BOARD_CHROME_W;
+    appShell.style.setProperty('--tile-w', tileW.toFixed(2) + 'px');
+    appShell.style.setProperty('--tile-h', tileH.toFixed(2) + 'px');
     appShell.style.setProperty('--board-w', boardW.toFixed(2) + 'px');
-    if (desktop) {
-      appShell.style.width = '';
-    } else {
-      /* 세로에 맞춰 줄어든 경우에는 HUD·주문·보드·하단 바가 같은 폭으로 정렬되게 셸 폭도 맞춘다 */
-      appShell.style.width = Math.min(availW, boardW).toFixed(2) + 'px';
-    }
+    /* 셸 폭은 CSS에 맡긴다 — 인라인 width로 덮어쓰지 않는다 */
+    appShell.style.width = '';
   }
   function scheduleFit() {
     if (fitRaf) return;
@@ -2356,6 +2416,18 @@ window.__TMA_STATS = (function () {
   }
   /* 첫 진입 기록 — 실패해도 게임에는 영향 없음 */
   try { window.__TMA_STATS && window.__TMA_STATS.visit(chapter, curChapter().title); } catch (e) {}
+})();
+</script>
+<script>
+/* PWA: 앱처럼 설치(홈 화면에 추가)해서 단독 앱으로 실행 — https(또는 localhost)에서만 등록 */
+(function () {
+  try {
+    if (!('serviceWorker' in navigator)) return;
+    if (!(location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) return;
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js').catch(function () {});
+    });
+  } catch (e) {}
 })();
 </script>
 </body>
