@@ -1487,7 +1487,6 @@ window.__TMA_STATS = (function () {
   const appShell = document.querySelector('.app-shell');
   const topFlowEl = document.getElementById('topFlow');
   const BOARD_CHROME_W = 19, BOARD_CHROME_H = 22;
-  const TILE_STRETCH_MAX = 1.32;
   let fitRaf = 0;
   function fitLayout() {
     fitRaf = 0;
@@ -1515,8 +1514,9 @@ window.__TMA_STATS = (function () {
       const gap = parseFloat(shellCS.rowGap) || 0;
       const availW = document.documentElement.clientWidth - bodyPadX;
       const availH = shellH - hudH - flowH - ordersH - dockH - gap * 4;
-      tileH = Math.max(8, (availH - BOARD_CHROME_H - 1) / 9);
-      tileW = Math.max(8, Math.min((availW - BOARD_CHROME_W) / 7, tileH * TILE_STRETCH_MAX));
+      /* 7×9 칸은 모든 뷰포트에서 정확한 1:1 정사각형 — 가로·세로 중 좁은 쪽에 맞춘다 */
+      const t = Math.max(8, Math.min((availW - BOARD_CHROME_W) / 7, (availH - BOARD_CHROME_H - 1) / 9));
+      tileW = tileH = t;
       boardW = availW;   /* 보드 프레임은 화면 가로를 꽉 채우고 타일 그리드는 그 안에서 가운데 정렬 */
     }
     appShell.style.setProperty('--tile-w', tileW.toFixed(2) + 'px');
