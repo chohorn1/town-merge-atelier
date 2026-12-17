@@ -442,6 +442,32 @@
   .rm-toast.out { opacity: 0; transform: translateY(6px); transition: all 0.3s ease; }
   @keyframes rmToastIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
+  /* ── 함께 플레이: 상대 선택 테두리 · 닉네임 뱃지 · 원격 변경 반짝임 ── */
+  .tile.peer-sel {
+    box-shadow: inset 0 0 0 3px var(--pc, #ec4899), 0 0 12px -1px var(--pc, #ec4899);
+    z-index: 3;
+  }
+  .tile > .peer-tag {
+    position: absolute; left: 50%; bottom: -3px; transform: translateX(-50%);
+    width: max-content; max-width: 210%; padding: 0 3.5px; border-radius: 999px;
+    background: var(--pc, #ec4899); color: #fff; border: 1px solid rgba(255, 255, 255, 0.9);
+    font-size: 7px; line-height: 1.45; font-weight: 900; letter-spacing: -0.2px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; z-index: 7;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+  }
+  .tile.peer-flash { animation: peerFlash 0.85s ease-out; }
+  @keyframes peerFlash {
+    0% { box-shadow: inset 0 0 0 3px #fff, 0 0 16px rgba(255, 255, 255, 0.95); filter: brightness(1.5); }
+    100% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 0 rgba(0, 0, 0, 0.08); filter: brightness(1); }
+  }
+  .rm-link { display: inline-flex; align-items: center; gap: 3px; font-size: 10px; font-weight: 800; color: #475569; }
+  .rm-link i { width: 7px; height: 7px; border-radius: 50%; background: #94a3b8; display: inline-block; flex: none; }
+  .rm-link.on { color: #15803d; }
+  .rm-link.on i { background: #22c55e; box-shadow: 0 0 6px rgba(34, 197, 94, 0.9); }
+  .rm-link.wait i { background: #f59e0b; animation: hintPulse 1s ease-in-out infinite; }
+  .room-bar .rm-link { color: #e2e8f0; font-size: 9.5px; }
+  .room-bar .rm-link.on { color: #86efac; }
+
   /* 짧은 세로 화면(폴드 펼친 화면·인앱 브라우저·360×640) — 여백·버튼을 줄여 보드가 한 화면에 들어가게 한다 */
   @media (max-width: 1023px) and (max-height: 740px) {
     body { padding-top: max(3px, env(safe-area-inset-top)); padding-bottom: calc(4px + env(safe-area-inset-bottom)); }
@@ -798,6 +824,7 @@ window.__TMA_STATS = (function () {
 })();
 </script>
 
+<script src="vendor/mqtt.min.js"></script>
 <script>
 (() => {
   const COLS = 9, ROWS = 9, TOTAL = COLS * ROWS;   /* 9×9 정사각 보드 = 81칸 */
@@ -1214,6 +1241,8 @@ window.__TMA_STATS = (function () {
   let selectedIdx = -1, popIdx = -1, mergeIdx = -1;
 
   function saveAll() {
+    /* 방에 들어와 있으면 개인 보드가 아니라 방의 공유 상태로 저장·전송한다 */
+    try { if (window.__TMA_ROOM_SAVE && window.__TMA_ROOM_SAVE()) return; } catch (e) {}
     writeKey(KEYS.board, board); writeKey(KEYS.inv, inv); writeKey(KEYS.energy, energy);
     writeKey(KEYS.energyTs, energyTs); writeKey(KEYS.gems, gems); writeKey(KEYS.coins, coins);
     writeKey(KEYS.lv, lv); writeKey(KEYS.xp, xp); writeKey(KEYS.orders, orders);
@@ -1513,6 +1542,8 @@ window.__TMA_STATS = (function () {
       boardGrid.appendChild(tile);
     }
     popIdx = -1; mergeIdx = -1;
+    /* 방 모드: 상대 선택 테두리·닉네임 뱃지·원격 변경 반짝임을 얹는다 */
+    try { if (window.__TMA_ROOM_DECOR) window.__TMA_ROOM_DECOR(); } catch (e) {}
     renderOrders(); updateSign();
   }
 
@@ -1814,23 +1845,42 @@ window.__TMA_STATS = (function () {
   }, 1000);
 
   /* ══════════════════════════════════════════════════════════════════
-     함께 플레이 — 방 코드(?room=XXXX) 협동 모드
-     · 방에 들어가면 6초마다 내 상태를 UsageLogs에 올리고(POST),
-       같은 방(worldId=tma_rm_<CODE>) 행만 골라 읽어 온다(GET·JSONP).
-     · 각자 보드는 그대로 두고, 방 공동 목표·한 줄 채팅·⚡ 선물만 함께 쓴다.
-     · Apps Script를 다시 배포하지 않고 기존 doPost/doGet 스키마만 쓴다.
+     함께 플레이 — 방 코드(?room=XXXX) 실시간 협동 모드
+     · 공개 MQTT 브로커(WSS) 여러 곳에 동시에 붙어, 같은 방 코드의 두 사람이
+       같은 9×9 보드·손님 주문 3개·별·챕터·보관함을 "같은 상태"로 쓴다.
+     · 변경은 "칸/값 + 타임스탬프"로만 주고받는다. 칸마다 더 새로운 쪽이 이기므로
+       두 사람이 동시에 다른 칸을 만져도 서로의 작업이 지워지지 않는다.
+     · 상대 선택은 보드 상태와 분리된 presence 메시지로 보내 즉시 테두리로 보인다.
+     · 혼자 플레이(방 미입장)는 기존처럼 개인 localStorage 그대로 동작한다.
      ══════════════════════════════════════════════════════════════════ */
   const ROOM = (function () {
-    const API = "https://script.google.com/macros/s/AKfycbzWZlNqOqDPqt3GKF6Xr4hf9We1c5xZWTXER7AArmwE7S8RGSfpEuqgvpDqvThjXZke/exec";
-    const KEY = "novel26-2k9f-4x7d";
-    const POST_MS = 6000;            /* 내 상태 올리기 주기 */
-    const POLL_MS = 6000;            /* 방 상태 읽기 주기 */
-    const POLL_SLOW_MS = 11000;      /* 시트가 커지면(120KB↑) 조금 느리게 */
-    const POLL_HIDDEN_MS = 25000;    /* 탭이 가려졌을 때 */
-    const ONLINE_MS = 45000;         /* 최근 45초 안에 갱신 = 접속 중 */
-    const TTL_MS = 2 * 3600 * 1000;  /* 2시간 지난 행은 방에서 뺀다 */
-    const ACTIVE_MS = 10 * 60000;    /* 목표 합산에 넣는 최근 활동 */
-    const GIFT_CD = 60000;           /* 같은 친구에게 선물 쿨다운 */
+    const TOPIC = "tma/r1/";
+    /* 브로커는 "되는 곳 전부"에 동시에 붙는다 — 상대가 다른 브로커에 붙어 있어도
+       겹치는 채널이 하나라도 있으면 같은 방 상태가 서로 흐른다. */
+    const DEFAULT_BROKERS = [
+      { id: "tbmq", url: "wss://demo.tbmq.io:443/mqtt", opts: { username: "demo" } },
+      { id: "iotbhai", url: "wss://mqtt.iotbhai.io:443/mqtt", opts: {} },
+      { id: "shiftr", url: "wss://public.cloud.shiftr.io:443/", opts: { username: "public", password: "public" } },
+      { id: "eclipse", url: "wss://mqtt.eclipseprojects.io:443/mqtt", opts: {} },
+      { id: "emqx", url: "wss://broker.emqx.io:8084/mqtt", opts: {} }
+    ];
+    const CUSTOM = (function () {
+      try { const m = String(location.search || "").match(/[?&]broker=([^&]+)/); return m ? decodeURIComponent(m[1]) : ""; }
+      catch (e) { return ""; }
+    })();
+    const BROKERS = CUSTOM ? [{ id: "custom", url: CUSTOM, opts: {} }] : DEFAULT_BROKERS;
+    const COLORS = ["#ec4899", "#22d3ee", "#a855f7", "#f59e0b", "#34d399", "#60a5fa", "#fb7185", "#facc15", "#2dd4bf", "#c084fc"];
+    const FKEYS = ["coins", "gems", "chapter", "chProg", "chSpecial", "inv", "orders"];
+    const K = {
+      room: "tma_room_v1", goal: "tma_room_goal_", chat: "tma_room_chat_", seq: "tma_room_seq_",
+      base: "tma_room_base_", cache: "tma_room_state_v2_"
+    };
+    const ONLINE_MS = 12000;        /* 이 시간 안에 소식이 있으면 접속 중 */
+    const PEER_TTL = 90000;
+    const PRESENCE_MS = 1800;
+    const SNAP_MS = 12000;
+    const ROOM_TTL_MS = 6 * 3600 * 1000;   /* 마지막 흔적이 6시간 지난 방 상태는 버린다 */
+    const GIFT_CD = 60000;
     const GIFT_ENERGY = 10;
     const MAX_CHAT = 40;
     const MILESTONES = [
@@ -1838,17 +1888,29 @@ window.__TMA_STATS = (function () {
       { n: 25, gem: 10, energy: 50 },
       { n: 50, gem: 20, energy: 60 }
     ];
-    const K = { room: "tma_room_v1", seen: "tma_room_seen_", goal: "tma_room_goal_", chat: "tma_room_chat_", seq: "tma_room_seq_", base: "tma_room_base_" };
 
     const st = {
-      code: "", nick: "", joined: false,
-      peers: {}, chat: [], seen: {}, goals: [], gifts: {},
-      baseline: false, slow: false, polling: false,
-      lastPostAt: 0, loopTimer: 0, gen: 0,
-      myGift: null, myChat: null, seq: { g: 0, c: 0 },
-      mode: "", open: false, chatLen: 0, peopleSig: "", baseOrd: 0
+      code: "", nick: "", color: COLORS[0], joined: false, open: false, mode: "", chatLen: 0,
+      peopleSig: "", peers: {}, chat: [], goals: [], gifts: {}, seq: { g: 0, c: 0 },
+      myGift: null, clients: {}, retries: {}, live: 0, gotSnap: false, seeded: false, ready: false,
+      firstConnectAt: 0, snapTimer: 0, hbTimer: 0, prTimer: 0, lastSel: -2, status: "idle", err: ""
     };
-    let BASE_PID = "";
+    /* 공유 상태 — cells[i] = {v, t, b} · f[k] = {v, t, b} (b = 작성자 cid, 동시각 tie-break) */
+    const S = { rev: 0, cells: new Array(TOTAL).fill(null), f: {} };
+    const flash = {};
+    let tclock = 0;
+    let stApplying = false;
+    const cid = (function () {
+      let v = "";
+      try { v = localStorage.getItem("tma_room_cid") || ""; } catch (e) {}
+      if (!/^[a-z0-9]{6}$/.test(v)) {
+        v = Math.random().toString(36).slice(2, 8);
+        try { localStorage.setItem("tma_room_cid", v); } catch (e) {}
+      }
+      return v;
+    })();
+    /* 같은 브라우저에서 탭을 여러 개 열어도 서로 끊기지 않도록 세션마다 다른 접미사를 붙인다 */
+    const sid = Math.random().toString(36).slice(2, 6);
 
     function ls(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
     function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -1867,169 +1929,396 @@ window.__TMA_STATS = (function () {
       return Math.floor(h / 24) + "일 전";
     }
     function clean(t) {
-      return String(t == null ? "" : t).replace(/[\r\n\t]/g, " ").replace(/[|=:%]/g, " ").replace(/\s+/g, " ").trim().slice(0, 40);
+      return String(t == null ? "" : t).replace(/[\r\n\t]/g, " ").replace(/[\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 40);
     }
+    function colorFor(id) {
+      let h = 0;
+      for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
+      return COLORS[h % COLORS.length];
+    }
+    function nowT() { tclock = Math.max(Date.now(), tclock + 1); return tclock; }
+    function seeT(t) { if (t > tclock) tclock = t; }
 
-    /* ── 내 신원 ── */
-    function statsInfo() {
-      try { return (window.__TMA_STATS && window.__TMA_STATS.debug()) || {}; } catch (e) { return {}; }
+    /* ── 칸/값 인코딩 ── */
+    function encCell(it) { return it ? [it.c, it.lv, it.locked ? 1 : 0, it.cd || 0, it.taps || 0] : null; }
+    function normCell(v) {
+      if (!v) return null;
+      if (!Array.isArray(v)) return null;
+      const c = String(v[0] || "");
+      if (!CATALOG[c]) return null;
+      const lv = Math.max(1, Math.min(6, num0(v[1]) || 1));
+      if (!CATALOG[c][lv]) return null;
+      const out = { c, lv, locked: !!v[2] };
+      if (num0(v[3]) > 0) out.cd = num0(v[3]);
+      if (num0(v[4]) > 0) out.taps = num0(v[4]);
+      return out;
     }
-    function myPid() {
-      if (!BASE_PID) {
-        const d = statsInfo();
-        BASE_PID = String(d.pid || ("tma_guest" + Math.random().toString(36).slice(2, 8))).replace(/^tma_/, "").slice(0, 18);
+    function decCell(v) { return normCell(v); }
+    /* 값은 항상 "전송 형식"으로만 저장한다: 칸 = [c,lv,locked,cd,taps] · 보관함 = 칸 배열 · 주문 = 배열 */
+    function normField(k, v) {
+      if (k === "coins" || k === "gems") return Math.max(0, Math.min(1e9, num0(v)));
+      if (k === "chapter") return Math.max(1, Math.min(99, num0(v) || 1));
+      if (k === "chProg") return Math.max(0, Math.min(999, num0(v)));
+      if (k === "chSpecial") return v ? 1 : 0;
+      if (k === "inv") return Array.isArray(v) ? v.map((x) => encCell(normCell(x))).filter(Boolean).slice(0, 12) : [];
+      if (k === "orders") {
+        if (!Array.isArray(v) || !v.length) return null;
+        const out = v.slice(0, 3).map((o) => {
+          if (!Array.isArray(o)) return null;
+          const reqs = (Array.isArray(o[2]) ? o[2] : []).map((r) => {
+            if (!Array.isArray(r)) return null;
+            const c = String(r[0] || ""), lv = Math.max(1, Math.min(6, num0(r[1]) || 1));
+            return (CATALOG[c] && CATALOG[c][lv]) ? [c, lv] : null;
+          }).filter(Boolean);
+          return [
+            String(o[0] || Math.random().toString(36).slice(2, 8)).slice(0, 12),
+            String(o[1] || "손님").slice(0, 8),
+            reqs.length ? reqs : [["art", 1]],
+            Math.max(0, num0(o[3])),
+            Math.max(0, num0(o[4]))
+          ];
+        }).filter(Boolean);
+        return out.length ? out : null;
       }
-      return "tma_rm_" + st.code + "_" + BASE_PID;
+      return null;
     }
-    function myOrders() { return num0(statsInfo().orders); }
-    /* 이 방에서 완료한 주문 수 = 지금까지 완료 수 − 방에 들어올 때의 수 */
-    function roomOrders() { return Math.max(0, myOrders() - (st.baseOrd || 0)); }
-    function myDevice() { return String(statsInfo().device || "").slice(0, 22); }
-
-    /* ── 올리기 (us 칸 160자 안에 압축) ── */
-    function myUa() {
-      const head = ["app=tma_rm", "rm=" + st.code, "lv=" + lv, "ch=" + chapter, "ord=" + roomOrders()];
-      if (st.myGift) head.push("g=" + st.myGift.target + ":" + st.myGift.seq);
-      const base = head.join("|");
-      const devPart = myDevice() ? "|dev=" + myDevice() : "";
-      let chatPart = "";
-      let room = 160 - base.length - devPart.length;
-      if (st.myChat) {
-        const pre = "|c=" + st.myChat.seq + ":";
-        const text = st.myChat.text.slice(0, Math.max(0, room - pre.length));
-        if (text) chatPart = pre + text;
+    function fieldGet(k) {
+      if (k === "coins") return coins;
+      if (k === "gems") return gems;
+      if (k === "chapter") return chapter;
+      if (k === "chProg") return chProg;
+      if (k === "chSpecial") return chSpecialDone ? 1 : 0;
+      if (k === "inv") return inv.map(encCell);
+      if (k === "orders") return orders.map((o) => [o.id, o.who, o.reqs.map((r) => [r.c, r.lv]), o.rewardCoin, o.rewardGem]);
+      return null;
+    }
+    function fieldSet(k, v) {
+      const w = normField(k, v);
+      if (w === null) return;
+      if (k === "coins") coins = w;
+      else if (k === "gems") gems = w;
+      else if (k === "chapter") chapter = w;
+      else if (k === "chProg") chProg = w;
+      else if (k === "chSpecial") chSpecialDone = !!w;
+      else if (k === "inv") inv = w.map(decCell).filter(Boolean);
+      else if (k === "orders") {
+        orders = w.map((o) => ({
+          id: o[0], who: o[1], reqs: o[2].map((r) => ({ c: r[0], lv: r[1] })),
+          rewardCoin: o[3], rewardGem: o[4]
+        }));
       }
-      return (base + devPart + chatPart).slice(0, 160);
     }
 
-    function post(ev) {
-      if (!st.code) return;
-      let body;
+    /* ── 병합 (LWW: 칸마다 더 새로운 (t, b) 가 이긴다) ── */
+    function beats(old, t, b) {
+      if (!old) return true;
+      if (t !== old.t) return t > old.t;
+      return String(b || "") > String(old.b || "");
+    }
+    function mergeCells(map, b) {          /* map: {idx: [v, t]} */
+      let n = 0;
+      Object.keys(map || {}).forEach((k) => {
+        const i = +k;
+        if (!(i >= 0 && i < TOTAL)) return;
+        const a = map[k];
+        if (!Array.isArray(a)) return;
+        if (a[0] != null && !Array.isArray(a[0])) return;   /* 잘못된 형식은 칸을 지우지 않는다 */
+        const t = num0(a[1]);
+        if (!t) return;
+        seeT(t);
+        if (beats(S.cells[i], t, b)) { S.cells[i] = { v: encCell(normCell(a[0])), t, b }; n++; }
+      });
+      return n;
+    }
+    function mergeFields(map, b) {         /* map: {key: [v, t]} */
+      let n = 0;
+      Object.keys(map || {}).forEach((k) => {
+        if (FKEYS.indexOf(k) < 0) return;
+        const a = map[k];
+        if (!Array.isArray(a)) return;
+        const t = num0(a[1]);
+        if (!t) return;
+        const v = normField(k, a[0]);
+        if (v === null) return;
+        seeT(t);
+        if (beats(S.f[k], t, b)) { S.f[k] = { v, t, b }; n++; }
+      });
+      return n;
+    }
+    function toGame() {
+      board = S.cells.map((c) => decCell(c ? c.v : null));
+      FKEYS.forEach((k) => { if (S.f[k]) fieldSet(k, S.f[k].v); });
+      if (!Array.isArray(orders) || orders.length !== 3) orders = [makeOrder(), makeOrder(), makeOrder()];
+      if (!Array.isArray(inv)) inv = [];
+      if (!(selectedIdx >= -1 && selectedIdx < TOTAL)) selectedIdx = -1;
+    }
+
+    /* ── 내 쪽 변경 → 방으로 ── */
+    function commit() {
+      if (!st.joined || stApplying) return true;
+      if (!st.ready) return true;      /* 방 상태를 아직 받지 못했으면 내 보드로 덮어쓰지 않는다 */
+      const t = nowT();
+      const msg = { k: "op", f: cid, n: st.nick, r: S.rev + 1, t, c: {}, s: {} };
+      let any = false;
+      for (let i = 0; i < TOTAL; i++) {
+        const v = encCell(board[i]);
+        const cur = S.cells[i] ? S.cells[i].v : null;
+        if (JSON.stringify(v) !== JSON.stringify(cur)) {
+          S.cells[i] = { v, t, b: cid };
+          msg.c[i] = [v, t];
+          any = true;
+        }
+      }
+      FKEYS.forEach((k) => {
+        const v = fieldGet(k);
+        if (v === null) return;
+        const cur = S.f[k] ? S.f[k].v : null;
+        if (JSON.stringify(v) !== JSON.stringify(cur)) {
+          S.f[k] = { v, t, b: cid };
+          msg.s[k] = [v, t];
+          any = true;
+        }
+      });
+      if (!any) return true;
+      S.rev = msg.r;
+      pub("msg", msg, false);
+      scheduleSnap();
+      saveCache();
+      return true;
+    }
+    function applyRemote(msg) {
+      const b = String(msg.f || "");
+      const cellsBefore = [];
+      const before = S.cells.map((c) => (c ? c.v : null));
+      const fBefore = {};
+      FKEYS.forEach((k) => { fBefore[k] = S.f[k] ? S.f[k].v : null; });
+      const cn = mergeCells(msg.c, b);
+      const fn = mergeFields(msg.s, b);
+      if (!cn && !fn) return;
+      if (cn) {
+        for (let i = 0; i < TOTAL; i++) {
+          const now = S.cells[i] ? S.cells[i].v : null;
+          if (JSON.stringify(now) !== JSON.stringify(before[i])) cellsBefore.push(i);
+        }
+        cellsBefore.forEach((i) => { flash[i] = Date.now(); });
+      }
+      const fChanged = FKEYS.some((k) => JSON.stringify(S.f[k] ? S.f[k].v : null) !== JSON.stringify(fBefore[k]));
+      if (!cellsBefore.length && !fChanged) return;
+      st.ready = true;
+      stApplying = true;
+      toGame();
+      stApplying = false;
+      saveCache();
+      render();
+      if (cellsBefore.length) setTimeout(() => { try { render(); } catch (e) {} }, 950);
+      if (fChanged) { try { paintBar(); if (st.open) paintRoom(); } catch (e) {} }
+    }
+    function saveCache() {
+      if (!st.joined) return;
+      const cells = S.cells.map((c) => (c ? [c.v, c.t, c.b] : null));
+      const f = {};
+      FKEYS.forEach((k) => { if (S.f[k]) f[k] = [S.f[k].v, S.f[k].t, S.f[k].b]; });
+      lsSet(K.cache + st.code, { at: Date.now(), rev: S.rev, cells, f });
+    }
+    function loadCache(code) {
+      const d = ls(K.cache + code, null);
+      if (!d || !Array.isArray(d.cells) || d.cells.length !== TOTAL) return false;
+      if (Date.now() - num0(d.at) > ROOM_TTL_MS) return false;
+      let n = 0;
+      d.cells.forEach((e, i) => {
+        if (!Array.isArray(e)) return;
+        const t = num0(e[1]);
+        if (!t) return;
+        if (e[0] != null && !Array.isArray(e[0])) return;
+        seeT(t);
+        if (beats(S.cells[i], t, String(e[2] || ""))) { S.cells[i] = { v: encCell(normCell(e[0])), t, b: String(e[2] || "") }; n++; }
+      });
+      Object.keys(d.f || {}).forEach((k) => {
+        if (FKEYS.indexOf(k) < 0) return;
+        const e = d.f[k];
+        if (!Array.isArray(e)) return;
+        const t = num0(e[1]);
+        const v = normField(k, e[0]);
+        if (!t || v === null) return;
+        seeT(t);
+        if (beats(S.f[k], t, String(e[2] || ""))) { S.f[k] = { v, t, b: String(e[2] || "") }; n++; }
+      });
+      S.rev = Math.max(S.rev, num0(d.rev));
+      return n > 0;
+    }
+
+    /* ── 브로커 연결 ── */
+    function topics() {
+      const base = TOPIC + st.code + "/";
+      return { msg: base + "msg", pr: base + "pr", st: base + "st" };
+    }
+    function noteStatus(s, err) { st.status = s; if (err) st.err = String(err).slice(0, 80); try { paintBar(); } catch (e) {} }
+    function connectAll() {
+      disconnectAll();
+      if (typeof mqtt === "undefined" || !mqtt.connect) { noteStatus("off", "mqtt 로더 없음"); return; }
+      BROKERS.forEach((b) => connectOne(b));
+    }
+    function connectOne(b) {
+      const T = topics();
+      let c;
       try {
-        body = JSON.stringify({
-          playerId: myPid(),
-          heroName: (st.nick || "손님").slice(0, 16),
-          heroGender: "",
-          worldId: "tma_rm_" + st.code,
-          worldTitle: ("CH." + chapter + " " + curChapter().title).replace(/\s+/g, " ").trim().slice(0, 80),
-          partnerName: "",
-          affection: coins,          /* ⭐ 보유 별 */
-          turn: roomOrders(),        /* 이 방에서 완료한 주문 수 */
-          endings: "",
-          event: ev || "turn",
-          reqCode: st.code,
-          mind: 0,
-          ua: myUa()
-        });
+        c = mqtt.connect(b.url, Object.assign({
+          clientId: "tma_" + st.code + "_" + cid + sid + "_" + b.id.slice(0, 4),
+          clean: true, reconnectPeriod: 0, connectTimeout: 7000, protocolVersion: 4, keepalive: 30
+        }, b.opts || {}));
       } catch (e) { return; }
-      try {
-        if (navigator.sendBeacon) {
-          const blob = new Blob([body], { type: "text/plain;charset=UTF-8" });
-          if (navigator.sendBeacon(API, blob)) return;
-        }
-      } catch (e) {}
-      try {
-        fetch(API, {
-          method: "POST", mode: "no-cors", keepalive: true,
-          headers: { "Content-Type": "text/plain;charset=UTF-8" }, body
-        }).catch(() => {});
-      } catch (e) {}
-    }
-
-    /* ── 읽기 (JSONP: doGet은 관리자 키가 있어야 열린다) ── */
-    function pull() {
-      return new Promise((resolve, reject) => {
-        const name = "tmaRm" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-        const s = document.createElement("script");
-        let done = false;
-        const clean2 = () => { try { delete window[name]; } catch (e) { window[name] = undefined; } try { s.remove(); } catch (e) {} };
-        const timer = setTimeout(() => { if (!done) { done = true; clean2(); reject(new Error("timeout")); } }, 15000);
-        window[name] = (data) => { if (done) return; done = true; clearTimeout(timer); clean2(); resolve(data); };
-        s.onerror = () => { if (done) return; done = true; clearTimeout(timer); clean2(); reject(new Error("network")); };
-        s.src = API + "?key=" + encodeURIComponent(KEY) + "&callback=" + name + "&t=" + Date.now();
-        document.head.appendChild(s);
-      });
-    }
-
-    function parsePeer(r) {
-      const o = {
-        pid: String(r.playerId || ""), nick: String(r.heroName || "").trim() || "손님",
-        lv: 1, ch: 0, ord: num0(r.turn), stars: num0(r.affection),
-        at: Date.parse(String(r.updatedAt || "")) || 0, g: null, c: null, online: false
+      st.clients[b.id] = c;
+      let dead = false;
+      const drop = () => {
+        if (dead) return;
+        dead = true;
+        try { c.end(true); } catch (e) {}
+        delete st.clients[b.id];
+        st.live = Object.keys(st.clients).filter((k) => st.clients[k] && st.clients[k].connected).length;
+        noteStatus(st.live ? "on" : "wait");
+        if (!st.joined) return;
+        clearTimeout(st.retries[b.id]);
+        st.retries[b.id] = setTimeout(() => { if (st.joined && st.code) connectOne(b); }, 20000);
       };
-      String(r.ua || "").split("|").forEach((part) => {
-        const i = part.indexOf("=");
-        if (i < 0) return;
-        const k = part.slice(0, i).trim();
-        const v = part.slice(i + 1);
-        if (k === "lv") o.lv = num0(v) || 1;
-        else if (k === "ch") o.ch = num0(v);
-        else if (k === "ord") o.ord = Math.max(o.ord, num0(v));
-        else if (k === "g") {
-          const j = v.lastIndexOf(":");
-          if (j > 0) o.g = { target: v.slice(0, j), seq: num0(v.slice(j + 1)) };
-        } else if (k === "c") {
-          const j = v.indexOf(":");
-          if (j > 0) o.c = { seq: num0(v.slice(0, j)), text: v.slice(j + 1) };
+      c.on("connect", () => {
+        if (dead) return;
+        clearTimeout(st.retries[b.id]);
+        c.subscribe([T.msg, T.pr, T.st], { qos: 0 }, () => {});
+        st.live = Object.keys(st.clients).filter((k) => st.clients[k] && st.clients[k].connected).length;
+        if (!st.firstConnectAt) {
+          st.firstConnectAt = Date.now();
+          setTimeout(maybeSeed, 1500);
         }
+        noteStatus("on");
+        pub("msg", { k: "hi", f: cid, n: st.nick, t: Date.now() }, false);
+        pubPresence();
       });
-      o.online = (Date.now() - o.at) < ONLINE_MS;
-      return o;
+      c.on("message", (topic, payload) => {
+        if (dead) return;
+        let msg = null;
+        try { msg = JSON.parse(payload.toString()); } catch (e) { return; }
+        if (!msg || typeof msg !== "object") return;
+        onMsg(msg);
+      });
+      c.on("error", () => {});
+      c.on("close", drop);
+      c.on("offline", () => {});
+    }
+    function disconnectAll() {
+      Object.keys(st.clients).forEach((id) => { try { st.clients[id].end(true); } catch (e) {} });
+      Object.keys(st.retries).forEach((id) => clearTimeout(st.retries[id]));
+      st.clients = {}; st.retries = {}; st.live = 0;
+    }
+    function pub(kind, obj, retain) {
+      if (!st.code) return;
+      const T = topics();
+      const topic = kind === "pr" ? T.pr : (kind === "st" ? T.st : T.msg);
+      let payload;
+      try { payload = JSON.stringify(obj); } catch (e) { return; }
+      Object.keys(st.clients).forEach((id) => {
+        const c = st.clients[id];
+        if (!c || !c.connected) return;
+        try { c.publish(topic, payload, { qos: 0, retain: !!retain }); } catch (e) {}
+      });
+    }
+    function scheduleSnap() {
+      if (!st.joined || !st.ready || st.snapTimer) return;
+      st.snapTimer = setTimeout(() => { st.snapTimer = 0; pubSnap(); }, 400);
+    }
+    function pubSnap() {
+      if (!st.joined || !st.code || !st.ready) return;
+      const msg = { k: "st", f: cid, n: st.nick, r: S.rev, t: nowT(), at: Date.now(), c: [], s: {} };
+      msg.c = S.cells.map((c) => (c ? [c.v, c.t, c.b] : null));
+      FKEYS.forEach((k) => { if (S.f[k]) msg.s[k] = [S.f[k].v, S.f[k].t, S.f[k].b]; });
+      pub("st", msg, true);
+      saveCache();
     }
 
-    function apply(data) {
-      const want = "tma_rm_" + st.code;
-      const rows = (data && data.rows ? data.rows : []).filter((r) => String(r.worldId || "") === want);
-      const now = Date.now();
-      const self = myPid();
-      const peers = {};
-      rows.forEach((r) => {
-        const p = parsePeer(r);
-        if (!p.pid || now - p.at > TTL_MS) return;
-        peers[p.pid] = p;
-      });
-      const first = !st.baseline;
-      Object.keys(peers).forEach((pid) => {
-        if (pid === self) return;
-        const p = peers[pid];
-        const seen = st.seen[pid] || (st.seen[pid] = { g: 0, c: 0 });
-        if (first) {                       /* 들어온 직후 첫 읽기는 기준점만 잡는다(지난 선물 중복 방지) */
-          if (p.g) seen.g = p.g.seq;
-          if (p.c) seen.c = p.c.seq;
-          return;
-        }
-        if (p.g && p.g.seq > seen.g) {
-          seen.g = p.g.seq;
-          if (p.g.target === self) receiveGift(p);
-        }
-        if (p.c && p.c.seq > seen.c) {
-          seen.c = p.c.seq;
-          addChat(p.nick, p.c.text, pid, p.at);
-        }
-      });
-      st.baseline = true;
-      st.peers = peers;
-      lsSet(K.seen + st.code, st.seen);
-      checkGoal(peers);
-      paintBar();
-      if (st.open) paintRoom();
+    /* ── 수신 ── */
+    function onMsg(msg) {
+      if (!st.joined) return;
+      if (msg.f === cid) return;                    /* 내가 보낸 것(에코)은 무시 */
+      if (msg.k === "hi") {
+        if (st.ready && S.rev > 0) scheduleSnap();
+        pubPresence();
+        return;
+      }
+      if (msg.k === "st") {
+        if (num0(msg.at) && Date.now() - num0(msg.at) > ROOM_TTL_MS) return;
+        if (num0(msg.r) > S.rev) S.rev = num0(msg.r);
+        st.gotSnap = true;
+        applyRemote({ f: msg.f, c: arrToMap(msg.c), s: msg.s || {} });
+        return;
+      }
+      if (msg.k === "op") {
+        if (num0(msg.r) > S.rev) S.rev = num0(msg.r);
+        st.gotSnap = true;
+        applyRemote({ f: msg.f, c: msg.c || {}, s: msg.s || {} });
+        return;
+      }
+      if (msg.k === "bye") {
+        const id = String(msg.f || "");
+        if (id && st.peers[id]) { delete st.peers[id]; try { decorate(); } catch (e) {} if (st.open) paintPeople(true); paintBar(); }
+        return;
+      }
+      if (msg.k === "pr") {
+        const id = String(msg.f || "");
+        if (!id || id === cid) return;
+        const prev = st.peers[id] || (st.peers[id] = { cid: id, nick: "손님" });
+        prev.nick = String(msg.n || prev.nick || "손님").slice(0, 10);
+        prev.color = String(msg.c || prev.color || colorFor(id));
+        prev.sel = (num0(msg.s) >= 0 && num0(msg.s) < TOTAL) ? num0(msg.s) : -1;
+        prev.o = num0(msg.o);
+        prev.lv = num0(msg.lv) || 1;
+        prev.ch = num0(msg.ch) || 1;
+        prev.stars = num0(msg.st);
+        prev.at = num0(msg.t) || Date.now();
+        prunePeers();
+        try { decorate(); } catch (e) {}
+        if (st.open) paintPeople();
+        paintBar();
+        return;
+      }
+      if (msg.k === "c") {
+        const id = String(msg.f || "");
+        addChat(String(msg.n || "손님"), String(msg.x || "").slice(0, 60), id, num0(msg.t) || Date.now());
+        return;
+      }
+      if (msg.k === "g") {
+        if (String(msg.to || "") !== cid) return;
+        energy = Math.min(getMaxEnergy() + 60, energy + GIFT_ENERGY);
+        saveAll(); render();
+        toast("🎁 " + String(msg.n || "친구") + "님이 ⚡" + GIFT_ENERGY + "을 보냈어요!");
+        addChat(String(msg.n || "친구"), "⚡ 에너지 " + GIFT_ENERGY + " 선물 도착!", "sys", Date.now());
+        return;
+      }
     }
+    function arrToMap(arr) {
+      const m = {};
+      if (!Array.isArray(arr)) return m;
+      arr.forEach((e, i) => { if (Array.isArray(e)) m[i] = [e[0], e[1]]; });
+      return m;
+    }
+    function prunePeers() {
+      const now = Date.now();
+      let gone = false;
+      Object.keys(st.peers).forEach((id) => { if (now - num0(st.peers[id].at) > PEER_TTL) { delete st.peers[id]; gone = true; } });
+      if (gone) { try { decorate(); } catch (e) {} }
+    }
+
+    /* ── 내 신원/주문 ── */
+    function statsInfo() { try { return (window.__TMA_STATS && window.__TMA_STATS.debug()) || {}; } catch (e) { return {}; } }
+    function myOrders() { return num0(statsInfo().orders); }
+    function roomOrders() { return Math.max(0, myOrders() - (num0(st.baseOrd) || 0)); }
 
     /* ── 방 공동 목표 ── */
-    function totalOrders(peers) {
-      const now = Date.now();
-      let total = 0, own = false;
-      Object.keys(peers).forEach((pid) => {
-        const p = peers[pid];
-        if (pid === myPid()) own = true;
-        if (now - p.at > ACTIVE_MS) return;
-        total += p.ord || 0;
-      });
-      if (!own) total += roomOrders();
+    function totalOrders() {
+      let total = roomOrders();
+      Object.keys(st.peers).forEach((id) => { const p = st.peers[id]; if (Date.now() - num0(p.at) < 5 * 60000) total += num0(p.o); });
       return total;
     }
-    function checkGoal(peers) {
-      const total = totalOrders(peers);
+    function checkGoal() {
+      const total = totalOrders();
       MILESTONES.forEach((m) => {
         if (total < m.n || st.goals.indexOf(m.n) >= 0) return;
         st.goals.push(m.n);
@@ -2044,7 +2333,9 @@ window.__TMA_STATS = (function () {
 
     /* ── 채팅 · 선물 ── */
     function addChat(nick, text, pid, at) {
-      st.chat.push({ nick: String(nick || "손님").slice(0, 12), text: String(text || "").slice(0, 60), pid: String(pid || ""), at: at || Date.now() });
+      const t = clean(text).slice(0, 60);
+      if (!t) return;
+      st.chat.push({ nick: String(nick || "손님").slice(0, 12), text: t, pid: String(pid || ""), at: at || Date.now() });
       if (st.chat.length > MAX_CHAT) st.chat = st.chat.slice(-MAX_CHAT);
       lsSet(K.chat + st.code, st.chat);
       if (st.open) paintChat();
@@ -2055,47 +2346,30 @@ window.__TMA_STATS = (function () {
       const t = clean(inp.value);
       if (!t) return;
       inp.value = "";
-      st.seq.c += 1;
-      lsSet(K.seq + st.code, st.seq);
-      st.myChat = { seq: st.seq.c, text: t };
-      addChat(st.nick, t, myPid(), Date.now());
-      post("turn");
-      st.lastPostAt = Date.now();
+      addChat(st.nick, t, cid, Date.now());
+      pub("msg", { k: "c", f: cid, n: st.nick, x: t, t: Date.now() }, false);
     }
-    function gift(targetPid) {
-      if (!targetPid || !st.joined) return;
+    function gift(targetCid) {
+      if (!targetCid || !st.joined) return;
       const now = Date.now();
-      if ((st.gifts[targetPid] || 0) + GIFT_CD > now) {
-        toast("⏳ 같은 친구에게는 1분에 한 번 선물할 수 있어요");
-        return;
-      }
-      st.gifts[targetPid] = now;
-      st.seq.g += 1;
-      lsSet(K.seq + st.code, st.seq);
-      st.myGift = { target: targetPid, seq: st.seq.g };
-      post("turn");
-      st.lastPostAt = now;
-      const p = st.peers[targetPid];
+      if ((st.gifts[targetCid] || 0) + GIFT_CD > now) { toast("⏳ 같은 친구에게는 1분에 한 번 선물할 수 있어요"); return; }
+      st.gifts[targetCid] = now;
+      pub("msg", { k: "g", f: cid, n: st.nick, to: targetCid, t: now }, false);
+      const p = st.peers[targetCid];
       toast("⚡" + GIFT_ENERGY + " 선물을 " + (p ? p.nick : "친구") + "에게 보냈어요");
       paintPeople(true);
     }
-    function receiveGift(p) {
-      energy = Math.min(getMaxEnergy() + 60, energy + GIFT_ENERGY);
-      saveAll(); render();
-      toast("🎁 " + p.nick + "님이 ⚡" + GIFT_ENERGY + "을 보냈어요!");
-      addChat(p.nick, "⚡ 에너지 " + GIFT_ENERGY + " 선물 도착!", "sys", Date.now());
-    }
 
-    /* ── 방 나가기/들어가기 ── */
+    /* ── 방 들어가기/나가기 ── */
     function saveRoom() {
       const prev = ls(K.room, {}) || {};
-      /* 방 밖에서 닉네임만 바꿔도 '최근 방'은 남긴다(자동 입장은 하지 않음) */
       lsSet(K.room, { code: st.joined ? st.code : String(prev.code || ""), nick: st.nick, at: st.joined ? Date.now() : 0 });
     }
     function inviteUrl(code) {
       try {
         const u = new URL(location.href);
         if (code) u.searchParams.set("room", code); else u.searchParams.delete("room");
+        u.searchParams.delete("broker");
         return u.toString();
       } catch (e) { return location.origin + location.pathname + "?room=" + (code || ""); }
     }
@@ -2105,75 +2379,107 @@ window.__TMA_STATS = (function () {
       for (let i = 0; i < 4; i++) s += A[Math.floor(Math.random() * A.length)];
       return s;
     }
-    function join(code) {
+    function seedFromGame() {
+      const t = nowT();
+      for (let i = 0; i < TOTAL; i++) S.cells[i] = { v: encCell(board[i]), t, b: cid };
+      FKEYS.forEach((k) => {
+        const v = fieldGet(k);
+        if (v !== null) S.f[k] = { v, t, b: cid };
+      });
+      S.rev = Math.max(1, S.rev + 1);
+      st.seeded = true;
+      st.ready = true;
+      pubSnap();
+      saveCache();
+      toast("방 " + st.code + "의 보드를 열었어요 · 친구에게 코드를 알려 주세요");
+    }
+    function maybeSeed() {
+      if (!st.joined || st.gotSnap || !st.live) return;
+      if (S.rev > 0) { st.ready = true; pubSnap(); return; }
+      seedFromGame();
+    }
+    function join(code, opts) {
       const c = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4);
       if (c.length !== 4) { toast("방 코드는 영문·숫자 4자리예요"); return; }
-      if (st.joined && st.code === c) { close(); return; }
+      if (st.joined && st.code === c) { if (!(opts && opts.silent)) close(); return; }
+      if (st.joined) leave(true);
       st.code = c;
       st.joined = true;
-      st.baseline = false;
+      st.gotSnap = false;
+      st.seeded = false;
+      st.ready = false;
+      st.firstConnectAt = 0;
       st.peers = {};
-      st.seen = ls(K.seen + c, {}) || {};
-      st.goals = ls(K.goal + c, []) || [];
       st.chat = ls(K.chat + c, []) || [];
-      if (!Array.isArray(st.goals)) st.goals = [];
       if (!Array.isArray(st.chat)) st.chat = [];
+      st.goals = ls(K.goal + c, []) || [];
+      if (!Array.isArray(st.goals)) st.goals = [];
       let base = ls(K.base + c, null);
       if (typeof base !== "number" || !isFinite(base)) { base = myOrders(); lsSet(K.base + c, base); }
       st.baseOrd = base;
-      st.seq = ls(K.seq + c, { g: 0, c: 0 }) || { g: 0, c: 0 };
-      if (!st.seq || typeof st.seq.g !== "number") st.seq = { g: 0, c: 0 };
-      st.myGift = null; st.myChat = null;
+      S.rev = 0; S.cells = new Array(TOTAL).fill(null); S.f = {};
+      st.lastSel = -2;
+      loadCache(c);
+      if (S.rev > 0) { stApplying = true; toGame(); stApplying = false; render(); }
       saveRoom();
       try { history.replaceState({}, "", inviteUrl(c)); } catch (e) {}
       st.mode = "";
-      post("enter");
-      st.lastPostAt = Date.now();
-      loop();
+      connectAll();
+      clearInterval(st.prTimer);
+      st.prTimer = setInterval(() => { if (st.joined) { pubPresence(); prunePeers(); checkGoal(); if (st.open) paintPeople(); } }, PRESENCE_MS);
+      clearInterval(st.hbTimer);
+      st.hbTimer = setInterval(() => { if (st.joined && st.live) pubSnap(); }, SNAP_MS);
       paintBar();
       paintRoom();
-      toast("방 " + c + "에 들어왔어요 · 친구에게 코드를 알려 주세요");
+      if (!(opts && opts.silent)) toast("방 " + c + "에 들어왔어요 · " + (S.rev > 0 ? "함께 놀던 보드를 불러왔어요" : "친구에게 코드를 알려 주세요"));
     }
-    function leave() {
+    function leave(silent) {
       const last = st.code;
+      if (st.joined && last) pub("msg", { k: "bye", f: cid, n: st.nick, t: Date.now() }, false);
       st.joined = false;
-      st.gen += 1;
-      clearTimeout(st.loopTimer);
+      clearInterval(st.prTimer); clearInterval(st.hbTimer);
+      clearTimeout(st.snapTimer); st.snapTimer = 0;
+      /* 'bye'가 먼저 나가도록 잠깐 뒤에 정중하게 끊는다 */
+      const olds = st.clients;
+      Object.keys(st.retries).forEach((id) => clearTimeout(st.retries[id]));
+      st.clients = {}; st.retries = {}; st.live = 0;
+      setTimeout(() => { Object.keys(olds).forEach((id) => { try { olds[id].end(false); } catch (e) {} }); }, 180);
       st.code = "";
       st.peers = {};
-      st.baseline = false;
-      lsSet(K.room, { code: last, nick: st.nick, at: 0 });   /* 최근 방으로는 남기고 자동 입장은 하지 않는다 */
+      st.gotSnap = false;
+      st.ready = false;
+      lsSet(K.room, { code: last, nick: st.nick, at: 0 });
+      restoreSolo();
       try { history.replaceState({}, "", inviteUrl("")); } catch (e) {}
       st.mode = "";
+      selectedIdx = -1;
+      render();
       paintBar();
       paintRoom();
-      toast("방에서 나왔어요");
+      if (!silent) toast("방에서 나왔어요 · 내 보드로 돌아왔습니다");
+    }
+    /* 방을 나가면 개인 보드(localStorage)로 되돌린다 — 방 상태가 내 보드를 덮지 않는다 */
+    function restoreSolo() {
+      const b = readJSON(KEYS.board, null);
+      board = (Array.isArray(b) && b.length === TOTAL) ? b : makeInitialBoard();
+      const iv = readJSON(KEYS.inv, []);
+      inv = Array.isArray(iv) ? iv : [];
+      coins = num0(readJSON(KEYS.coins, coins));
+      gems = num0(readJSON(KEYS.gems, gems));
+      chapter = Math.max(1, num0(readJSON(KEYS.ch, chapter)) || 1);
+      chProg = num0(readJSON(KEYS.chProg, 0));
+      chSpecialDone = !!readJSON(KEYS.chSpecial, false);
+      const o = readJSON(KEYS.orders, null);
+      orders = (Array.isArray(o) && o.length === 3) ? o : [makeOrder(), makeOrder(), makeOrder()];
     }
 
-    /* ── 주기 동기화 ── */
-    function loop() {
-      const my = ++st.gen;
-      const t0 = Date.now();
-      clearTimeout(st.loopTimer);
+    /* ── presence ── */
+    function pubPresence() {
       if (!st.joined) return;
-      /* 방 화면을 보고 있으면 6초, 게임만 하고 있으면 18초에 한 번 내 상태를 올린다 */
-      const postMs = st.open ? POST_MS : POST_MS * 3;
-      if (!document.hidden) {
-        const now = Date.now();
-        if (now - st.lastPostAt > postMs - 500) { post("turn"); st.lastPostAt = now; }
-      }
-      pull().then((data) => {
-        if (my !== st.gen) return;
-        let size = 0;
-        try { size = JSON.stringify(data).length; } catch (e) {}
-        st.slow = size > 120000;
-        apply(data);
-      }).catch(() => {}).then(() => {
-        if (my !== st.gen) return;
-        const ms = document.hidden ? POLL_HIDDEN_MS : (st.open || !st.slow ? POLL_MS : POLL_SLOW_MS);
-        const spent = Date.now() - t0;
-        st.loopTimer = setTimeout(loop, Math.max(800, ms - spent));
-      });
+      pub("pr", {
+        k: "pr", f: cid, n: st.nick, c: st.color, s: selectedIdx,
+        o: roomOrders(), lv: lv, ch: chapter, st: coins, t: Date.now()
+      }, false);
     }
 
     /* ── 그리기 ── */
@@ -2186,6 +2492,13 @@ window.__TMA_STATS = (function () {
       box.appendChild(d);
       while (box.children.length > 3) box.removeChild(box.firstChild);
       setTimeout(() => { d.classList.add("out"); setTimeout(() => { try { d.remove(); } catch (e) {} }, 320); }, ms || 2600);
+    }
+    function linkHtml() {
+      const total = BROKERS.length;
+      const live = st.live;
+      const cls = live ? "on" : "wait";
+      const txt = live ? (live + "/" + total + " 연결") : (st.joined ? "연결 중…" : "연결 안 됨");
+      return '<span class="rm-link ' + cls + '"><i></i>' + esc(txt) + "</span>";
     }
     function paintBar() {
       const bar = document.getElementById("roomBar");
@@ -2202,31 +2515,32 @@ window.__TMA_STATS = (function () {
       }
       bar.classList.add("on");
       const count = Object.keys(st.peers).length;
-      const total = totalOrders(st.peers);
+      const total = totalOrders();
       const nextM = MILESTONES.filter((m) => st.goals.indexOf(m.n) < 0)[0];
       const goalN = nextM ? nextM.n : MILESTONES[MILESTONES.length - 1].n;
       const pct = Math.max(0, Math.min(100, Math.round((total / goalN) * 100)));
       bar.innerHTML = '<span class="rm-code">' + esc(st.code) + "</span>" +
-        '<span class="rm-cnt">👥 ' + Math.max(1, count) + "명</span>" +
-        '<span class="rm-goal-lbl">공동 ' + total + " / " + goalN + "주문</span>" +
+        '<span class="rm-cnt">👥 ' + Math.max(1, count + 1) + "명</span>" +
+        linkHtml() +
+        '<span class="rm-goal-lbl">함께 ' + total + " / " + goalN + "주문</span>" +
         '<span class="rm-fill-line"><i style="width:' + pct + '%"></i></span>';
       const dot = document.getElementById("roomDot");
-      if (dot) dot.textContent = String(Math.max(1, count));
+      if (dot) dot.textContent = String(Math.max(1, count + 1));
       try { scheduleFit(); } catch (e) {}
     }
     function lobbyHtml() {
-      const saved = ls(K.room, {});
+      const saved = ls(K.room, {}) || {};
       const recent = saved && saved.code ? String(saved.code) : "";
       return '<div class="rm-wrap"><div class="rm-scroll">' +
         '<div class="rm-card">' +
         '<div class="rm-card-title">닉네임</div>' +
         '<div class="rm-row"><input class="rm-input" id="rmNick" maxlength="10" autocomplete="off" value="' + esc(st.nick) + '">' +
         '<button class="rm-btn" id="rmNickSave" type="button">저장</button></div>' +
-        '<div class="rm-sub">친구 목록과 채팅에 이 이름으로 보여요.</div>' +
+        '<div class="rm-sub">보드에 뜨는 상대 선택 표시와 채팅에 이 이름을 씁니다.</div>' +
         "</div>" +
         '<div class="rm-card">' +
         '<div class="rm-card-title">새 방 만들기</div>' +
-        '<div class="rm-sub">4자리 코드가 만들어져요. 친구에게 코드나 초대 링크를 보내면 함께 플레이할 수 있어요.</div>' +
+        '<div class="rm-sub">4자리 코드가 만들어져요. 친구에게 코드나 초대 링크를 보내면 <b>같은 9×9 보드</b>에서 함께 놀아요.</div>' +
         '<button class="rm-btn primary" id="rmCreate" type="button">방 만들기</button>' +
         "</div>" +
         '<div class="rm-card">' +
@@ -2236,18 +2550,20 @@ window.__TMA_STATS = (function () {
         "</div>" +
         (recent ? '<div class="rm-card"><div class="rm-card-title">최근 방 <span class="rm-code">' + esc(recent) + "</span></div>" +
           '<button class="rm-btn" id="rmRejoin" type="button">다시 들어가기</button></div>' : "") +
-        '<div class="rm-note">보드는 각자 그대로예요. 방에서 함께 하는 건 공동 목표·채팅·⚡선물 세 가지!</div>' +
+        '<div class="rm-note">방에 들어가면 보드 81칸 · 손님 주문 3개 · 별 · 챕터 · 보관함을 둘이 함께 씁니다.<br>' +
+        "내 보드와 에너지·레벨은 그대로 남아 있어요.<br>방 코드를 아는 사람은 같은 방을 볼 수 있어요.</div>" +
         "</div></div>";
     }
     function roomHtml() {
       return '<div class="rm-wrap">' +
         '<div class="rm-top">' +
         '<span class="rm-code">' + esc(st.code) + "</span>" +
-        '<span style="flex:1;font-size:10px;color:#64748b;font-weight:700;">같은 방 · 각자 보드</span>' +
+        '<span style="flex:1;font-size:10px;color:#64748b;font-weight:700;">같은 보드 · 함께 편집</span>' +
         '<button class="rm-btn tiny" id="rmCopy" type="button">초대 링크</button>' +
         '<button class="rm-btn tiny ghost" id="rmLeave" type="button">나가기</button>' +
         "</div>" +
         '<div class="rm-scroll" id="rmScroll">' +
+        '<div class="rm-card" id="rmLinkCard"></div>' +
         '<div class="rm-goalcard" id="rmGoalCard"></div>' +
         '<div class="rm-people" id="rmPeople"></div>' +
         '<div class="rm-chat" id="rmChat"></div>' +
@@ -2256,10 +2572,23 @@ window.__TMA_STATS = (function () {
         '<button class="rm-btn primary" id="rmSend" type="button">전송</button></div>' +
         "</div>";
     }
+    function paintLink() {
+      const box = document.getElementById("rmLinkCard");
+      if (!box) return;
+      const now = Date.now();
+      const others = Object.keys(st.peers).map((k) => st.peers[k]);
+      const online = others.filter((p) => now - num0(p.at) < ONLINE_MS);
+      box.innerHTML = '<div class="rm-card-title">🔗 실시간 연결 ' + linkHtml() + "</div>" +
+        '<div class="rm-sub">' + (st.live
+          ? "보드·주문·별·챕터·보관함이 실시간으로 함께 바뀝니다."
+          : "연결하는 중이에요. 잠시만 기다려 주세요…") +
+        (online.length ? "" : "<br>친구가 아직 들어오지 않았어요. 코드 <b>" + esc(st.code) + "</b>를 보내 보세요.") +
+        "</div>";
+    }
     function paintGoal() {
       const box = document.getElementById("rmGoalCard");
       if (!box) return;
-      const total = totalOrders(st.peers);
+      const total = totalOrders();
       const nextM = MILESTONES.filter((m) => st.goals.indexOf(m.n) < 0)[0];
       const goalN = nextM ? nextM.n : MILESTONES[MILESTONES.length - 1].n;
       const pct = Math.max(0, Math.min(100, Math.round((total / goalN) * 100)));
@@ -2271,33 +2600,35 @@ window.__TMA_STATS = (function () {
     }
     function peopleSig(list) {
       return list.map((p) => [
-        p.pid, p.nick, p.lv, p.ch, p.ord, p.stars, p.online ? 1 : 0,
+        p.cid, p.nick, p.lv, p.ch, p.o, p.stars, p.online ? 1 : 0,
         p.online ? 0 : Math.floor((Date.now() - p.at) / 60000),
-        Math.max(0, Math.ceil(((st.gifts[p.pid] || 0) + GIFT_CD - Date.now()) / 1000))
+        Math.max(0, Math.ceil(((st.gifts[p.cid] || 0) + GIFT_CD - Date.now()) / 1000)),
+        p.color
       ].join(",")).join(";");
     }
     function paintPeople(force) {
       const box = document.getElementById("rmPeople");
       if (!box) return;
-      const self = myPid();
-      const list = Object.keys(st.peers).map((k) => st.peers[k]);
-      if (!list.some((p) => p.pid === self)) {
-        list.unshift({ pid: self, nick: st.nick, lv: lv, ch: chapter, ord: roomOrders(), stars: coins, online: true, at: Date.now() });
-      }
+      const now = Date.now();
+      const list = Object.keys(st.peers).map((k) => {
+        const p = st.peers[k];
+        return Object.assign({}, p, { online: now - num0(p.at) < ONLINE_MS });
+      });
+      list.unshift({ cid: cid, nick: st.nick, lv: lv, ch: chapter, o: roomOrders(), stars: coins, at: now, online: true, color: st.color, sel: selectedIdx });
       list.sort((a, b) => (b.online ? 1 : 0) - (a.online ? 1 : 0) || b.at - a.at);
       const sig = peopleSig(list);
-      if (!force && sig === st.peopleSig) return;   /* 화면이 그대로면 다시 그리지 않는다(버튼 깜빡임·탭 씹힘 방지) */
+      if (!force && sig === st.peopleSig) return;
       st.peopleSig = sig;
       box.innerHTML = list.map((p) => {
-        const isMe = p.pid === self;
-        const cd = Math.max(0, (st.gifts[p.pid] || 0) + GIFT_CD - Date.now());
+        const isMe = p.cid === cid;
+        const cd = Math.max(0, (st.gifts[p.cid] || 0) + GIFT_CD - Date.now());
         const giftBtn = isMe ? "" :
-          '<button class="rm-gift" type="button" data-gift="' + esc(p.pid) + '"' + (cd > 0 ? " disabled" : "") + ">" +
+          '<button class="rm-gift" type="button" data-gift="' + esc(p.cid) + '"' + (cd > 0 ? " disabled" : "") + ">" +
           (cd > 0 ? Math.ceil(cd / 1000) + "s" : "⚡" + GIFT_ENERGY) + "</button>";
         return '<div class="rm-person' + (p.online ? "" : " off") + (isMe ? " me" : "") + '">' +
-          '<span class="rm-face">' + esc(String(p.nick || "?").slice(0, 1)) + "</span>" +
+          '<span class="rm-face" style="background:' + esc(p.color) + '">' + esc(String(p.nick || "?").slice(0, 1)) + "</span>" +
           '<span class="rm-pinfo"><span class="rm-pname">' + esc(p.nick) + (isMe ? " (나)" : "") + "</span>" +
-          '<span class="rm-pmeta">Lv.' + p.lv + " · CH." + (p.ch || 1) + " · 주문 " + p.ord + " · ⭐" + p.stars + "</span></span>" +
+          '<span class="rm-pmeta">Lv.' + p.lv + " · CH." + (p.ch || 1) + " · 주문 " + num0(p.o) + " · ⭐" + num0(p.stars) + "</span></span>" +
           '<span class="rm-pwhen">' + esc(p.online ? "접속 중" : rel(p.at)) + "</span>" +
           giftBtn + "</div>";
       }).join("");
@@ -2309,8 +2640,8 @@ window.__TMA_STATS = (function () {
       const grew = st.chat.length !== st.chatLen;
       st.chatLen = st.chat.length;
       box.innerHTML = st.chat.length ? st.chat.map((m) => {
-        const cls = "rm-msg" + (m.pid === "sys" ? " sys" : "") + (m.pid === myPid() ? " me" : "");
-        return '<div class="' + cls + '"><span class="rm-mwho">' + esc(m.nick) + "</span><span class=\"rm-mtext\">" + esc(m.text) + "</span></div>";
+        const cls = "rm-msg" + (m.pid === "sys" ? " sys" : "") + (m.pid === cid ? " me" : "");
+        return '<div class="' + cls + '"><span class="rm-mwho">' + esc(m.nick) + '</span><span class="rm-mtext">' + esc(m.text) + "</span></div>";
       }).join("") : '<div class="rm-empty">아직 대화가 없어요. 먼저 인사해 보세요!</div>';
       if (wrap && grew) wrap.scrollTop = wrap.scrollHeight;
     }
@@ -2321,8 +2652,9 @@ window.__TMA_STATS = (function () {
       if (st.mode !== mode) {
         st.mode = mode;
         body.innerHTML = mode === "room" ? roomHtml() : lobbyHtml();
+        st.peopleSig = "";
       }
-      if (mode === "room") { paintGoal(); paintPeople(); paintChat(); }
+      if (mode === "room") { paintLink(); paintGoal(); paintPeople(); paintChat(); }
     }
     function open() {
       st.open = true;
@@ -2330,7 +2662,6 @@ window.__TMA_STATS = (function () {
       if (box) box.classList.add("open");
       st.mode = "";
       paintRoom();
-      if (st.joined) loop();   /* 방 화면을 여는 순간 한 번 더 맞춘다 */
     }
     function close() {
       st.open = false;
@@ -2342,7 +2673,7 @@ window.__TMA_STATS = (function () {
       if (!n) { toast("닉네임을 입력해 주세요"); return; }
       st.nick = n;
       saveRoom();
-      if (st.joined) { post("turn"); st.lastPostAt = Date.now(); }
+      pubPresence();
       toast("닉네임을 '" + n + "'(으)로 저장했어요");
       st.mode = "";
       paintRoom();
@@ -2378,13 +2709,75 @@ window.__TMA_STATS = (function () {
       if (btn) btn.textContent = "길게 눌러 복사";
     }
 
+    /* ── 보드 위 상대 표시 ── */
+    let peerMarked = {};
+    function decorate() {
+      if (!st.joined) return;
+      if (!boardGrid) return;
+      const now = Date.now();
+      const byIdx = {};
+      Object.keys(st.peers).forEach((id) => {
+        const p = st.peers[id];
+        if (now - num0(p.at) > ONLINE_MS) return;
+        if (num0(p.sel) >= 0 && num0(p.sel) < TOTAL) byIdx[num0(p.sel)] = p;
+      });
+      const marked = {};
+      Object.keys(byIdx).forEach((k) => {
+        const idx = +k;
+        const el = boardGrid.children[idx];
+        if (!el) return;
+        marked[idx] = 1;
+        const p = byIdx[k];
+        const col = p.color || colorFor(p.cid);
+        el.classList.add("peer-sel");
+        el.style.setProperty("--pc", col);
+        let tag = el.querySelector(".peer-tag");
+        if (!tag) {
+          tag = document.createElement("span");
+          tag.className = "peer-tag";
+          el.appendChild(tag);
+        }
+        tag.style.setProperty("--pc", col);
+        const want = String(p.nick || "친구").slice(0, 4);
+        if (tag.textContent !== want) tag.textContent = want;
+      });
+      /* 상대가 다른 칸으로 옮겼거나 나갔으면 이전 표시는 지운다 */
+      Object.keys(peerMarked).forEach((k) => {
+        if (marked[k]) return;
+        const el = boardGrid.children[+k];
+        if (!el) return;
+        el.classList.remove("peer-sel");
+        el.style.removeProperty("--pc");
+        const tg = el.querySelector(".peer-tag");
+        if (tg) tg.remove();
+      });
+      peerMarked = marked;
+      Object.keys(flash).forEach((k) => {
+        const idx = +k;
+        if (now - flash[k] > 900) { delete flash[k]; return; }
+        const el = boardGrid.children[idx];
+        if (el) el.classList.add("peer-flash");
+      });
+      if (selectedIdx !== st.lastSel) { st.lastSel = selectedIdx; pubPresence(); }
+    }
+
+    /* ── saveAll 훅: 방 모드면 개인 보드 대신 방 상태로 ── */
+    function save() {
+      if (!st.joined) return false;
+      writeKey(KEYS.energy, energy); writeKey(KEYS.energyTs, energyTs);
+      writeKey(KEYS.lv, lv); writeKey(KEYS.xp, xp); writeKey(KEYS.perks, perks);
+      commit();
+      return true;
+    }
+
     /* ── 시작 ── */
     function boot() {
       const saved = ls(K.room, {}) || {};
       st.nick = String(saved.nick || "").slice(0, 10) || ("손님" + (Math.floor(Math.random() * 90) + 10));
+      st.color = colorFor(cid);
       const m = String(location.search || "").match(/[?&]room=(["']?)([A-Za-z0-9]{1,8})\1/);
       const urlCode = m ? String(m[2]).toUpperCase().slice(0, 4) : "";
-      const recent = saved.code && saved.at && (Date.now() - Number(saved.at) < 6 * 3600 * 1000) ? String(saved.code) : "";
+      const recent = saved.code && saved.at && (Date.now() - Number(saved.at) < 2 * 3600 * 1000) ? String(saved.code) : "";
 
       const btn = document.getElementById("roomBtn");
       if (btn) btn.addEventListener("click", open);
@@ -2419,32 +2812,47 @@ window.__TMA_STATS = (function () {
       }
 
       document.addEventListener("visibilitychange", () => {
-        if (st.joined && !document.hidden) loop();
+        if (st.joined && !document.hidden) { pubPresence(); if (!st.live) connectAll(); }
       });
-      /* 쿨다운 · 접속 시간 표시 갱신 */
       setInterval(() => {
-        if (st.open && st.joined) { paintPeople(); }
+        if (st.open && st.joined) paintPeople();
       }, 1000);
 
       paintBar();
       if (urlCode) { join(urlCode); open(); }
-      else if (recent) { join(recent); }
+      else if (recent) { join(recent, { silent: true }); }
     }
 
     return {
       boot: boot,
+      save: save,
+      decorate: decorate,
       push: function (ev) {
         if (!st.joined) return;
-        post(ev || "turn");
-        st.lastPostAt = Date.now();
+        commit();
+        pubPresence();
       },
       onOrder: function () { try { this.push("order"); } catch (e) {} },
+      isJoined: function () { return st.joined; },
       debug: function () {
-        return { code: st.code, joined: st.joined, pid: st.code ? myPid() : "", nick: st.nick, peers: Object.keys(st.peers), slow: st.slow, ua: st.code ? myUa() : "" };
+        const peers = Object.keys(st.peers).map((k) => ({
+          cid: k, nick: st.peers[k].nick, sel: st.peers[k].sel, color: st.peers[k].color,
+          at: st.peers[k].at, o: st.peers[k].o
+        }));
+        const live = Object.keys(st.clients).filter((k) => st.clients[k] && st.clients[k].connected);
+        return {
+          code: st.code, joined: st.joined, cid: cid, nick: st.nick, live: live, brokers: BROKERS.length,
+          peers: peers, rev: S.rev, status: st.status, err: st.err, seeded: st.seeded, gotSnap: st.gotSnap,
+          board: board.map((it) => (it ? (it.c + it.lv + (it.locked ? "L" : "")) : "")),
+          coins: coins, gems: gems, chapter: chapter, chProg: chProg, inv: inv.length,
+          orders: orders.map((o) => o.who + ":" + o.reqs.map((r) => r.c + r.lv).join("+"))
+        };
       }
     };
   })();
-
+  window.__TMA_ROOM_SAVE = ROOM.save;
+  window.__TMA_ROOM_DECOR = ROOM.decorate;
+  window.__TMA_ROOM = ROOM;
   ROOM.boot();
   render();
   fitLayout();
