@@ -368,6 +368,64 @@
   .ms-track > i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #a855f7, #ec4899); transition: width 0.3s ease; }
   .ms-card .ms-gem { font-family: var(--font-mono); font-size: 10px; color: #be185d; font-weight: 900; margin-left: 4px; white-space: nowrap; }
   .shop-card.premium { border-color: #d9a94a; background: linear-gradient(180deg, #fffdf4, #f8ecd2); }
+  /* ── 👑 황실 핵심 보물 · ✨ 영구 업그레이드 카드 ── */
+  .shop-card.flagship { border-color: #c084fc; background: linear-gradient(135deg, #faf5ff 0%, #fdf2f8 55%, #fff7ed 100%); box-shadow: inset 0 1px 0 #fff, 0 1px 0 rgba(124,58,237,0.15); }
+  .shop-card.flagship .sc-ico { background: linear-gradient(180deg, #f3e8ff, #e9d5ff); box-shadow: inset 0 0 0 1px rgba(168,85,247,0.35); font-size: 20px; }
+  .shop-card.flagship .sc-name { color: #581c87; }
+  .shop-card.flagship .sc-buy { background: linear-gradient(180deg, #c084fc, #7c3aed); color: #fff; box-shadow: 0 2px 0 #4c1d95; }
+  .shop-card.flagship .sc-buy:disabled { background: #cbd5e1; color: #64748b; box-shadow: none; }
+  .shop-card .sc-hot { display: inline-block; font-size: 8.5px; font-weight: 900; color: #fff; background: linear-gradient(90deg, #f43f5e, #db2777); border-radius: 999px; padding: 1px 5px; margin-left: 4px; vertical-align: middle; letter-spacing: 0.2px; }
+  .shop-card .sc-price-was { text-decoration: line-through; opacity: .6; margin-right: 3px; font-size: 9.5px; }
+  .shop-card.perm-card { border-color: #93c5fd; background: linear-gradient(135deg, #f0f9ff 0%, #f5f3ff 100%); }
+  .shop-card.perm-card .sc-ico { background: linear-gradient(180deg, #dbeafe, #ede9fe); box-shadow: inset 0 0 0 1px rgba(99,102,241,0.28); }
+  .shop-card.perm-card .sc-name { color: #312e81; }
+  .shop-card.perm-card.maxed { border-color: #86efac; background: linear-gradient(135deg, #f0fdf4, #ecfdf5); }
+  .shop-card.perm-card.maxed .sc-name { color: #166534; }
+  .perm-lv { font-family: var(--font-mono); font-size: 10px; font-weight: 900; color: #4338ca; background: rgba(99,102,241,0.12); border-radius: 999px; padding: 1px 6px; margin-left: 4px; white-space: nowrap; }
+  .perm-max { display: inline-block; font-size: 9px; font-weight: 900; color: #fff; background: linear-gradient(180deg, #22c55e, #15803d); border-radius: 999px; padding: 1px 6px; margin-left: 4px; white-space: nowrap; vertical-align: middle; }
+  .perm-pips { display: flex; flex-wrap: wrap; gap: 2px; margin: 3px 0 1px; }
+  .perm-pips i { width: 8px; height: 5px; border-radius: 999px; background: rgba(99,102,241,0.18); }
+  .perm-pips i.on { background: linear-gradient(90deg, #6366f1, #a855f7); }
+  .shop-card .sc-buy.perm-buy { background: linear-gradient(180deg, #818cf8, #4f46e5); color: #fff; box-shadow: 0 2px 0 #312e81; }
+  .shop-card .sc-buy.perm-buy:disabled { background: #cbd5e1; color: #64748b; box-shadow: none; }
+  /* ── 📦 보관함 확장(모달 내 슬롯 해금 · 누진 가격) ── */
+  #invModal .modal-box { overflow-y: auto; }
+  .inv-unlock { margin-top: 4px; display: flex; flex-direction: column; gap: 6px; padding: 8px 9px; border-radius: 12px; background: linear-gradient(135deg, #f0f9ff, #f5f3ff); border: 1.5px solid #93c5fd; }
+  .inv-unlock.maxed { border-color: #86efac; background: linear-gradient(135deg, #f0fdf4, #ecfdf5); }
+  .inv-unlock-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11.5px; font-weight: 900; color: #312e81; }
+  .inv-unlock.maxed .inv-unlock-head { color: #166534; }
+  .inv-unlock-sub { font-size: 10px; color: #475569; line-height: 1.4; }
+  .inv-unlock-btns { display: flex; gap: 6px; }
+  .inv-unlock-btns button { flex: 1 1 0; border: none; border-radius: 9px; padding: 7px 6px; font-size: 11px; font-weight: 900; cursor: pointer; white-space: nowrap; }
+  .inv-unlock-btns .inv-gem { background: linear-gradient(180deg, #c084fc, #7c3aed); color: #fff; box-shadow: 0 2px 0 #4c1d95; }
+  .inv-unlock-btns .inv-star { background: linear-gradient(180deg, #f3d489, #b98a32); color: #2b1706; box-shadow: 0 2px 0 #6b4a1c; }
+  .inv-unlock-btns button:disabled { background: #cbd5e1; color: #64748b; box-shadow: none; cursor: default; }
+  /* ── 🏰 꿈의 정원 · 영지 꾸미기 비주얼 스테이지 ── */
+  .manor-stage { position: relative; width: 100%; aspect-ratio: 3 / 2; border-radius: 14px; overflow: hidden; border: 2px solid #c9a45c; background: #2a1a2e; box-shadow: inset 0 0 0 1px rgba(255,250,240,0.45), 0 6px 18px rgba(0,0,0,0.35); flex-shrink: 0; }
+  .manor-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; user-select: none; }
+  .manor-vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 42%, transparent 55%, rgba(20,8,24,0.42) 100%); }
+  .manor-hint { position: absolute; top: 7px; left: 9px; z-index: 20; font-size: 9.5px; font-weight: 900; color: #fff7e6; background: rgba(40,16,36,0.66); border: 1px solid rgba(253,230,138,0.5); border-radius: 999px; padding: 2px 8px; pointer-events: none; white-space: nowrap; }
+  .manor-spot { position: absolute; display: block; padding: 0; margin: 0; border: none; background: transparent; pointer-events: none; }
+  .manor-spot .manor-fig { width: 100%; height: auto; display: block; filter: drop-shadow(0 6px 8px rgba(0,0,0,0.45)); pointer-events: none; user-select: none; }
+  .manor-spot.owned.just .manor-fig { animation: manorPop 0.85s cubic-bezier(0.2,1.4,0.4,1) both; }
+  .manor-spot.owned.just::after { content: ''; position: absolute; inset: -14%; border-radius: 50%; background: radial-gradient(circle, rgba(255,244,190,0.85) 0%, rgba(253,230,138,0.35) 38%, transparent 70%); animation: manorGlow 0.9s ease-out both; pointer-events: none; }
+  @keyframes manorPop { 0% { transform: scale(0.35) translateY(8px); opacity: 0; } 60% { transform: scale(1.12) translateY(-2px); opacity: 1; } 100% { transform: scale(1) translateY(0); opacity: 1; } }
+  @keyframes manorGlow { 0% { opacity: 0; transform: scale(0.6); } 45% { opacity: 1; } 100% { opacity: 0; transform: scale(1.35); } }
+  .manor-spot.owned .manor-spark { position: absolute; top: -8px; right: -6px; font-size: 15px; line-height: 1; pointer-events: none; animation: manorSpark 1.3s ease-in-out infinite; filter: drop-shadow(0 0 6px #fde047); }
+  @keyframes manorSpark { 0%, 100% { opacity: 0.35; transform: scale(0.82) rotate(0deg); } 50% { opacity: 1; transform: scale(1.25) rotate(20deg); } }
+  .manor-tag { position: absolute; left: 50%; bottom: -14px; transform: translateX(-50%); white-space: nowrap; font-size: 8.5px; font-weight: 900; color: #fff7e6; background: rgba(40,16,36,0.8); border: 1px solid rgba(253,230,138,0.6); border-radius: 999px; padding: 1px 6px; pointer-events: none; line-height: 1.35; }
+  .manor-spot .manor-marker { display: grid; place-items: center; width: 100%; aspect-ratio: 1; border-radius: 50%; border: 2px dashed rgba(255,246,220,0.85); background: radial-gradient(circle, rgba(255,246,220,0.3), rgba(255,246,220,0.08) 72%); color: #fff7e6; font-size: 16px; text-shadow: 0 1px 5px rgba(0,0,0,0.65); animation: manorFloat 1.9s ease-in-out infinite; }
+  .manor-spot.locked .manor-marker { opacity: 0.78; }
+  .manor-spot.next .manor-marker { position: absolute; left: 50%; top: 50%; width: 62%; transform: translate(-50%, -50%); border-style: solid; border-color: #fde68a; background: radial-gradient(circle, rgba(253,230,138,0.55), rgba(253,230,138,0.14) 72%); box-shadow: 0 0 14px rgba(253,230,138,0.85); animation: manorPulse 1.6s ease-in-out infinite; }
+  .manor-spot.next .manor-fig.preview { opacity: 0.62; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.4)) brightness(1.08); }
+  @keyframes manorFloat { 0%, 100% { translate: 0 0; } 50% { translate: 0 -3px; } }
+  @keyframes manorPulse { 0%, 100% { box-shadow: 0 0 10px rgba(253,230,138,0.55); } 50% { box-shadow: 0 0 20px rgba(253,230,138,0.98); } }
+  .manor-style-row { display: flex; align-items: center; gap: 4px; margin-top: 4px; flex-wrap: wrap; }
+  .manor-style-btn { border: 1.5px solid #d6c3a1; background: #fffaf0; color: #6b5335; border-radius: 8px; padding: 2px 7px; font-size: 9.5px; font-weight: 900; cursor: pointer; white-space: nowrap; }
+  .manor-style-btn.on { background: linear-gradient(180deg, #c084fc, #7c3aed); color: #fff; border-color: #ddd6fe; box-shadow: 0 1px 0 #4c1d95; }
+  .manor-card .sc-body { min-width: 0; }
+  body.theme-princess .manor-style-btn { background: #fff7ea; border-color: #c9a45c; color: #6b4a24; }
+  body.theme-princess .manor-style-btn.on { background: linear-gradient(180deg, #b58a3c, #7c5820); color: #fff7e6; border-color: #f5e3bd; }
   .ms-link-row { display: flex; }
   .ms-link-row .sc-buy { flex: 1 1 0; padding: 8px 6px; }
   .ms-open-btn {
@@ -397,7 +455,7 @@
   /* 선택한 일반 아이템: 정보 1줄 + 도구/판매 버튼 1줄 (2줄 바) */
   .wood-sign.wrap2 { flex-direction: column; align-items: stretch; gap: 4px; padding: 5px 8px; }
   .wood-sign.wrap2 .sign-info { flex: none; }
-  .wood-sign.wrap2 #signBtnWrap { justify-content: flex-end; flex-wrap: nowrap; }
+  .wood-sign.wrap2 #signBtnWrap { justify-content: flex-end; flex-wrap: wrap; }
   .sign-action.tool {
     padding: 3px 5px; min-width: 34px; height: 28px; display: inline-flex; align-items: center; justify-content: center; gap: 1px;
     background: linear-gradient(180deg, #a78bfa, #7c3aed); color: #fff; box-shadow: 0 2px 0 #4c1d95; font-size: 13px; line-height: 1;
@@ -408,6 +466,14 @@
   }
   .sign-action.tool.zero { opacity: 0.55; }
   .sign-action.tool:disabled { opacity: 0.3; cursor: default; }
+  /* 2줄 도구 바: 6버튼은 한 줄에 들어가고, 7번째(왕관)부터 자연스럽게 줄바꿈 */
+  .wood-sign.wrap2 #signBtnWrap { gap: 2px; }
+  .wood-sign.wrap2 .sign-action.tool { min-width: 32px; padding: 3px 4px; }
+  .wood-sign.wrap2 .sign-action { padding: 5px 7px; }
+  .sign-action.tool.crown { background: linear-gradient(180deg, #fcd34d, #d97706); color: #2a1608; box-shadow: 0 2px 0 #92400e; }
+  /* 🌟 황금 주문 카드 */
+  .order-card.golden { border-color: #f59e0b; box-shadow: 0 3px 0 rgba(120, 53, 15, 0.5), 0 0 12px rgba(245, 158, 11, 0.55), inset 0 0 0 1px rgba(255, 250, 235, 0.7); }
+  .order-card.golden .order-who { color: #92400e; }
   .ms-extra { font-size: 9px; color: #7c3aed; font-weight: 900; margin-left: 5px; white-space: nowrap; }
   /* 🎉 레벨업 축하 모달 */
   #levelModal { z-index: 140; }
@@ -544,6 +610,18 @@
   body.theme-princess .event-bar .ev-mission { background: linear-gradient(180deg, #d98fa6, #a0506c); box-shadow: 0 1px 0 #5c2a3d; }
   body.theme-princess .event-bar .ev-mission b { background: #fff7e6; color: #6d2c3f; }
   body.theme-princess .shop-card.premium { background: linear-gradient(180deg, #fffaf0, #f5e6c8); border-color: #c9a45c; }
+  body.theme-princess .shop-card.flagship { background: linear-gradient(135deg, #fff7fb, #fdeef5); border-color: #c08bb5; }
+  body.theme-princess .shop-card.flagship .sc-name { color: #581c4a; }
+  body.theme-princess .shop-card.flagship .sc-ico { background: linear-gradient(180deg, #f7e7f0, #efd8e6); }
+  body.theme-princess .shop-card.flagship .sc-buy { background: linear-gradient(180deg, #b58a3c, #7c5820); color: #fff7e6; box-shadow: 0 2px 0 #4a2f0f; }
+  body.theme-princess .shop-card.perm-card { background: linear-gradient(135deg, #f7f3ff, #f3f7ff); border-color: #9c8ad1; }
+  body.theme-princess .shop-card.perm-card .sc-name { color: #3b2a63; }
+  body.theme-princess .shop-card.perm-card .sc-ico { background: linear-gradient(180deg, #ece4fb, #e3e9fb); }
+  body.theme-princess .shop-card.perm-card .sc-buy.perm-buy { background: linear-gradient(180deg, #9b8ad6, #5b4a9a); color: #fff; box-shadow: 0 2px 0 #2f2460; }
+  body.theme-princess .shop-card.perm-card.maxed { background: #f0f4e8; border-color: #8fa77b; }
+  body.theme-princess .shop-card.perm-card.maxed .sc-name { color: #3f5234; }
+  body.theme-princess .inv-unlock { background: linear-gradient(135deg, #f7f3ff, #f3f7ff); border-color: #9c8ad1; }
+  body.theme-princess .sign-action.tool.crown { background: linear-gradient(180deg, #f3d489, #b98a32); color: #2b1606; box-shadow: 0 2px 0 #6b4a1c; }
 
   /* ── 👑 귀족 영애 테마 팔레트 ── */
   .theme-btn {
@@ -712,7 +790,7 @@
   }
   .wood-sign {
     background: linear-gradient(180deg, #f9f1dc, #eddcb8); border: 2.5px solid #8a6c45;
-    border-radius: 12px; padding: 7px 10px; min-height: 54px;
+    border-radius: 12px; padding: 7px 10px; min-height: 54px; min-width: 0;
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
     box-shadow: 0 4px 0 #5c4529, inset 0 1px 0 #fff;
   }
@@ -1720,14 +1798,18 @@ window.__TMA_STATS = (function () {
   ];
   const GEN_CD_COSTS = [8, 14, 22, 32, 45];
 
-  /* ── ⭐ 별 소모처 ①: 영지 · 살롱 꾸미기 6단계 (영구 특전) ── */
+  /* ── ⭐ 별 소모처 ①: 🏰 꿈의 정원 · 영지 꾸미기 6스팟 (영구 특전 + 2가지 스타일) ── */
+  const MANOR_STAGE_STYLES = [
+    { id: 'rose', label: '🌸 핑크 로즈', short: '🌸 핑크' },
+    { id: 'royal', label: '👑 로열 골드', short: '👑 로열' }
+  ];
   const MANOR_STAGES = [
-    { icon: '🕯', name: '크리스털 샹들리에', cost: 90, desc: '생성기 충전 시간 -5%' },
-    { icon: '🏛', name: '대리석 테라스', cost: 220, desc: '최대 에너지 +20' },
-    { icon: '🌹', name: '장미 정원', cost: 480, desc: '에너지 자연 회복 +12% (더 빠르게)' },
-    { icon: '🫖', name: '황실 티룸', cost: 950, desc: '손님 주문 ⭐ 보상 +15%' },
-    { icon: '🎻', name: '대연회장', cost: 1800, desc: '생성기 쿨타임 -10% · 탭 한도 +2' },
-    { icon: '👑', name: '황실 발코니', cost: 3200, desc: '주문 완료 시 💎 +1 보너스' }
+    { icon: '⛲', name: '정원 대리석 분수대', cost: 90, desc: '생성기 충전 시간 -5%', pos: { l: 12, t: 58, w: 20, z: 7 } },
+    { icon: '🕯', name: '황금 크리스탈 샹들리에', cost: 220, desc: '최대 에너지 +20', pos: { l: 43.5, t: 8, w: 13, z: 3 } },
+    { icon: '🛋', name: '로코코 벨벳 소파 세트', cost: 480, desc: '에너지 자연 회복 +12% (더 빠르게)', pos: { l: 66, t: 56, w: 22, z: 8 } },
+    { icon: '🌹', name: '장미 아치 파고라', cost: 950, desc: '손님 주문 ⭐ 보상 +15%', pos: { l: 20, t: 34, w: 19, z: 4 } },
+    { icon: '🎹', name: '대공가 그랜드 피아노', cost: 1800, desc: '생성기 쿨타임 -10% · 탭 한도 +2', pos: { l: 39, t: 44, w: 22, z: 6 } },
+    { icon: '🫖', name: '애프터눈 티 테라스 테이블', cost: 3200, desc: '주문 완료 시 💎 +1 보너스', pos: { l: 68, t: 22, w: 18, z: 5 } }
   ];
 
   /* ── ⭐ 별 소모처 ②: 별 교환소 (반복 구매 가능) ── */
@@ -1785,6 +1867,76 @@ window.__TMA_STATS = (function () {
     { id: 'box3', icon: '🎁', name: '로열 랜덤 상자', sub: '활성 사슬의 Lv.3 아이템 1개', cost: 10, needsSlot: true, run: () => { giveRandomItem(3, 3); } },
     { id: 'genpart2', icon: '🧩', name: '생성기 부품 상자', sub: '랜덤 생성기 부품 Lv.1~2 (높은 확률 Lv.2)', cost: 6, needsSlot: true, run: () => { giveItemToBoardOrInv({ c: pick(partChainPool()), lv: Math.random() < 0.35 ? 2 : 1 }); } },
     { id: 'orderbox', icon: '🎀', name: '주문 봉인함', sub: '현재 손님 주문 품목 중 1개 지급', cost: 16, needsSlot: true, needsOrder: true, run: () => { giveOrderItem(); } }
+  ];
+
+  /* ── ✨ 영구 업그레이드 9종 (단계별 누진 가격 · localStorage 영구 저장 · 시간 제한 없음) ──
+     · gem/star: 단계별 가격 배열(오를수록 비싸짐) · max: 최대 단계 · desc(n): 현재 효과 설명 */
+  const REGEN_STEP_MS = [3000, 2500, 2100, 1700, 1400, 1000];
+  const PERM_UPGRADES = [
+    { id: 'energy_max', icon: '⚡', name: '최대 에너지 확장', max: 10,
+      desc: (n) => `최대 에너지 +${n * 30}⚡ (레벨당 +30⚡ · 최대 +300⚡)`,
+      gem: [80, 100, 120, 140, 160, 190, 220, 250, 290, 330],
+      star: [2600, 3100, 3600, 4200, 4800, 5500, 6200, 7000, 7900, 8900] },
+    { id: 'energy_regen', icon: '🔋', name: '에너지 자연 회복 초가속', max: 5,
+      desc: (n) => `회복 간격 ${(REGEN_STEP_MS[n] / 1000).toFixed(1)}초당 +1⚡ (기본 3.0초 → 최대 1.0초)`,
+      gem: [90, 130, 180, 240, 320],
+      star: [3000, 4200, 5600, 7200, 9000] },
+    { id: 'free_summon', icon: '🆓', name: '에너지 무료 소환', max: 5,
+      desc: (n) => `생성기 탭 시 ${n * 6}% 확률로 에너지 0 소모 ✨ 무료 소환 (최대 30%)`,
+      gem: [70, 110, 160, 230, 320],
+      star: [2400, 3600, 5000, 6800, 8800] },
+    { id: 'crit_luck', icon: '✨', name: '고등급 직행 행운 (크리티컬 소환)', max: 5,
+      desc: (n) => `생성기 탭 시 +1~2레벨 고등급 소환 확률 ${n * 8}% (최대 40%) · ✨ 행운 소환!`,
+      gem: [110, 160, 220, 300, 400],
+      star: [3800, 5200, 6800, 8600, 10600] },
+    { id: 'gen_mastery', icon: '⏳', name: '생성기 마스터리', max: 5,
+      desc: (n) => `생성기 쿨타임 -${n * 12}% · 최대 탭 용량 +${n * 3}회 (레벨당 -12% / +3회)`,
+      gem: [100, 150, 210, 290, 380],
+      star: [3400, 4800, 6400, 8200, 10200] },
+    { id: 'order_bless', icon: '👑', name: '황실 주문 축복', max: 5,
+      desc: (n) => `주문 완료 ⭐·XP 보상 +${n * 20}% (최대 +100% 2배)`,
+      gem: [90, 140, 200, 280, 360],
+      star: [3200, 4600, 6000, 7800, 9800] },
+    { id: 'noble_seal', icon: '💎', name: '귀족의 보너스 인장', max: 4,
+      desc: (n) => `주문 완료 시 보너스 💎+1~3 추가 드랍 확률 ${n * 15}% (최대 60%)`,
+      gem: [130, 190, 260, 350],
+      star: [4400, 6000, 7800, 9800] },
+    { id: 'inv_expand', icon: '📦', name: '황실 보관함 확장', max: 5,
+      desc: (n) => `보관함 슬롯 +${n * 4}칸 (레벨당 +4칸 · 최대 +20칸)`,
+      gem: [25, 40, 60, 90, 130],
+      star: [600, 1000, 1600, 2400, 3500] },
+    { id: 'bubble_discount', icon: '🫧', name: '럭키 버블 보석 할인', max: 5,
+      desc: (n) => `버블 해제 💎 비용 -${n * 10}% (최대 -50% 반값!)`,
+      gem: [60, 90, 130, 180, 240],
+      star: [2200, 3000, 4000, 5200, 6600] }
+  ];
+  function permById(id) { return PERM_UPGRADES.find(u => u.id === id) || null; }
+  function permLv(id) { const u = permById(id); return clampInt(upgrades && upgrades[id], 0, u ? u.max : 0, 0); }
+  function permCost(u, cur, lv) { const arr = cur === 'star' ? u.star : u.gem; return arr[Math.min(lv, arr.length - 1)] || 0; }
+  function permTotalLv() { return PERM_UPGRADES.reduce((a, u) => a + permLv(u.id), 0); }
+  function permTotalMax() { return PERM_UPGRADES.reduce((a, u) => a + u.max, 0); }
+
+  /* ── 👑 황실 핵심 보물 (💎 보석 상점 · ⭐ 별 교환소 공용 · 시간 제한 없음) ── */
+  const CHAIN_SORT = ['art', 'ice', 'cam', 'kit', 'rose', 'note', 'star', 'bolt'];
+  const CORE_SHOP_ITEMS = [
+    { id: 'energy500', icon: '⚡', name: '황실 에너지 500 비약', sub: '즉시 ⚡+500 대량 충전 · 상한을 넘어 계속 스택 가능', gem: 40, star: 1600,
+      run: () => { energy = Math.min(getMaxEnergy() + 9999, energy + 500); } },
+    { id: 'orderfit', icon: '🎯', name: '주문 맞춤 보급함', sub: '현재 손님 주문 중 미보유 필요 아이템 1개 즉시 소환 (최대 Lv.7)', gem: 55, star: 2200, needsSlot: true, needsOrder: true,
+      run: () => giveOrderFitItem() },
+    { id: 'crown', icon: '👑', name: '황실 2단계 승급 왕관', sub: '선택한 아이템을 한 번에 +2레벨 승급 (Lv.10+ 초월 아이템도 가능)', gem: 75, star: 2600,
+      run: () => { boosters.crown += 1; } },
+    { id: 'mastergen3', icon: '🏭', name: '마스터 생성기 직행 상자 (Lv.3)', sub: '해금된 체인 중 하나의 생성기 Lv.3 즉시 지급', gem: 80, star: 2800, needsSlot: true,
+      run: () => giveMasterGenerator(3) },
+    { id: 'mastergen4', icon: '🏭', name: '초월 생성기 직행 상자 (Lv.4)', sub: '해금된 체인 중 하나의 생성기 Lv.4 즉시 지급 (고등급·보너스 확률 ↑)', gem: 140, star: 4600, needsSlot: true,
+      run: () => giveMasterGenerator(4) },
+    { id: 'toolbundle', icon: '🧰', name: '영애의 만능 도구 번들', sub: '✂️ 황실 가위 ×2 + 🪞 복제 거울 ×2 + 🔮 승급의 다이아 ×2', gem: 36, star: 1300, was: { gem: 44, star: 1560 },
+      run: () => { boosters.scissors += 2; boosters.mirror += 2; boosters.upgrade += 2; } },
+    { id: 'mergewand', icon: '🪄', name: '보드 전체 자동 머지 지팡이', sub: '보드의 합칠 수 있는 같은 일반 아이템 짝을 연쇄로 한 번에 자동 머지', gem: 35, star: 1200,
+      run: () => { boosters.wand += 1; } },
+    { id: 'orderswap', icon: '🔄', name: '황금 주문 교체권', sub: '가장 어려운 주문 1개를 🌟 황금 주문으로 교체 (⭐·XP 보상 +25%)', gem: 25, star: 900,
+      run: () => { boosters.swap += 1; } },
+    { id: 'autosort', icon: '🧲', name: '보드 자동 정렬권', sub: '일반 아이템을 생성기 뒤쪽으로 같은 체인·높은 레벨 순으로 깔끔 정렬', gem: 15, star: 500,
+      run: () => { boosters.sort += 1; } }
   ];
 
   /* ── 💎 보석 이벤트 (20분 주기: 15분 진행 · 5분 준비) ── */
@@ -1926,7 +2078,7 @@ window.__TMA_STATS = (function () {
     ch: 'tma_chapter_v1', chProg: 'tma_ch_prog_v1', chSpecial: 'tma_ch_special_v1', chSpecialN: 'tma_ch_special_n_v1',
     perks: 'tma_perks_v1', chSeen: 'tma_ch_seen_v1',
     size: 'tma_board_size_v1', boosters: 'tma_boosters_v1', upgrades: 'tma_upgrades_v1',
-    manor: 'tma_manor_v1', event: 'tma_event_v1', gemShop: 'tma_gemshop_v1',
+    manor: 'tma_manor_v1', manorStyles: 'tma_manor_styles_v1', event: 'tma_event_v1', gemShop: 'tma_gemshop_v1',
     missions: 'tma_missions_v1',
     mult: 'tma_boost_mult_v1', codex: 'tma_codex_v1', bubbles: 'tma_bubbles_v1', chains: 'tma_chains_v1',
     supply: 'tma_supply_v1', fever: 'tma_fever_v1'
@@ -2061,12 +2213,23 @@ window.__TMA_STATS = (function () {
     upgrade: clampInt(boosters.upgrade, 0, 9999, 0),
     box: clampInt(boosters.box, 0, 9999, 0),
     scissors: clampInt(boosters.scissors, 0, 9999, 0),
-    mirror: clampInt(boosters.mirror, 0, 9999, 0)
+    mirror: clampInt(boosters.mirror, 0, 9999, 0),
+    crown: clampInt(boosters.crown, 0, 9999, 0),
+    wand: clampInt(boosters.wand, 0, 9999, 0),
+    swap: clampInt(boosters.swap, 0, 9999, 0),
+    sort: clampInt(boosters.sort, 0, 9999, 0)
   };
   let upgrades = readJSON(KEYS.upgrades, null);
   if (!upgrades || typeof upgrades !== 'object') upgrades = {};
-  upgrades = { gen_cd: clampInt(upgrades.gen_cd, 0, GEN_CD_COSTS.length, 0) };
+  const savedUpgrades = upgrades;
+  upgrades = { gen_cd: clampInt(savedUpgrades.gen_cd, 0, GEN_CD_COSTS.length, 0) };
+  PERM_UPGRADES.forEach(u => { upgrades[u.id] = clampInt(savedUpgrades[u.id], 0, u.max, 0); });
   let manorLv = clampInt(readJSON(KEYS.manor, 0), 0, MANOR_STAGES.length, 0);
+  let manorStyles = readJSON(KEYS.manorStyles, []);
+  if (!Array.isArray(manorStyles)) manorStyles = [];
+  manorStyles = MANOR_STAGES.map((_, i) => clampInt(manorStyles[i], 0, MANOR_STAGE_STYLES.length - 1, 0));
+  let manorPick = 0;
+  let manorJustIdx = -1;
   let eventState = readJSON(KEYS.event, null);
   if (!eventState || typeof eventState !== 'object') {
     eventState = { round: -1, pts: 0, claimed: [], combo: 0, comboAt: 0 };
@@ -2259,7 +2422,18 @@ window.__TMA_STATS = (function () {
   }
 
   /* ── 🫧 럭키 버블: 고등급 머지 시 빈 칸에 등장 · 탭하면 확인 모달 → 💎로 아이템 획득 ── */
-  function bubbleCost(c, lv) { const base = lv >= 6 ? 5 : lv >= 5 ? 4 : 3; return hasPerk('bubble_master') ? Math.max(1, base - 1) : base; }
+  function bubbleCost(c, lv) {
+    let base = lv >= 6 ? 5 : lv >= 5 ? 4 : 3;
+    if (hasPerk('bubble_master')) base = Math.max(1, base - 1);
+    const disc = permLv('bubble_discount');
+    if (disc > 0) base = Math.max(1, Math.floor(base * (1 - 0.1 * disc) + 1e-9));
+    return base;
+  }
+  function bubblePayCost(b) {
+    const disc = permLv('bubble_discount');
+    if (!disc || !b) return b ? b.cost : 0;
+    return Math.max(1, Math.floor(b.cost * (1 - 0.1 * disc) + 1e-9));
+  }
   function bubbleAt(idx) { return bubbles.find(b => b.i === idx) || null; }
   function bubbleExpireMs(lv) { return lv >= 5 ? 120000 : 90000; }
   function bubbleRemainText(b) {
@@ -2293,7 +2467,8 @@ window.__TMA_STATS = (function () {
     if (!modal || !body) { return; }
     bubbleConfirmIdx = idx;
     const art = itemSVG(b.c, b.lv);
-    const afford = gems >= b.cost;
+    const pay = bubblePayCost(b);
+    const afford = gems >= pay;
     body.innerHTML = `
       <div class="bub-preview">
         <div class="bub-item">${art}<span class="bub-spark">🫧</span></div>
@@ -2305,12 +2480,12 @@ window.__TMA_STATS = (function () {
       </div>
       <div class="bub-price">
         <div>이 버블을 열면 <b>${itemName(b.c, b.lv)}</b>이(가) <b>이 칸에 그대로</b> 나타나요!</div>
-        <div class="bub-costline">필요한 보석 <b>💎 ${b.cost}</b> · 보유 💎 ${gems}</div>
+        <div class="bub-costline">필요한 보석 <b>💎 ${pay}</b> · 보유 💎 ${gems}</div>
       </div>
       <div class="bub-actions">
         <button type="button" class="bub-btn ghost" id="bubbleCancelBtn">취소</button>
         <button type="button" class="bub-btn ghost" id="bubbleBustBtn">🫧 터뜨리기 (⭐/⚡)</button>
-        <button type="button" class="bub-btn main" id="bubbleBuyBtn" ${afford ? '' : 'disabled'}>${afford ? `💎 ${b.cost}개로 아이템 얻기` : `💎 ${b.cost}개 부족`}</button>
+        <button type="button" class="bub-btn main" id="bubbleBuyBtn" ${afford ? '' : 'disabled'}>${afford ? `💎 ${pay}개로 아이템 얻기` : `💎 ${pay}개 부족`}</button>
       </div>`;
     body.querySelector('#bubbleCancelBtn').addEventListener('click', closeBubbleConfirm);
     body.querySelector('#bubbleBustBtn').addEventListener('click', () => bustBubble(idx));
@@ -2337,8 +2512,9 @@ window.__TMA_STATS = (function () {
     if (bi < 0) return false;
     const b = bubbles[bi];
     if (board[idx] !== null) { bubbles.splice(bi, 1); writeKey(KEYS.bubbles, bubbles); closeBubbleConfirm(); saveAll(); render(); return false; }
-    if (gems < b.cost) { toastMsg(`💎가 부족해요 · 버블을 열려면 💎${b.cost} 필요 (지금 💎${gems})`, 2400); return false; }
-    gems -= b.cost;
+    const pay = bubblePayCost(b);
+    if (gems < pay) { toastMsg(`💎가 부족해요 · 버블을 열려면 💎${pay} 필요 (지금 💎${gems})`, 2400); return false; }
+    gems -= pay;
     bubbles.splice(bi, 1);
     writeKey(KEYS.bubbles, bubbles);
     const got = { c: b.c, lv: b.lv, locked: false };
@@ -2346,8 +2522,8 @@ window.__TMA_STATS = (function () {
     board[idx] = got;
     popIdx = idx; selectedIdx = -1;
     try { codexDiscover(b.c, b.lv, false); } catch (e) {}
-    floatText(idx, `💎-${b.cost} 획득!`, '#f0abfc');
-    toastMsg(`🫧 럭키 버블 해제! ${itemName(b.c, b.lv)} (Lv.${b.lv}) 획득 · 💎-${b.cost}`, 2400);
+    floatText(idx, `💎-${pay} 획득!`, '#f0abfc');
+    toastMsg(`🫧 럭키 버블 해제! ${itemName(b.c, b.lv)} (Lv.${b.lv}) 획득 · 💎-${pay}`, 2400);
     closeBubbleConfirm();
     saveAll(); render();
     return true;
@@ -2463,13 +2639,14 @@ window.__TMA_STATS = (function () {
     if (chapter > CHAPTERS.length) return infChapterDef(chapter);
     return CHAPTERS[Math.min(Math.max(1, chapter), CHAPTERS.length) - 1];
   }
-  function getMaxEnergy() { return MAX_ENERGY + (hasPerk('big_bag') ? 20 : 0) + (manorLv >= 2 ? 20 : 0); }
+  function getMaxEnergy() { return MAX_ENERGY + permLv('energy_max') * 30 + (hasPerk('big_bag') ? 20 : 0) + (manorLv >= 2 ? 20 : 0); }
   function getRegenMs() {
-    let ms = ENERGY_REGEN_MS * (hasPerk('fast_regen') ? 0.8 : 1);
-    if (manorLv >= 3) ms = Math.round(ms * 0.88);
-    return Math.max(1000, ms);
+    let ms = REGEN_STEP_MS[permLv('energy_regen')] || ENERGY_REGEN_MS;
+    if (hasPerk('fast_regen')) ms *= 0.8;
+    if (manorLv >= 3) ms *= 0.88;
+    return Math.max(500, Math.round(ms));
   }
-  function getInvSlots() { return hasPerk('big_bag') ? 10 : 8; }
+  function getInvSlots() { return (hasPerk('big_bag') ? 10 : 8) + permLv('inv_expand') * 4; }
   /* 생성기 레벨별 탭 한도(Lv.1 18회 → Lv.6 34회)와 쿨타임(Lv.6 3.2초) */
   const GEN_TAP_BY_LV = [0, 18, 21, 24, 28, 31, 34];
   const GEN_CD_BY_LV = [0, 6000, 5500, 5000, 4400, 3800, 3200];
@@ -2481,10 +2658,12 @@ window.__TMA_STATS = (function () {
     if (hasPerk('overdrive')) ms *= 0.75;
     const up = upgrades && upgrades.gen_cd ? upgrades.gen_cd : 0;
     ms *= (1 - Math.min(GEN_CD_COSTS.length, up) * 0.08);
+    const mastery = permLv('gen_mastery');
+    if (mastery > 0) ms *= (1 - mastery * 0.12);
     if (manorLv >= 1) ms *= 0.95;
     if (manorLv >= 5) ms *= 0.90;
     if (feverActive()) ms *= 0.5;
-    return Math.max(1500, Math.round(ms / 50) * 50);
+    return Math.max(600, Math.round(ms / 50) * 50);
   }
   function getGenTapLimit(gen) {
     const glv = clampInt((gen && gen.lv) || 3, 1, 6, 3);
@@ -2492,6 +2671,7 @@ window.__TMA_STATS = (function () {
     if (hasPerk('overdrive')) n += 6;
     if (hasPerk('super_tap')) n += 8;
     if (manorLv >= 5) n += 2;
+    n += permLv('gen_mastery') * 3;
     return n;
   }
   function getBonusSpawnChance() { return hasPerk('lucky_spawn') ? 0.12 : 0; }
@@ -2746,6 +2926,39 @@ window.__TMA_STATS = (function () {
     for (const r of reqs) if (r.lv > best.lv) best = r;
     return giveItemToBoardOrInv({ c: best.c, lv: best.lv });
   }
+  /* 🎯 주문 맞춤 보급함: 현재 3개 손님 주문 중 '미보유(부족한) 필요 아이템' 1개를 즉시 소환
+     · 보유 수(보드+보관함)가 주문 필요 수보다 적은 품목을 우선, 그 중 가장 높은 등급
+     · 최대 Lv.7 까지 지급, Lv.8+ 주문은 해당 체인의 Lv.7 로 지급 */
+  function giveOrderFitItem() {
+    const own = {}, maxOwn = {};
+    const add = (it) => {
+      if (it && !it.locked && it.c) {
+        const k = `${it.c}:${it.lv}`; own[k] = (own[k] || 0) + 1;
+        if (!(it.c in maxOwn) || it.lv > maxOwn[it.c]) maxOwn[it.c] = it.lv;
+      }
+    };
+    board.forEach(add); inv.forEach(add);
+    const reqs = [];
+    orders.forEach(o => (o.reqs || []).forEach(r => reqs.push(r)));
+    if (!reqs.length) return giveRandomItem(4, 4);
+    const need = {};
+    reqs.forEach(r => { const k = `${r.c}:${r.lv}`; need[k] = (need[k] || 0) + 1; });
+    const giveLvOf = (r) => Math.max(1, Math.min(7, r.lv, chainMaxLv(r.c) || 7));
+    /* ① 아직 이 상자가 줄 수 있는 등급(최대 Lv.7)조차 갖지 못한 필요 아이템 우선 */
+    let cand = reqs.filter(r => (maxOwn[r.c] || 0) < giveLvOf(r));
+    /* ② 그다음에는 보유 수가 필요 수보다 부족한 품목 */
+    if (!cand.length) cand = reqs.filter(r => (own[`${r.c}:${r.lv}`] || 0) < need[`${r.c}:${r.lv}`]);
+    if (!cand.length) cand = reqs.slice();
+    cand.sort((a, b) => (giveLvOf(b) - giveLvOf(a)) || (b.lv - a.lv) || (CHAIN_SORT.indexOf(a.c) - CHAIN_SORT.indexOf(b.c)));
+    const needItem = cand[0];
+    return giveItemToBoardOrInv({ c: needItem.c, lv: giveLvOf(needItem) });
+  }
+  /* 🏭 마스터/초월 생성기 직행 상자: 해금된 체인 중 하나의 생성기 Lv.3 / Lv.4 즉시 지급 */
+  function giveMasterGenerator(lv) {
+    const glv = clampInt(lv || 3, 3, 4, 3);
+    const c = pick(partChainPool());
+    return giveItemToBoardOrInv({ c, lv: glv });
+  }
   function boardHasOrderTarget() { return orders.some(o => o.reqs && o.reqs.length); }
 
   /* ── 생성기 쿨타임 도우미 ── */
@@ -2834,6 +3047,138 @@ window.__TMA_STATS = (function () {
     popIdx = empty;
     floatText(empty, '🪞 복제!', '#f0abfc');
     toastMsg(`🪞 복제 거울 사용! ${itemName(it.c, it.lv)} (Lv.${it.lv}) 1개 복제`, 2400);
+    saveAll(); render();
+    return true;
+  }
+
+  /* ── 👑 황실 2단계 승급 왕관: 선택한 일반 아이템을 한 번에 +2레벨 (Lv.10+ 초월도 가능) ── */
+  function useCrownTicket(idx) {
+    const it = board[idx];
+    if (!it || it.locked || !it.c) return false;
+    if (!PRODUCT_CHAINS.includes(it.c)) { toastMsg('👑 황실 승급 왕관은 일반 아이템에만 사용할 수 있어요'); return false; }
+    if (boosters.crown <= 0) { toastMsg('👑 황실 승급 왕관이 없어요 · 💎 보석 상점 / ⭐ 별 교환소에서 살 수 있어요', 2400); return false; }
+    const CROWN_LV_CAP = 99;
+    if (it.lv >= CROWN_LV_CAP) { toastMsg('이미 최고 등급이에요'); return false; }
+    boosters.crown--;
+    const prevLv = it.lv;
+    const nextLv = Math.min(CROWN_LV_CAP, it.lv + 2);
+    board[idx] = { c: it.c, lv: nextLv, locked: false };
+    mergeIdx = idx; popIdx = idx; selectedIdx = idx;
+    try { mergeFx(idx, nextLv, it.c, false); } catch (e) {}
+    try {
+      if (nextLv >= 4) recordMission('lv4', 1);
+      if (nextLv >= 5) recordMission('lv5', 1);
+      if (nextLv >= 6) recordMission('lv6', 1);
+    } catch (e) {}
+    try { codexDiscover(it.c, nextLv, false); } catch (e) {}
+    try { if (nextLv >= 4) maybeSpawnBubble(it.c, nextLv); } catch (e) {}
+    toastMsg(`👑 황실 승급 왕관! Lv.${prevLv} → Lv.${nextLv} (+2) · ${itemName(it.c, nextLv)}`, 2400);
+    saveAll(); render();
+    return true;
+  }
+
+  /* ── 🪄 보드 전체 자동 머지 지팡이: 합칠 수 있는 같은 일반 아이템 짝을 연쇄로 한 번에 자동 머지 ── */
+  function useAutoMergeWand() {
+    if (boosters.wand <= 0) { toastMsg('🪄 자동 머지 지팡이가 없어요 · 💎 보석 상점 / ⭐ 별 교환소에서 살 수 있어요', 2400); return false; }
+    const isMergePair = (it) => it && !it.locked && it.c && !String(it.c).startsWith('g_');
+    const rank = (c) => { const k = CHAIN_SORT.indexOf(c); return k < 0 ? 99 : k; };
+    let mergedCount = 0, maxNewLv = 0, guard = 0;
+    while (guard++ < 400) {
+      const groups = {};
+      for (let i = 0; i < TOTAL; i++) {
+        const it = board[i];
+        if (!isMergePair(it)) continue;
+        const meta = CATALOG[it.c] && CATALOG[it.c][it.lv];
+        if (!meta) continue;
+        const canMerge = it.lv < meta.max || PRODUCT_CHAINS.includes(it.c);
+        if (!canMerge) continue;
+        const k = `${it.c}:${it.lv}`;
+        (groups[k] = groups[k] || []).push(i);
+      }
+      const keys = Object.keys(groups).filter(k => groups[k].length >= 2);
+      if (!keys.length) break;
+      keys.sort((a, b) => {
+        const [ca, la] = a.split(':'), [cb, lb] = b.split(':');
+        return (Number(la) - Number(lb)) || (rank(ca) - rank(cb));
+      });
+      const k = keys[0];
+      const [c, lvS] = k.split(':');
+      const lv = Number(lvS);
+      const i1 = groups[k][0], i2 = groups[k][1];
+      const nlv = lv + 1;
+      board[i2] = { c, lv: nlv, locked: false };
+      board[i1] = null;
+      mergeIdx = i2; popIdx = i2;
+      try { mergeFx(i2, nlv, c, false); } catch (e) {}
+      try { if (nlv >= 4) addEventPoints(nlv >= 6 ? 2 : 1); } catch (e) {}
+      try {
+        recordMission('merge', 1);
+        if (nlv >= 4) recordMission('lv4', 1);
+        if (nlv >= 5) recordMission('lv5', 1);
+        if (nlv >= 6) recordMission('lv6', 1);
+      } catch (e) {}
+      try { codexDiscover(c, nlv, false); } catch (e) {}
+      try { if (nlv >= 4) maybeSpawnBubble(c, nlv); } catch (e) {}
+      mergedCount++; maxNewLv = Math.max(maxNewLv, nlv);
+    }
+    if (!mergedCount) { toastMsg('🪄 합칠 수 있는 같은 일반 아이템 짝이 없어요 (지팡이는 그대로 보관돼요)', 2400); return false; }
+    boosters.wand -= 1;
+    selectedIdx = -1;
+    toastMsg(`🪄 자동 머지 지팡이! ${mergedCount}회 연쇄 머지 완료${maxNewLv ? ` · 최고 Lv.${maxNewLv}` : ''}`, 2600);
+    saveAll(); render();
+    return true;
+  }
+
+  /* ── 🔄 황금 주문 교체권: 가장 어려운 주문 1개를 새 🌟 황금 주문으로 교체 (⭐·XP +25%) ── */
+  function useOrderSwapTicket() {
+    if (boosters.swap <= 0) { toastMsg('🔄 황금 주문 교체권이 없어요 · 💎 보석 상점 / ⭐ 별 교환소에서 살 수 있어요', 2400); return false; }
+    if (!Array.isArray(orders) || !orders.length) return false;
+    let pickIdx = 0, bestScore = -1;
+    orders.forEach((o, i) => {
+      const score = (o.reqs || []).reduce((a, r) => a + r.lv, 0);
+      if (score > bestScore) { bestScore = score; pickIdx = i; }
+    });
+    const ch = curChapter();
+    const needSpecial = ch.mustInclude && !chSpecialDone &&
+      !orders.some((o, i) => i !== pickIdx && (o.reqs || []).some(r => r.c === ch.mustInclude.c && r.lv >= ch.mustInclude.lv));
+    const no = makeOrder(needSpecial ? ch.mustInclude : null);
+    no.golden = true;
+    no.rewardCoin = Math.round((no.rewardCoin || 0) * 1.25);
+    no.xp = Math.round((no.xp || (22 + no.reqs.reduce((a, r) => a + r.lv * 7, 0) + (no.reqs.length - 1) * 10)) * 1.25);
+    orders[pickIdx] = no;
+    boosters.swap -= 1;
+    selectedIdx = -1;
+    toastMsg(`🔄 황금 주문 교체! ${no.who}님의 🌟 황금 주문 (⭐·XP 보상 +25%)`, 2600);
+    saveAll(); render();
+    return true;
+  }
+
+  /* ── 🧲 보드 자동 정렬권: 일반 아이템을 생성기 뒤쪽으로 같은 체인·높은 레벨 순 정렬 ── */
+  function useAutoSortTicket() {
+    if (boosters.sort <= 0) { toastMsg('🧲 보드 자동 정렬권이 없어요 · 💎 보석 상점 / ⭐ 별 교환소에서 살 수 있어요', 2400); return false; }
+    const items = [];
+    const fixed = new Set();
+    const bubbleCells = new Set(bubbles.map(b => b.i));
+    let lastGen = -1;
+    for (let i = 0; i < TOTAL; i++) {
+      const it = board[i];
+      if (!it) continue;
+      const isGen = String(it.c).startsWith('g_');
+      if (it.locked || isGen) { fixed.add(i); if (isGen && i > lastGen) lastGen = i; }
+      else items.push(it);
+    }
+    if (items.length < 2) { toastMsg('🧲 정렬할 일반 아이템이 없어요 (정렬권은 그대로 보관돼요)', 2200); return false; }
+    const slots = [];
+    for (let i = 0; i < TOTAL; i++) if (!fixed.has(i) && !bubbleCells.has(i)) slots.push(i);
+    const order = slots.filter(i => i > lastGen).concat(slots.filter(i => i <= lastGen));
+    const rank = (c) => { const k = CHAIN_SORT.indexOf(c); return k < 0 ? 99 : k; };
+    items.sort((a, b) => (rank(a.c) - rank(b.c)) || (b.lv - a.lv) || (a.c < b.c ? -1 : a.c > b.c ? 1 : 0));
+    for (const i of slots) board[i] = null;
+    items.forEach((it, k) => { board[order[k]] = it; });
+    boosters.sort -= 1;
+    selectedIdx = -1;
+    popIdx = order[0] != null ? order[0] : -1;
+    toastMsg(`🧲 보드 자동 정렬 완료! 일반 아이템 ${items.length}개를 생성기 뒤쪽으로 같은 체인·높은 레벨 순 정렬`, 2600);
     saveAll(); render();
     return true;
   }
@@ -3167,6 +3512,83 @@ window.__TMA_STATS = (function () {
     saveAll(); render();
     if (shopView === 'gem') rebuildShopBody(renderGemShop);
   }
+  /* ── 👑 황실 핵심 보물 · ✨ 영구 업그레이드 카드 · 구매 처리 ── */
+  function coreItemById(id) { return CORE_SHOP_ITEMS.find(x => x.id === id) || null; }
+  function coreCardHtml(it, cur) {
+    const sym = cur === 'star' ? '⭐' : '💎';
+    const cost = cur === 'star' ? it.star : it.gem;
+    const bal = cur === 'star' ? coins : gems;
+    const was = it.was ? (cur === 'star' ? it.was.star : it.was.gem) : 0;
+    const disabled = bal < cost || (it.needsSlot && !canGiveItem()) || (it.needsOrder && !boardHasOrderTarget()) || (it.needsCd && !hasCoolingGen());
+    const attr = cur === 'star' ? 'data-star-core' : 'data-gem-core';
+    const offPct = was ? Math.round((1 - cost / was) * 100) : 0;
+    return `<div class="shop-card flagship" data-core-card="${it.id}">
+        <div class="sc-ico">${it.icon}</div>
+        <div class="sc-body"><div class="sc-name">${it.name}${was ? `<span class="sc-off">-${offPct}%</span>` : ''}</div><div class="sc-sub">${it.sub}</div></div>
+        <button class="sc-buy gold" type="button" ${attr}="${it.id}" ${disabled ? 'disabled' : ''}>${was ? `<span class="sc-price-was">${sym}${was}</span>` : ''}${sym} ${cost}</button>
+      </div>`;
+  }
+  function buyCoreItem(it, cur) {
+    if (!it) return false;
+    const sym = cur === 'star' ? '⭐' : '💎';
+    const cost = cur === 'star' ? it.star : it.gem;
+    const bal = cur === 'star' ? coins : gems;
+    if (bal < cost) { toastMsg(`${sym}가 부족해요 · 필요 ${cost}${sym}`); return false; }
+    if (it.needsCd && !hasCoolingGen()) { toastMsg('쿨타임 중인 생성기가 없어요'); return false; }
+    if (it.needsSlot && !canGiveItem()) { toastMsg('보드와 보관함이 가득 찼어요 · 한 칸 비워 주세요'); return false; }
+    if (it.needsOrder && !boardHasOrderTarget()) { toastMsg('진행 중인 주문이 없어요'); return false; }
+    if (cur === 'star') coins -= cost; else gems -= cost;
+    const res = it.run();
+    if (res === false) {
+      if (cur === 'star') coins += cost; else gems += cost;
+      toastMsg('지급할 빈 칸이 없어요 · 한 칸 비워 주세요');
+      return false;
+    }
+    toastMsg(`${sym} ${cost} 사용 · ${it.name}`);
+    saveAll(); render();
+    if (shopView === 'gem') rebuildShopBody(renderGemShop);
+    else if (shopView === 'star') rebuildShopBody(renderStarShop);
+    return true;
+  }
+  function permCardHtml(u, cur) {
+    const lv = permLv(u.id);
+    const maxed = lv >= u.max;
+    const sym = cur === 'star' ? '⭐' : '💎';
+    const cost = permCost(u, cur, lv);
+    const bal = cur === 'star' ? coins : gems;
+    const disabled = maxed || bal < cost;
+    const pips = Array.from({ length: u.max }, (_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('');
+    const nextTxt = maxed ? '모든 단계 완료!' : (lv > 0 ? `다음 단계 비용 ${sym} ${cost}` : `첫 단계 비용 ${sym} ${cost}`);
+    return `<div class="shop-card perm-card${maxed ? ' maxed' : ''}" data-perm-card="${u.id}">
+        <div class="sc-ico">${u.icon}</div>
+        <div class="sc-body">
+          <div class="sc-name">${u.name}<span class="perm-lv">Lv.${lv}/${u.max}</span>${maxed ? '<span class="perm-max">MAX 완료</span>' : ''}</div>
+          <div class="perm-pips" title="업그레이드 단계 ${lv}/${u.max}">${pips}</div>
+          <div class="sc-sub">${u.desc(lv)}${maxed ? '' : ` · ${nextTxt}`}</div>
+        </div>
+        <button class="sc-buy perm-buy" type="button" data-perm-buy="${u.id}" data-perm-cur="${cur}" ${disabled ? 'disabled' : ''}>${maxed ? 'MAX 완료' : `${sym} ${cost}`}</button>
+      </div>`;
+  }
+  function buyPermUpgrade(id, cur) {
+    const u = permById(id);
+    if (!u) return false;
+    const lv = permLv(id);
+    if (lv >= u.max) { toastMsg('이미 MAX 완료된 업그레이드예요'); return false; }
+    const sym = cur === 'star' ? '⭐' : '💎';
+    const cost = permCost(u, cur, lv);
+    const bal = cur === 'star' ? coins : gems;
+    if (bal < cost) { toastMsg(`${sym}가 부족해요 · 필요 ${cost}${sym}`); return false; }
+    if (cur === 'star') coins -= cost; else gems -= cost;
+    upgrades[id] = lv + 1;
+    toastMsg(`✨ ${u.name} Lv.${lv + 1}/${u.max} 달성! ${u.desc(lv + 1)}`, 2800);
+    saveAll(); render();
+    if (shopView === 'gem') rebuildShopBody(renderGemShop);
+    else if (shopView === 'star') rebuildShopBody(renderStarShop);
+    const im = document.getElementById('invModal');
+    if (im && im.classList.contains('open')) renderInv();
+    return true;
+  }
+
   function renderGemShop(body) {
     const gs = ensureGemShop();
     const wrap = document.createElement('div');
@@ -3174,6 +3596,10 @@ window.__TMA_STATS = (function () {
     const stIdx = getBoardStageIndex();
     const curStage = BOARD_STAGES[stIdx], nextStage = BOARD_STAGES[stIdx + 1];
     let html = shopBalanceText(`💎 보석 상점 · ⏳ ${boosters.hourglass}개`);
+    html += `<div class="shop-sec-title"><span>👑 황실 핵심 보물 <span style="font-size:10px;opacity:.7;font-weight:700;">(시간 제한 없음 · 즉시 효과)</span></span><span class="shop-balance">보유 💎 ${gems}</span></div>`;
+    CORE_SHOP_ITEMS.forEach(it => { html += coreCardHtml(it, 'gem'); });
+    html += `<div class="shop-sec-title"><span>✨ 영구 업그레이드 <span style="font-size:10px;opacity:.7;font-weight:700;">(영구 적용 · 단계별 누진 가격)</span></span><span class="shop-balance">Lv. ${permTotalLv()}/${permTotalMax()}</span></div>`;
+    PERM_UPGRADES.forEach(u => { html += permCardHtml(u, 'gem'); });
     html += `<div class="shop-sec-title"><span>🏰 보드 확장</span><span class="shop-balance">${COLS}열 × ${ROWS}줄 · ${TOTAL}칸</span></div>`;
     html += `<div class="shop-card">
         <div class="sc-ico">🏰</div>
@@ -3228,6 +3654,8 @@ window.__TMA_STATS = (function () {
       if (!it) return;
       buyGemItem(it, btn.dataset.featured === '1' ? featuredPrice(it.cost) : it.cost, btn.dataset.featured === '1');
     }));
+    wrap.querySelectorAll('[data-gem-core]').forEach(btn => btn.addEventListener('click', () => buyCoreItem(coreItemById(btn.dataset.gemCore), 'gem')));
+    wrap.querySelectorAll('[data-perm-buy]').forEach(btn => btn.addEventListener('click', () => buyPermUpgrade(btn.dataset.permBuy, 'gem')));
     body.appendChild(wrap);
   }
   function applyManorUI() {
@@ -3239,11 +3667,52 @@ window.__TMA_STATS = (function () {
     if (!m) { toastMsg('영지 꾸미기를 모두 완료했어요!'); return; }
     if (coins < m.cost) { toastMsg(`⭐가 부족해요 · 필요 ${m.cost}⭐`); return; }
     coins -= m.cost;
+    const st = MANOR_STAGE_STYLES[manorPick] || MANOR_STAGE_STYLES[0];
+    manorStyles[manorLv] = Math.max(0, Math.min(MANOR_STAGE_STYLES.length - 1, manorPick));
+    manorJustIdx = manorLv;
     manorLv += 1;
+    writeKey(KEYS.manorStyles, manorStyles);
     applyManorUI();
-    toastMsg(`🏰 영지 꾸미기 ${manorLv}단계 완료! ${m.icon} ${m.name} · ${m.desc}`);
+    const extra = [];
+    if (manorLv >= 2) extra.push('최대 에너지 +20');
+    if (manorLv === MANOR_STAGES.length) extra.push('꿈의 정원 완성! 👑');
+    toastMsg(`🏰 꿈의 정원 ${manorLv}번째 스팟 배치! ${m.icon} ${m.name} (${st.label}) · ${m.desc}${extra.length ? ' · ' + extra.join(' / ') : ''}`, 3000);
     saveAll(); render();
     if (shopView === 'star') rebuildShopBody(renderStarShop);
+  }
+  /* 🏰 꿈의 정원 시각 스테이지 HTML: 배경 3D 일러스트 위에 해금한 가구·조형물 PNG를 실제로 배치 */
+  function manorStageHtml() {
+    const spots = MANOR_STAGES.map((m, i) => {
+      const pos = m.pos || { l: 5 + i * 12, t: 40, w: 18, z: i + 1 };
+      const styleCss = `left:${pos.l}%;top:${pos.t}%;width:${pos.w}%;z-index:${pos.z || (i + 1)};`;
+      if (i < manorLv) {
+        const st = MANOR_STAGE_STYLES[manorStyles[i] == null ? 0 : manorStyles[i]] || MANOR_STAGE_STYLES[0];
+        const just = manorJustIdx === i ? ' just' : '';
+        return `<div class="manor-spot owned${just}" data-manor-spot="${i}" data-manor-style-now="${st.id}" style="${styleCss}" title="${escHtml(m.name)} · ${st.label}">
+            <img class="manor-fig" src="assets/manor/spot${i + 1}_${st.id}.png" alt="${escHtml(m.name)}" draggable="false">
+            <span class="manor-spark">✨</span>
+            <span class="manor-tag">${m.icon} ${escHtml(m.name)}</span>
+          </div>`;
+      }
+      if (i === manorLv) {
+        const pickSt = MANOR_STAGE_STYLES[manorPick] || MANOR_STAGE_STYLES[0];
+        return `<div class="manor-spot next" data-manor-spot="${i}" data-manor-style-preview="${pickSt.id}" style="${styleCss}" title="다음 스팟: ${escHtml(m.name)} · ${pickSt.label} · ⭐${m.cost}">
+            <img class="manor-fig preview" src="assets/manor/spot${i + 1}_${pickSt.id}.png" alt="" draggable="false">
+            <span class="manor-marker">⭐</span>
+            <span class="manor-tag">다음: ${escHtml(m.name)} · ⭐${m.cost}</span>
+          </div>`;
+      }
+      return `<div class="manor-spot locked" data-manor-spot="${i}" style="${styleCss}">
+          <span class="manor-marker">✦</span>
+        </div>`;
+    }).join('');
+    const done = manorLv >= MANOR_STAGES.length;
+    return `<div class="manor-stage" id="manorStage">
+        <img class="manor-bg" src="assets/manor/manor_bg.png" alt="" draggable="false">
+        <div class="manor-vignette"></div>
+        <div class="manor-hint">🏰 꿈의 정원 ${manorLv}/${MANOR_STAGES.length}${done ? ' · 완성! 👑' : ''}</div>
+        ${spots}
+      </div>`;
   }
   function starItemDisabled(it) {
     return coins < it.cost || (it.needsSlot && !canGiveItem()) || (it.needsCd && !hasCoolingGen()) || (it.needsOrder && !boardHasOrderTarget());
@@ -3260,25 +3729,51 @@ window.__TMA_STATS = (function () {
     const wrap = document.createElement('div');
     wrap.style.cssText = 'display:flex;flex-direction:column;gap:8px;flex-shrink:0;';
     let html = shopBalanceText(`⭐ 별 교환소 · 영지 ${manorLv}/${MANOR_STAGES.length}`);
-    html += `<div class="shop-sec-title"><span>🏰 영지 · 살롱 꾸미기</span><span class="shop-balance">영구 특전 ${manorLv}/${MANOR_STAGES.length}</span></div>`;
+    html += `<div class="shop-sec-title"><span>👑 황실 핵심 보물 <span style="font-size:10px;opacity:.7;font-weight:700;">(시간 제한 없음 · 즉시 효과)</span></span><span class="shop-balance">보유 ⭐ ${coins}</span></div>`;
+    CORE_SHOP_ITEMS.forEach(it => { html += coreCardHtml(it, 'star'); });
+    html += `<div class="shop-sec-title"><span>✨ 영구 업그레이드 <span style="font-size:10px;opacity:.7;font-weight:700;">(영구 적용 · 단계별 누진 가격)</span></span><span class="shop-balance">Lv. ${permTotalLv()}/${permTotalMax()}</span></div>`;
+    PERM_UPGRADES.forEach(u => { html += permCardHtml(u, 'star'); });
+    html += `<div class="shop-sec-title"><span>🏰 꿈의 정원 · 영지 꾸미기 <span style="font-size:10px;opacity:.7;font-weight:700;">(⭐로 스팟 해금 · 2가지 스타일)</span></span><span class="shop-balance">스팟 ${manorLv}/${MANOR_STAGES.length}</span></div>`;
+    html += manorStageHtml();
     MANOR_STAGES.forEach((m, i) => {
       const owned = i < manorLv;
       const next = i === manorLv;
       const canBuy = next && coins >= m.cost;
-      html += `<div class="shop-card${owned ? ' owned' : ''}">
+      const curStyle = manorStyles[i] == null ? 0 : manorStyles[i];
+      const pickChips = MANOR_STAGE_STYLES.map((s, si) => `<button class="manor-style-btn${si === manorPick ? ' on' : ''}" type="button" data-manor-pick="${si}">${s.label}</button>`).join('');
+      const ownChips = MANOR_STAGE_STYLES.map((s, si) => `<button class="manor-style-btn${si === curStyle ? ' on' : ''}" type="button" data-manor-set="${i}" data-manor-style="${si}">${s.short}</button>`).join('');
+      html += `<div class="shop-card manor-card${owned ? ' owned' : ''}"${next ? ' id="manorNextCard"' : ''} data-manor-card="${i}">
         <div class="sc-ico">${owned ? m.icon : (next ? m.icon : '🔒')}</div>
-        <div class="sc-body"><div class="sc-name">${i + 1}. ${m.name} ${owned ? '<span style="font-size:10px;color:#15803d;">적용 중</span>' : ''}</div><div class="sc-sub">${m.desc}</div></div>
-        ${owned ? '<span style="font-size:11px;font-weight:900;color:#15803d;">완료</span>' : (next ? `<button class="sc-buy gold" type="button" id="manorBuyBtn" ${canBuy ? '' : 'disabled'}>⭐ ${m.cost}</button>` : '<span style="font-size:10px;color:#94a3b8;font-weight:800;">이전 단계</span>')}
+        <div class="sc-body"><div class="sc-name">${i + 1}. ${m.name} ${owned ? '<span style="font-size:10px;color:#15803d;">배치 완료</span>' : ''}</div><div class="sc-sub">${m.desc}</div>
+        ${owned ? `<div class="manor-style-row"><span style="font-size:9px;font-weight:800;color:#6b5335;">스타일 변경</span>${ownChips}</div>` : (next ? `<div class="manor-style-row"><span style="font-size:9px;font-weight:800;color:#6b5335;">배치 스타일 선택</span>${pickChips}</div>` : '')}
+        </div>
+        ${owned ? '<span style="font-size:11px;font-weight:900;color:#15803d;">완료</span>' : (next ? `<button class="sc-buy gold" type="button" id="manorBuyBtn" ${canBuy ? '' : 'disabled'}>⭐ ${m.cost}</button>` : '<span style="font-size:10px;color:#94a3b8;font-weight:800;">이전 스팟</span>')}
       </div>`;
     });
     html += `<div class="shop-sec-title"><span>🎁 별 특전 교환소 <span style="font-size:10px;opacity:.7;font-weight:700;">(반복 구매 가능)</span></span><span class="shop-balance">보유 ⭐ ${coins}</span></div>`;
     STAR_EXCHANGE.filter(it => !it.premium).forEach(it => { html += starCardHtml(it); });
     html += `<div class="shop-sec-title"><span>👑 황실 고급 교환소 <span style="font-size:10px;opacity:.7;font-weight:700;">(고급·실용 아이템)</span></span><span class="shop-balance">보유 ⭐ ${coins}</span></div>`;
     STAR_EXCHANGE.filter(it => it.premium).forEach(it => { html += starCardHtml(it); });
-    html += `<div style="font-size:10px;color:#6b5335;text-align:center;line-height:1.5;padding:2px 4px;">별(⭐)은 주문 완료 · 별 아이템 판매 · 챕터 클리어로 모을 수 있어요.</div>`;
+    html += `<div style="font-size:10px;color:#6b5335;text-align:center;line-height:1.5;padding:2px 4px;">별(⭐)은 주문 완료 · 별 아이템 판매 · 챕터 클리어로 모을 수 있고, 꿈의 정원 스팟 · 황실 핵심 보물 · 영구 업그레이드에 쓸 수 있어요.</div>`;
     wrap.innerHTML = html;
+    manorJustIdx = -1;
     const mb = wrap.querySelector('#manorBuyBtn');
     if (mb) mb.addEventListener('click', buyManorStage);
+    wrap.querySelectorAll('[data-manor-pick]').forEach(btn => btn.addEventListener('click', () => {
+      manorPick = Number(btn.dataset.manorPick) || 0;
+      if (shopView === 'star') rebuildShopBody(renderStarShop);
+    }));
+    wrap.querySelectorAll('[data-manor-set]').forEach(btn => btn.addEventListener('click', () => {
+      const i = Number(btn.dataset.manorSet), s = Math.max(0, Math.min(MANOR_STAGE_STYLES.length - 1, Number(btn.dataset.manorStyle) || 0));
+      if (i < manorLv && manorStyles[i] !== s) {
+        manorStyles[i] = s;
+        writeKey(KEYS.manorStyles, manorStyles);
+        const st = MANOR_STAGE_STYLES[s];
+        toastMsg(`🎨 꿈의 정원 스팟 ${i + 1} · ${MANOR_STAGES[i].name} 스타일 변경 → ${st.label}`, 2200);
+        saveAll();
+        if (shopView === 'star') rebuildShopBody(renderStarShop);
+      }
+    }));
     wrap.querySelectorAll('[data-star-buy]').forEach(btn => btn.addEventListener('click', () => {
       const it = STAR_EXCHANGE.find(x => x.id === btn.dataset.starBuy);
       if (!it) return;
@@ -3292,6 +3787,8 @@ window.__TMA_STATS = (function () {
       saveAll(); render();
       if (shopView === 'star') rebuildShopBody(renderStarShop);
     }));
+    wrap.querySelectorAll('[data-star-core]').forEach(btn => btn.addEventListener('click', () => buyCoreItem(coreItemById(btn.dataset.starCore), 'star')));
+    wrap.querySelectorAll('[data-perm-buy]').forEach(btn => btn.addEventListener('click', () => buyPermUpgrade(btn.dataset.permBuy, 'star')));
     body.appendChild(wrap);
   }
 
@@ -3559,10 +4056,11 @@ window.__TMA_STATS = (function () {
       const ready = reqStates.every(r => r.ok);
 
       const card = document.createElement('div');
-      card.className = `order-card ${CARD_COLORS[oIdx % 3]}${ready ? ' ready' : ''}`;
+      card.className = `order-card ${CARD_COLORS[oIdx % 3]}${ready ? ' ready' : ''}${ord.golden ? ' golden' : ''}`;
+      if (ord.golden) card.title = '🌟 황금 주문 · ⭐·XP 보상 +25%';
       card.innerHTML = `
         <div class="order-head">
-          <span class="order-who">${ord.who}</span>
+          <span class="order-who">${ord.golden ? '🌟 ' : ''}${ord.who}</span>
           <span class="order-badge">⭐${ord.rewardCoin}</span>
         </div>
         <div class="order-reqs">
@@ -3596,7 +4094,8 @@ window.__TMA_STATS = (function () {
     const now = Date.now();
     const feverOn = feverActive(now);
     const fMult = feverbRewardMult();
-    const coinGain = Math.round(ord.rewardCoin * fMult);
+    const blessMult = 1 + 0.2 * permLv('order_bless');
+    const coinGain = Math.round(ord.rewardCoin * fMult * blessMult);
     const baseGem = (ord.rewardGem || 0) + (manorLv >= 6 ? 1 : 0) + (hasPerk('order_gem') ? 1 : 0) + (hasPerk('grand_master') ? 1 : 0);
     const gemGain = Math.ceil(baseGem * (feverOn ? fMult : 1));
     for (const r of ord.reqs) {
@@ -3610,7 +4109,16 @@ window.__TMA_STATS = (function () {
       board[idx] = null;
     }
     coins += coinGain; gems += gemGain;
-    const gainXp = Math.round((ord.xp || (22 + ord.reqs.reduce((a, r) => a + r.lv * 7, 0) + (ord.reqs.length - 1) * 10)) * (feverOn ? 1.25 : 1));
+    /* 💎 귀족의 보너스 인장: 주문 완료 시 확률로 보너스 보석 +1~3 추가 드랍 */
+    try {
+      const sealLv = permLv('noble_seal');
+      if (sealLv > 0 && Math.random() < 0.15 * sealLv) {
+        const sealGem = 1 + Math.floor(Math.random() * 3);
+        gems += sealGem;
+        toastMsg(`💎 귀족의 보너스 인장! 보너스 보석 +${sealGem} 추가 획득`, 2200);
+      }
+    } catch (e) {}
+    const gainXp = Math.round((ord.xp || (22 + ord.reqs.reduce((a, r) => a + r.lv * 7, 0) + (ord.reqs.length - 1) * 10)) * (feverOn ? 1.25 : 1) * blessMult);
     xp += gainXp;
     chProg += 1;
     try { recordMission('order', 1); } catch (e) {}
@@ -3649,8 +4157,11 @@ window.__TMA_STATS = (function () {
     }
     const mm = multMeta(boostMult);
     let cost = mm.cost;
-    let savedEnergy = false;
+    let savedEnergy = false, freeSummon = false;
     if (hasPerk('energy_saving') && Math.random() < 0.2) { cost = 0; savedEnergy = true; }
+    /* 🆓 영구 업그레이드 '에너지 무료 소환': 단계당 +6% (최대 30%) 확률로 에너지 0 소모 */
+    const freeLv = permLv('free_summon');
+    if (freeLv > 0 && Math.random() < freeLv * 0.06) { cost = 0; savedEnergy = true; freeSummon = true; }
     if (energy < cost) {
       const afford = Math.max(1, Math.min(boostMult, Math.floor(energy)));
       floatText(genIdx, energy < 1 ? '에너지 부족!' : `에너지 부족! ×${cost}`, '#fca5a5');
@@ -3672,12 +4183,23 @@ window.__TMA_STATS = (function () {
 
     const r = Math.random();
     const bonusChance = genBonusChance(gen, meta);
-    const spawnLv = rollSpawnLv(boostMult, meta, r, bonusChance);
+    let spawnLv = rollSpawnLv(boostMult, meta, r, bonusChance);
+    /* ✨ 고등급 직행 행운(크리티컬 소환): 단계당 +8% (최대 40%) 확률로 +1~2레벨 높게 등장 */
+    let luckHit = false;
+    const luckLv = permLv('crit_luck');
+    if (luckLv > 0 && Math.random() < luckLv * 0.08) {
+      const capLv = chainMaxLv(meta.spawns);
+      const jump = Math.random() < 0.6 ? 1 : 2;
+      const lucky = Math.min(capLv, spawnLv + jump);
+      if (lucky > spawnLv) { spawnLv = lucky; luckHit = true; }
+    }
     board[target] = { c: meta.spawns, lv: spawnLv, locked: false };
     popIdx = target;
     try { codexDiscover(meta.spawns, spawnLv, false); } catch (e) {}
-    if (boostMult > 1) floatText(target, `⚡×${boostMult} Lv.${spawnLv}`, '#fde68a');
-    if (savedEnergy) floatText(genIdx, '🍀 알뜰 소환!', '#86efac');
+    if (luckHit) { floatText(target, '✨ 행운 소환!', '#fde047'); try { toastMsg(`✨ 행운 소환! ${itemName(meta.spawns, spawnLv)} (Lv.${spawnLv})`, 1600); } catch (e) {} }
+    else if (boostMult > 1) floatText(target, `⚡×${boostMult} Lv.${spawnLv}`, '#fde68a');
+    if (freeSummon) { floatText(genIdx, '✨ 무료 소환!', '#fde047'); try { toastMsg('✨ 무료 소환! 에너지 0 소모로 소환했어요', 1600); } catch (e) {} }
+    else if (savedEnergy) floatText(genIdx, '🍀 알뜰 소환!', '#86efac');
 
     gen.taps = (gen.taps || 0) + 1;
     const limit = getGenTapLimit(gen);
@@ -3695,6 +4217,28 @@ window.__TMA_STATS = (function () {
     if (wsEl) wsEl.classList.remove('wrap2');
     signBtnWrap.appendChild(makeMultBtn());
     if (selectedIdx < 0 || !board[selectedIdx]) {
+      /* 보유 중인 보드 도구(🪄 자동 머지 · 🔄 황금 주문 교체 · 🧲 자동 정렬)를 빈 선택 상태 툴바에 진열 */
+      const boardTools = [
+        { key: 'wand', id: 'wandBtn', icon: '🪄', name: '보드 전체 자동 머지 지팡이', fn: useAutoMergeWand },
+        { key: 'swap', id: 'orderSwapBtn', icon: '🔄', name: '황금 주문 교체권', fn: useOrderSwapTicket },
+        { key: 'sort', id: 'sortBtn', icon: '🧲', name: '보드 자동 정렬권', fn: useAutoSortTicket }
+      ].filter(t => (boosters[t.key] || 0) > 0);
+      if (boardTools.length) {
+        if (wsEl) wsEl.classList.add('wrap2');
+        boardTools.forEach(t => {
+          const b = document.createElement('button');
+          b.type = 'button'; b.id = t.id;
+          b.className = 'sign-action tool';
+          b.innerHTML = `${t.icon}<span class="bc">${boosters[t.key]}</span>`;
+          b.title = `${t.name}(${boosters[t.key]}) · 누르면 바로 사용`;
+          b.setAttribute('aria-label', `${t.name} 사용 (보유 ${boosters[t.key]})`);
+          b.addEventListener('click', t.fn);
+          signBtnWrap.appendChild(b);
+        });
+        signTitle.textContent = boardTools.length ? `보유 도구: ${boardTools.map(t => t.icon).join(' ')}` : '생성기(⚡)를 두 번 탭해 소환하세요!';
+        signSub.textContent = '도구 버튼을 누르면 바로 사용해요 · 생성기는 두 번 탭해 소환!';
+        return;
+      }
       signTitle.textContent = '생성기(⚡)를 두 번 탭해 소환하세요!';
       signSub.textContent = '아래 ⚡× 버튼으로 에너지 배율을 바꿀 수 있어요';
       return;
@@ -3739,6 +4283,20 @@ window.__TMA_STATS = (function () {
       mr.setAttribute('aria-label', `황실 복제 거울 사용 (보유 ${boosters.mirror})`);
       mr.addEventListener('click', () => useMirror(selectedIdx));
       signBtnWrap.appendChild(mr);
+      /* 👑 황실 2단계 승급 왕관: 보유 중이거나 Lv.10+ 초월 아이템일 때 표시 */
+      if (PRODUCT_CHAINS.includes(it.c) && (boosters.crown > 0 || it.lv >= BASE_LV_MAX)) {
+        const cr = document.createElement('button');
+        cr.type = 'button'; cr.id = 'crownBtn';
+        cr.className = 'sign-action tool crown' + (boosters.crown > 0 ? '' : ' zero');
+        cr.innerHTML = `👑<span class="bc">${boosters.crown}</span>`;
+        cr.title = `황실 2단계 승급 왕관(${boosters.crown}) · ${itemName(it.c, it.lv)} → Lv.${Math.min(99, it.lv + 2)} (+2 승급 · Lv.10+ 초월도 가능)`;
+        cr.setAttribute('aria-label', `황실 2단계 승급 왕관 사용 (보유 ${boosters.crown})`);
+        cr.addEventListener('click', () => {
+          if (boosters.crown <= 0) { toastMsg('👑 황실 승급 왕관이 없어요 · 💎 보석 상점 / ⭐ 별 교환소에서 살 수 있어요', 2400); return; }
+          useCrownTicket(selectedIdx);
+        });
+        signBtnWrap.appendChild(cr);
+      }
     };
 
     if (meta.gen) {
@@ -3918,9 +4476,10 @@ window.__TMA_STATS = (function () {
         const bub = bubbleAt(i);
         if (bub) {
           const bd = document.createElement('div');
+          const bpay = bubblePayCost(bub);
           bd.className = 'bubble';
-          bd.innerHTML = itemSVG(bub.c, bub.lv, 30) + `<span class="bub-cost">💎${bub.cost}</span>`;
-          bd.title = `럭키 버블: 💎${bub.cost}로 ${itemName(bub.c, bub.lv)} 복제 (두면 ⭐/⚡로 변해요)`;
+          bd.innerHTML = itemSVG(bub.c, bub.lv, 30) + `<span class="bub-cost">💎${bpay}</span>`;
+          bd.title = `럭키 버블: 💎${bpay}로 ${itemName(bub.c, bub.lv)} 복제 (두면 ⭐/⚡로 변해요)`;
           tile.appendChild(bd);
         }
       }
@@ -4007,8 +4566,10 @@ window.__TMA_STATS = (function () {
     return {
       rows: ROWS, cols: COLS, total: TOTAL, gems: gems, coins: coins, energy: energy,
       maxEnergy: getMaxEnergy(), regenMs: getRegenMs(),
-      boosters: { hourglass: boosters.hourglass, upgrade: boosters.upgrade, scissors: boosters.scissors, mirror: boosters.mirror },
-      upgrades: { gen_cd: upgrades.gen_cd }, manorLv: manorLv, boardStage: getBoardStageIndex(),
+      boosters: { hourglass: boosters.hourglass, upgrade: boosters.upgrade, scissors: boosters.scissors, mirror: boosters.mirror, crown: boosters.crown, wand: boosters.wand, swap: boosters.swap, sort: boosters.sort },
+      upgrades: { gen_cd: upgrades.gen_cd, energy_max: upgrades.energy_max, energy_regen: upgrades.energy_regen, free_summon: upgrades.free_summon, crit_luck: upgrades.crit_luck, gen_mastery: upgrades.gen_mastery, order_bless: upgrades.order_bless, noble_seal: upgrades.noble_seal, inv_expand: upgrades.inv_expand, bubble_discount: upgrades.bubble_discount },
+      invSlots: getInvSlots(), permTotal: permTotalLv(), permMax: permTotalMax(),
+      manorLv: manorLv, manorStyles: manorStyles.slice(), boardStage: getBoardStageIndex(),
       genLv3: { tapLimit: getGenTapLimit({ lv: 3 }), cdMs: getGenCooldownMs({ lv: 3 }) },
       genLv4: { tapLimit: getGenTapLimit({ lv: 4 }), cdMs: getGenCooldownMs({ lv: 4 }) },
       genLv5: { tapLimit: getGenTapLimit({ lv: 5 }), cdMs: getGenCooldownMs({ lv: 5 }) },
@@ -4149,6 +4710,22 @@ window.__TMA_STATS = (function () {
         });
       }
       grid.appendChild(slot);
+    }
+    /* 📦 보관함 슬롯 해금 — 상점의 '황실 보관함 확장'과 같은 단계·같은 누진 가격을 공유 */
+    const u = permById('inv_expand');
+    if (u) {
+      const lv = permLv('inv_expand');
+      const maxed = lv >= u.max;
+      const gemC = permCost(u, 'gem', lv), starC = permCost(u, 'star', lv);
+      const pips = Array.from({ length: u.max }, (_, i) => `<i class="${i < lv ? 'on' : ''}"></i>`).join('');
+      let un = invModal.querySelector('.inv-unlock');
+      if (!un) { un = document.createElement('div'); invModal.querySelector('.modal-box').appendChild(un); }
+      un.className = 'inv-unlock' + (maxed ? ' maxed' : '');
+      un.innerHTML = `<div class="inv-unlock-head"><span>📦 황실 보관함 확장 <span class="perm-lv">Lv.${lv}/${u.max}</span>${maxed ? ' <span class="perm-max">MAX 완료</span>' : ''}</span><span class="shop-balance">현재 ${slots}칸</span></div>
+        <div class="perm-pips">${pips}</div>
+        <div class="inv-unlock-sub">${maxed ? '보관함 확장을 모두 완료했어요!' : `다음 단계: 슬롯 +4칸 → ${slots + 4}칸 · 단계가 오를수록 가격이 올라가요`}</div>
+        <div class="inv-unlock-btns">${maxed ? '<button type="button" disabled>MAX 완료</button>' : `<button type="button" class="inv-gem" data-inv-unlock="gem" ${gems < gemC ? 'disabled' : ''}>💎 ${gemC}</button><button type="button" class="inv-star" data-inv-unlock="star" ${coins < starC ? 'disabled' : ''}>⭐ ${starC}</button>`}</div>`;
+      un.querySelectorAll('[data-inv-unlock]').forEach(btn => btn.addEventListener('click', () => buyPermUpgrade('inv_expand', btn.dataset.invUnlock)));
     }
   }
   document.getElementById('invBtn').addEventListener('click', () => { renderInv(); invModal.classList.add('open'); });
@@ -4500,7 +5077,7 @@ window.__TMA_STATS = (function () {
       if (k === "chapter") return Math.max(1, Math.min(99, num0(v) || 1));
       if (k === "chProg") return Math.max(0, Math.min(999, num0(v)));
       if (k === "chSpecial") return v ? 1 : 0;
-      if (k === "inv") return Array.isArray(v) ? v.map((x) => encCell(normCell(x))).filter(Boolean).slice(0, 12) : [];
+      if (k === "inv") return Array.isArray(v) ? v.map((x) => encCell(normCell(x))).filter(Boolean).slice(0, 30) : [];
       if (k === "orders") {
         if (!Array.isArray(v) || !v.length) return null;
         const out = v.slice(0, 3).map((o) => {
