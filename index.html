@@ -394,6 +394,36 @@
   .sign-action.confirm { background: linear-gradient(180deg, #f87171, #dc2626); color: #fff; box-shadow: 0 2px 0 #7f1d1d; }
   .sign-action + .sign-action { margin-left: 0; }
   #signBtnWrap { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
+  /* 선택한 일반 아이템: 정보 1줄 + 도구/판매 버튼 1줄 (2줄 바) */
+  .wood-sign.wrap2 { flex-direction: column; align-items: stretch; gap: 4px; padding: 5px 8px; }
+  .wood-sign.wrap2 .sign-info { flex: none; }
+  .wood-sign.wrap2 #signBtnWrap { justify-content: flex-end; flex-wrap: nowrap; }
+  .sign-action.tool {
+    padding: 3px 5px; min-width: 34px; height: 28px; display: inline-flex; align-items: center; justify-content: center; gap: 1px;
+    background: linear-gradient(180deg, #a78bfa, #7c3aed); color: #fff; box-shadow: 0 2px 0 #4c1d95; font-size: 13px; line-height: 1;
+  }
+  .sign-action.tool .bc {
+    font-family: var(--font-mono); font-size: 9px; font-weight: 900; background: rgba(255,255,255,0.28);
+    border-radius: 999px; padding: 0 3px; line-height: 1.35; min-width: 12px; text-align: center;
+  }
+  .sign-action.tool.zero { opacity: 0.55; }
+  .sign-action.tool:disabled { opacity: 0.3; cursor: default; }
+  .ms-extra { font-size: 9px; color: #7c3aed; font-weight: 900; margin-left: 5px; white-space: nowrap; }
+  /* 🎉 레벨업 축하 모달 */
+  #levelModal { z-index: 140; }
+  .lv-box { max-width: 350px; }
+  .lv-hero {
+    display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px 6px;
+    background: linear-gradient(180deg, #fef3c7, #fde68a); border: 2px solid #f59e0b; border-radius: 14px;
+  }
+  .lv-big { font-family: var(--font-mono); font-size: 26px; font-weight: 900; color: #92400e; line-height: 1.05; }
+  .lv-hero-txt { font-size: 11.5px; font-weight: 800; color: #78350f; }
+  .lv-list { display: flex; flex-direction: column; gap: 5px; overflow-y: auto; min-height: 0; }
+  .lv-reward { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 11px; background: #f8fafc; border: 1.5px solid #cbd5e1; }
+  .lv-r-ico { width: 28px; height: 28px; border-radius: 8px; background: #ede9fe; display: grid; place-items: center; font-size: 17px; flex-shrink: 0; }
+  .lv-r-body { flex: 1; min-width: 0; }
+  .lv-r-name { font-size: 12px; font-weight: 900; color: #1e293b; }
+  .lv-r-sub { font-size: 10px; color: #64748b; }
   .tile .bubble {
     position: absolute; inset: 4%; border-radius: 50%; pointer-events: none; z-index: 5;
     background: radial-gradient(circle at 32% 28%, rgba(255,255,255,0.95) 0%, rgba(186,230,253,0.55) 32%, rgba(168,85,247,0.38) 68%, rgba(236,72,153,0.45) 100%);
@@ -464,6 +494,14 @@
     box-shadow: 0 1px 3px rgba(0,0,0,0.4); z-index: 2;
   }
   body.theme-princess .ms-track { background: #d9c7a8; }
+  body.theme-princess .sign-action.tool { background: linear-gradient(180deg, #b58a3c, #7c5820); color: #fff7e6; box-shadow: 0 2px 0 #4a2f0f; }
+  body.theme-princess .lv-hero { background: linear-gradient(180deg, #fbf3e3, #edd9b4); border-color: #c9a45c; }
+  body.theme-princess .lv-big { color: #6b4a24; }
+  body.theme-princess .lv-hero-txt { color: #7a5a46; }
+  body.theme-princess .lv-reward { background: #f7eedf; border-color: #d0b88f; }
+  body.theme-princess .lv-r-ico { background: rgba(176, 136, 72, 0.18); }
+  body.theme-princess .lv-r-name { color: #48212e; }
+  body.theme-princess .lv-r-sub { color: #7a5a46; }
   body.theme-princess .event-bar .ev-mission { background: linear-gradient(180deg, #d98fa6, #a0506c); box-shadow: 0 1px 0 #5c2a3d; }
   body.theme-princess .event-bar .ev-mission b { background: #fff7e6; color: #6d2c3f; }
   body.theme-princess .shop-card.premium { background: linear-gradient(180deg, #fffaf0, #f5e6c8); border-color: #c9a45c; }
@@ -1085,6 +1123,16 @@
   </div>
 </div>
 
+<div class="modal-backdrop" id="levelModal">
+  <div class="modal-box lv-box">
+    <div class="modal-head">
+      <h2>🎉 레벨 업!</h2>
+      <button class="modal-close" id="levelCloseBtn" type="button">✕</button>
+    </div>
+    <div id="levelBody" style="display:flex;flex-direction:column;gap:8px;min-height:0;overflow-y:auto;"></div>
+  </div>
+</div>
+
 <div class="modal-backdrop" id="roomModal">
   <div class="modal-box rm-box">
     <div class="modal-head">
@@ -1516,17 +1564,18 @@ window.__TMA_STATS = (function () {
     princess: {
       label: '귀족 영애', icon: '👑', shopTitle: '👑 귀족 영애 살롱', codexTitle: '👑 귀족 영애 도감',
       cat: {
-        g_art: [null, { n: '벨벳 보석함', d: '로열 블루 벨벳을 입힌 앤틱 보석함' }, { n: '진주 장식함', d: '진주가 알알이 박힌 장식함' }, { n: '황실 보석 금고', d: '황실 문장이 새겨진 보석 금고' }, { n: '대공가의 보물함', d: '대공가의 보물을 모아 둔 트렁크' }, { n: '제국 황금 보석함', d: '제국 금장이 박힌 황금 보석함' }, { n: '여왕의 보석 보관소', d: '여왕의 보물이 잠든 비밀 보관소' }],
-        art: [null, { n: '진주 드롭 이어링', d: '우아하게 떨어지는 진주 귀걸이' }, { n: '스타 사파이어 링', d: '별빛이 번지는 사파이어 반지' }, { n: '루비 카메오 브로치', d: '루비와 문장 장식이 어우러진 브로치' }, { n: '퀼팅 클러치 백', d: '금색 체인을 두른 퀼팅 클러치' }, { n: '하늘빛 다이아 네클리스', d: '목선을 따라 빛나는 다이아 목걸이' }, { n: '제국 로즈 티아라', d: '제국 대공가에 전해지는 장미 티아라' }],
-        g_ice: [null, { n: '은빛 티스푼', d: '홀에 놓인 은빛 티스푼' }, { n: '황실 본차이나 찻잔', d: '금테를 두른 황실 본차이나 찻잔' }, { n: '로열 골드 티포트', d: '살롱의 티타임을 빛내는 티포트' }, { n: '3단 살롱 티 스탠드', d: '디저트가 층층이 놓인 티 스탠드' }, { n: '황실 그랜드 티 스탠드', d: '황금빛 케이크가 올라간 그랜드 스탠드' }, { n: '여왕의 살롱 티 세트', d: '여왕의 티타임을 위해 차린 전설의 세트' }],
-        ice: [null, { n: '로즈 마카롱', d: '장밋빛 크림이 든 마카롱' }, { n: '딸기 밀푀유', d: '바삭한 결 사이로 딸기가 가득한 디저트' }, { n: '장미 컵케이크', d: '장미꽃 한 송이를 올린 컵케이크' }, { n: '애프터눈 티 세트', d: '티포트와 디저트를 함께 차린 세트' }, { n: '샴페인 잔', d: '축하의 건배를 위한 샴페인 잔' }, { n: '황금 장미 케이크', d: '장미와 금빛으로 장식한 시그니처 케이크' }],
-        g_cam: [null, { n: '퀼팅 코스메 백', d: '화장품을 담아 다니는 퀼팅 파우치' }, { n: '앤틱 손거울', d: '손에 쥐는 장식적인 골드 손거울' }, { n: '골드 바니티 케이스', d: '황실 여인의 필수품을 담은 케이스' }, { n: '황실 화장대', d: '거울과 서랍을 갖춘 우아한 화장대' }, { n: '황실 뷰티 살롱', d: '온갖 향과 화장품이 어우러진 살롱' }, { n: '여왕의 화장대', d: '여왕만을 위해 꾸민 전설의 화장대' }],
-        cam: [null, { n: '루비 립스틱', d: '장밋빛으로 물드는 루비 립스틱' }, { n: '골드 쿠션 팩트', d: '광채를 더하는 골드 쿠션' }, { n: '크리스탈 퍼퓸', d: '크리스탈에 담긴 시그니처 향수' }, { n: '퍼퓸 컬렉션', d: '살롱을 채우는 향을 모은 세트' }, { n: '로즈 스킨케어 세트', d: '하루를 정갈하게 마무리하는 스킨케어' }, { n: '메종 퍼퓸 트리오', d: '가문의 향을 담은 퍼퓸 트리오' }],
-        g_kit: [null, { n: '새틴 리본 상자', d: '샴페인빛 리본을 묶은 선물 상자' }, { n: '황실 초대장 케이스', d: '초대장을 품격 있게 담는 케이스' }, { n: '살롱 드레스 행거', d: '드레스를 곱게 거는 화이트 드레스' }, { n: '로코코 살롱 체어', d: '재봉 장식이 화려한 살롱 의자' }, { n: '황실 무도회 드레스룸', d: '무도회 드레스가 가득한 드레스룸' }, { n: '여왕의 대관식 홀', d: '대관식이 열리는 전설의 홀' }],
-        kit: [null, { n: '크리스탈 유리구두', d: '발에 맞춰 빛나는 크리스탈 유리구두' }, { n: '로즈 새틴 클러치', d: '무도회를 위해 쥔 새틴 클러치' }, { n: '드뷔 로즈 드레스', d: '살롱에서 산뜻하게 빛나는 드레스' }, { n: '오트쿠튀르 볼가운', d: '홀을 가득 채우는 황실 볼가운' }, { n: '황금 초대장', d: '황실 무도회로 향하는 금빛 초대장' }, { n: '대공가의 전용기', d: '먼 영지까지 데려다주는 전용기' }]
+        g_art: [null, { n: '벨벳 보석함', d: '로열 블루 벨벳을 입힌 앤틱 보석함' }, { n: '진주 장식함', d: '진주가 알알이 박힌 장식함' }, { n: '황실 보석 금고', d: '사파이어가 박힌 황실 보석 금고' }, { n: '대공가의 보물함', d: '왕관 문장과 루비가 박힌 대공가의 보물함' }, { n: '제국 황금 보석함', d: '제국 금장이 박힌 황금 보석함' }, { n: '여왕의 보석 보관소', d: '여왕의 보물이 잠든 비밀 보관소' }],
+        art: [null, { n: '진주 드롭 이어링', d: '진주가 방울방울 떨어지는 우아한 이어링' }, { n: '스타 사파이어 브로치', d: '금빛 세공에 사파이어를 품은 브로치' }, { n: '루비 로즈 브로치', d: '루비와 장미가 어우러진 로즈 브로치' }, { n: '로즈골드 펄 네클리스', d: '금빛 고리에 진주가 이어진 목걸이' }, { n: '로즈 로열 에그', d: '장미와 사파이어로 장식한 황실 보석 알' }, { n: '제국 로즈 티아라', d: '금빛 세공과 장미가 어우러진 제국의 티아라' }],
+        g_ice: [null, { n: '황금 티스푼', d: '살롱 티타임을 여는 황금 티스푼' }, { n: '로즈 본차이나 티컵', d: '장미가 피어난 본차이나 티컵과 소서' }, { n: '로열 골드 티포트', d: '금빛 덩굴무늬가 감싼 로열 티포트' }, { n: '살롱 티 스탠드', d: '마카롱과 케이크가 층층이 놓인 살롱 티 스탠드' }, { n: '황실 그랜드 티 스탠드', d: '황금빛 케이크가 올라간 그랜드 스탠드' }, { n: '여왕의 살롱 티 세트', d: '여왕의 티타임을 위해 차린 전설의 세트' }],
+        ice: [null, { n: '로즈 마카롱 세트', d: '장밋빛 마카롱을 곱게 담은 로즈 접시' }, { n: '로즈 컵케이크', d: '장미 크림을 소용돌이처럼 올린 컵케이크' }, { n: '로즈 슈크림 부케', d: '장미와 슈크림을 부케처럼 모은 디저트' }, { n: '애프터눈 티 세트', d: '티포트와 찻잔을 함께 차린 애프터눈 티 세트' }, { n: '크리스털 로즈 티컵', d: '장미 크림이 어우러진 크리스털 티컵' }, { n: '로얄 크라운 케이크', d: '왕관과 진주, 핑크 리본을 얹은 케이크' }],
+        g_cam: [null, { n: '자수 레이스 파우치', d: '핑크 리본으로 조인 레이스 드로우스트링 파우치' }, { n: '앤틱 손거울', d: '장미 세공이 올려진 바로크풍 금빛 손거울' }, { n: '로즈우드 화장함', d: '서랍과 장미 세공이 화려한 로즈우드 화장함' }, { n: '살롱 퍼퓸 박스', d: '크리스털 향수병과 장미를 채운 살롱 향수함' }, { n: '황실 뷰티 살롱', d: '온갖 향과 화장품이 어우러진 살롱' }, { n: '여왕의 화장대', d: '여왕만을 위해 꾸민 전설의 화장대' }],
+        cam: [null, { n: '자수 레이스 손수건', d: '장미 자수가 놓아진 레이스 손수건' }, { n: '크리스털 향수병', d: '금빛 리본이 감긴 핑크 크리스털 향수병' }, { n: '밀랍 봉인 편지', d: '붉은 밀랍 인장과 진주로 봉인한 편지' }, { n: '실크 손부채', d: '블루 새틴과 장미로 장식한 손부채' }, { n: '무도회 가면', d: '금빛 세공과 진주로 치장한 무도회 가면' }, { n: '레이스 양산', d: '금빛 손잡이와 레이스로 된 우아한 양산' }],
+        g_kit: [null, { n: '새틴 리본 상자', d: '핑크 리본을 큼직하게 묶은 새틴 선물 상자' }, { n: '황실 초대장', d: '금빛 밀랍 인장과 장미를 얹은 황실 초대장' }, { n: '살롱 드레스 마네킹', d: '금빛 액자에 올려진 화이트 드레스 마네킹' }, { n: '로코코 살롱 거울', d: '장미가 피어난 로코코풍 금빛 살롱 거울' }, { n: '황실 무도회 드레스룸', d: '무도회 드레스가 가득한 드레스룸' }, { n: '여왕의 대관식 홀', d: '대관식이 열리는 전설의 홀' }],
+        kit: [null, { n: '크리스탈 유리구두', d: '은은하게 빛나는 화이트 크리스탈 유리구두' }, { n: '로즈 코르사주', d: '진주와 장미를 모은 우아한 코르사주 브로치' }, { n: '로즈 새틴 드레스', d: '퍼 트리밍과 장미가 달린 로즈 새틴 드레스' }, { n: '벨벳 케이프', d: '흰 털장식과 금빛 자수가 화려한 로열 벨벳 케이프' }, { n: '오트쿠튀르 볼가운', d: '블루와 금빛 자수가 흐르는 황실 볼가운' }, { n: '황금 마차', d: '금빛 수레바퀴와 왕관 세공을 얹은 황금 마차' }]
       }
     }
   };
+
   function themePack() { return THEME_TEXT[theme] || THEME_TEXT.atelier; }
   function itemName(c, lv) {
     const p = themePack().cat[c];
@@ -1548,6 +1597,16 @@ window.__TMA_STATS = (function () {
       btn.title = theme === THEME_PRINCESS ? '👑 귀족 영애 스타일 · 눌러서 🎨 아틀리에로' : '🎨 아틀리에 스타일 · 눌러서 👑 귀족 영애로';
     }
     document.body.classList.toggle('theme-princess', theme === THEME_PRINCESS);
+    try {
+      const av = document.getElementById('avatarRing');
+      if (av) {
+        const src = theme === THEME_PRINCESS ? 'assets/princess/avatar.png' : 'assets/avatar.png';
+        const cur = av.querySelector('img');
+        if (!cur || cur.getAttribute('src') !== src) {
+          av.innerHTML = `<img src="${src}" alt="" draggable="false" style="width:100%;height:100%;object-fit:cover;pointer-events:none;">`;
+        }
+      }
+    } catch (e) {}
     try {
       const tc = document.querySelector('meta[name="theme-color"]');
       if (tc) tc.setAttribute('content', theme === THEME_PRINCESS ? '#241225' : '#1f2937');
@@ -1592,6 +1651,8 @@ window.__TMA_STATS = (function () {
     { id: 'energy30', icon: '⚡', name: '에너지 팩 +30⚡', sub: '보유 에너지에 즉시 충전', cost: 100, run: () => { energy = Math.min(getMaxEnergy() + 200, energy + 30); } },
     { id: 'gem3', icon: '💎', name: '보석 주머니 (💎3)', sub: '⭐를 보석으로 전환', cost: 120, run: () => { gems += 3; } },
     { id: 'hourglass', icon: '⏳', name: '황금 모래시계 +1', sub: '충전 중인 생성기를 즉시 충전', cost: 240, run: () => { boosters.hourglass += 1; } },
+    { id: 'scissors', icon: '✂️', name: '황실 가위 +1', sub: 'Lv.2+ 일반 아이템을 한 단계 낮은 2개로 분리', cost: 180, run: () => { boosters.scissors += 1; } },
+    { id: 'mirror', icon: '🪞', name: '황실 복제 거울 +1', sub: '선택한 일반 아이템을 빈 칸에 1개 복제', cost: 200, run: () => { boosters.mirror += 1; } },
     { id: 'genpart', icon: '🧩', name: '랜덤 생성기 부품 Lv.1', sub: '빈 보드 칸 또는 보관함에 지급', cost: 300, needsSlot: true, run: () => { giveItemToBoardOrInv({ c: pick(['g_art', 'g_ice', 'g_cam', 'g_kit']), lv: 1 }); } },
     { id: 'upgrade', icon: '🔮', name: '승급의 다이아 +1', sub: '선택한 아이템을 1단계 승급', cost: 400, run: () => { boosters.upgrade += 1; } },
     { id: 'chest4', icon: '🎁', name: '귀족 선물 상자', sub: '랜덤 Lv.4 아이템 1개', cost: 550, needsSlot: true, run: () => { giveRandomItem(4, 4); } },
@@ -1619,10 +1680,10 @@ window.__TMA_STATS = (function () {
     { id: 'a_merge100', kind: 'total', icon: '🧩', name: '누적 머지 100회', stat: 'merge', goal: 100, gem: 10 },
     { id: 'a_merge500', kind: 'total', icon: '🧩', name: '누적 머지 500회', stat: 'merge', goal: 500, gem: 30 },
     { id: 'a_order20', kind: 'total', icon: '🛎️', name: '누적 주문 20건 완료', stat: 'order', goal: 20, gem: 15 },
-    { id: 'a_order60', kind: 'total', icon: '🛎️', name: '누적 주문 60건 완료', stat: 'order', goal: 60, gem: 35 },
-    { id: 'a_tap200', kind: 'total', icon: '⚡', name: '생성기 누적 200회 탭', stat: 'tap', goal: 200, gem: 20 },
-    { id: 'a_lv5', kind: 'total', icon: '🌟', name: 'Lv.5 아이템 최초 제작', stat: 'lv5', goal: 1, gem: 12 },
-    { id: 'a_lv6', kind: 'total', icon: '👑', name: 'Lv.6 아이템 최초 제작', stat: 'lv6', goal: 1, gem: 25 },
+    { id: 'a_order60', kind: 'total', icon: '🛎️', name: '누적 주문 60건 완료', stat: 'order', goal: 60, gem: 35, extra: { icon: '🔮', label: '승급의 다이아 +1', run: () => { boosters.upgrade += 1; } } },
+    { id: 'a_tap200', kind: 'total', icon: '⚡', name: '생성기 누적 200회 탭', stat: 'tap', goal: 200, gem: 20, extra: { icon: '🪞', label: '황실 복제 거울 +1', run: () => { boosters.mirror += 1; } } },
+    { id: 'a_lv5', kind: 'total', icon: '🌟', name: 'Lv.5 아이템 최초 제작', stat: 'lv5', goal: 1, gem: 12, extra: { icon: '✂️', label: '황실 가위 +1', run: () => { boosters.scissors += 1; } } },
+    { id: 'a_lv6', kind: 'total', icon: '👑', name: 'Lv.6 아이템 최초 제작', stat: 'lv6', goal: 1, gem: 25, extra: { icon: '🪞', label: '황실 복제 거울 +1', run: () => { boosters.mirror += 1; } } },
     { id: 'a_manor3', kind: 'total', icon: '🏰', name: '영지 꾸미기 3단계 달성', stat: 'manor', goal: 3, gem: 20 },
     { id: 'a_board', kind: 'total', icon: '🗺️', name: '보드 확장 달성 (9×9 → 그 이상)', stat: 'board', goal: 1, gem: 15 }
   ];
@@ -1633,6 +1694,8 @@ window.__TMA_STATS = (function () {
     { id: 'energy50', icon: '⚡', name: '에너지 +50⚡', sub: '에너지를 즉시 50 충전', cost: 4, run: () => { energy = Math.min(getMaxEnergy() + 200, energy + 50); } },
     { id: 'energy100', icon: '⚡', name: '에너지 +100⚡', sub: '넉넉하게 100 충전', cost: 7, run: () => { energy = Math.min(getMaxEnergy() + 300, energy + 100); } },
     { id: 'hourglass', icon: '⏳', name: '황금 모래시계 +1', sub: '충전 중인 생성기를 탭하면 즉시 충전', cost: 5, run: () => { boosters.hourglass += 1; } },
+    { id: 'scissors', icon: '✂️', name: '황실 가위', sub: '선택한 Lv.2+ 일반 아이템을 한 단계 낮은 아이템 2개로 분리', cost: 6, run: () => { boosters.scissors += 1; } },
+    { id: 'mirror', icon: '🪞', name: '황실 복제 거울', sub: '선택한 일반 아이템 1개를 빈 칸에 그대로 복제', cost: 7, run: () => { boosters.mirror += 1; } },
     { id: 'allcharge', icon: '⌛', name: '전체 생성기 즉시 충전', sub: '쿨타임 중인 모든 생성기 초기화', cost: 8, needsCd: true, run: () => { resetAllGenCooldowns(); } },
     { id: 'upgrade', icon: '🔮', name: '승급의 다이아 +1', sub: '선택한 아이템 1단계 승급권', cost: 9, run: () => { boosters.upgrade += 1; } },
     { id: 'box3', icon: '🎁', name: '로열 랜덤 상자', sub: '활성 사슬의 Lv.3 아이템 1개', cost: 10, needsSlot: true, run: () => { giveRandomItem(3, 3); } },
@@ -1655,28 +1718,28 @@ window.__TMA_STATS = (function () {
       speaker: '🐈 집사 루이',
       intro: '“주인님, 이 낡은 화방 정말 다시 열 거예요? 빚쟁이보다 먼저 첫 단골 지수 님 전시회 그림부터 챙겨야죠!”',
       outro: '“오, 제법인데요? 손님들이 줄을 서기 시작했어요! 이제 옆 골목 젤라또 가게도 도와줄 시간이에요.”',
-      goalOrders: 3, minReqs: 1, maxReqs: 1, minLv: 1, maxLv: 3,
-      rewardCoin: 150, rewardGem: 5, rewardEnergy: 25,
-      perkId: 'fast_regen', perkIcon: '⚡', perkName: '신속 충전', perkDesc: '에너지 자연 회복 속도 10초 → 8초 단축'
+      goalOrders: 3, minReqs: 1, maxReqs: 1, minLv: 1, maxLv: 3, lvBias: 1,
+      rewardCoin: 150, rewardGem: 5, rewardEnergy: 25, rewardGenPart: 1,
+      perkId: 'fast_regen', perkIcon: '⚡', perkName: '신속 충전', perkDesc: '에너지 자연 회복 속도 20% 단축'
     },
     {
       ch: 2, title: '한밤의 젤라또 소동', diff: '★★☆☆☆',
       speaker: '🍨 미식가 민준',
       intro: '“큰일 났어요! 내일 미식 블로거가 오는데 레시피를 다 까먹었어요! 달콤한 디저트 세트를 부탁해요!”',
       outro: '“인생 젤라또라며 극찬이 쏟아졌어요! 답례로 제 럭키 손기술을 전수해 드릴게요.”',
-      goalOrders: 4, minReqs: 1, maxReqs: 2, minLv: 2, maxLv: 4,
+      goalOrders: 4, minReqs: 1, maxReqs: 2, extraReqChance: 0.65, minLv: 2, maxLv: 4, lvBias: 0.85,
       mustInclude: { c: 'ice', lv: 4, label: '디저트 세트(Lv.4)' },
-      rewardCoin: 280, rewardGem: 8, rewardEnergy: 35,
-      perkId: 'lucky_spawn', perkIcon: '🍀', perkName: '럭키 핸드', perkDesc: '생성기 소환 시 Lv.2 완성품 등장 확률 +12%'
+      rewardCoin: 320, rewardGem: 8, rewardEnergy: 40, rewardGenPart: 1,
+      perkId: 'lucky_spawn', perkIcon: '🍀', perkName: '럭키 핸드', perkDesc: '생성기 소환 시 고등급 등장 확률 +12%'
     },
     {
       ch: 3, title: '수상한 필름과 사라진 반지', diff: '★★★☆☆',
       speaker: '📷 포토그래퍼 클로이',
-      intro: '“어젯밤 파티에서 보석 반지가 사라졌대요! 내 옛날 카세트랑 필름 속에 범인의 단서가 찍혀 있을 거예요!”',
+      intro: '“어젯밤 파티에서 보석 반지가 사라졌대요! 이제 손님들이 한 번에 두 가지씩 주문해요. 옛날 카세트 속 단서를 찾아 주세요!”',
       outro: '“찾았다! 범인은 반지를 훔친 까마귀였네요! 감사의 뜻으로 비밀 창고 열쇠를 드릴게요.”',
-      goalOrders: 5, minReqs: 2, maxReqs: 3, minLv: 2, maxLv: 5,
+      goalOrders: 6, minReqs: 2, maxReqs: 2, minLv: 2, maxLv: 5, lvBias: 0.8,
       mustInclude: { c: 'cam', lv: 4, label: '레트로 카세트(Lv.4)' },
-      rewardCoin: 480, rewardGem: 12, rewardEnergy: 50, rewardGenPart: 1,
+      rewardCoin: 560, rewardGem: 12, rewardEnergy: 55, rewardGenPart: 1,
       perkId: 'big_bag', perkIcon: '🎒', perkName: '비밀 창고 확장', perkDesc: '최대 에너지 +20 & 보관함 +2칸 (10칸)'
     },
     {
@@ -1684,9 +1747,9 @@ window.__TMA_STATS = (function () {
       speaker: '🧭 대장 도윤',
       intro: '“태풍 때문에 마을 다리가 잠겼어요! 고립된 캠핑객들을 도우려면 튼튼한 보물·구조 상자가 꼭 필요해요!”',
       outro: '“무사히 전원 구조 완료! 다들 아틀리에 덕분이라며 박수를 보냈어요. 작업 속도도 한층 빨라졌죠?”',
-      goalOrders: 6, minReqs: 2, maxReqs: 3, minLv: 3, maxLv: 5,
+      goalOrders: 8, minReqs: 2, maxReqs: 3, extraReqChance: 0.65, minLv: 3, maxLv: 6, lvBias: 0.62,
       mustInclude: { c: 'kit', lv: 5, label: '황금 상자(Lv.5)' },
-      rewardCoin: 760, rewardGem: 18, rewardEnergy: 60, rewardGenPart: 1,
+      rewardCoin: 950, rewardGem: 18, rewardEnergy: 70, rewardGenPart: 2,
       perkId: 'overdrive', perkIcon: '🔥', perkName: '장인의 손놀림', perkDesc: '생성기 과열 쿨타임 -25% & 연속 탭 +6회'
     },
     {
@@ -1694,9 +1757,9 @@ window.__TMA_STATS = (function () {
       speaker: '🎩 골든프레임 관장',
       intro: '“흥, 이 구질구질한 공방이 버틸 수 있을 것 같나? 진짜 왕실 명화(Lv.6)를 내놓지 못하면 가게를 넘기게!”',
       outro: '“말도 안 돼… 이런 걸작을 만들어 내다니! 완패를 인정하네. 이제 이 마을의 VIP는 자네야!”',
-      goalOrders: 7, minReqs: 2, maxReqs: 3, minLv: 3, maxLv: 6,
+      goalOrders: 10, minReqs: 2, maxReqs: 3, extraReqChance: 0.8, minLv: 3, maxLv: 6, lvBias: 0.55,
       mustInclude: { c: 'art', lv: 6, label: '왕실 명화(Lv.6)' },
-      rewardCoin: 1300, rewardGem: 30, rewardEnergy: 80, rewardGenPart: 2,
+      rewardCoin: 1600, rewardGem: 30, rewardEnergy: 90, rewardGenPart: 2,
       perkId: 'vip_gold', perkIcon: '👑', perkName: 'VIP 장인 특권', perkDesc: '모든 손님 주문 별(⭐) 보상 영구 +25% 증가'
     },
     {
@@ -1704,69 +1767,69 @@ window.__TMA_STATS = (function () {
       speaker: '🎉 마을 주민 일동',
       intro: '“달빛 아틀리에가 마을의 전설이 됐어요! 축제를 준비하다 보니 황실에서 부름이 올 것만 같아요!”',
       outro: '“축제 대성공! 그런데… 황실에서 금빛 초대장이 날아왔어요. 이제 더 넓은 무대로!”',
-      goalOrders: 8, minReqs: 2, maxReqs: 3, minLv: 4, maxLv: 6,
+      goalOrders: 12, minReqs: 2, maxReqs: 3, extraReqChance: 0.9, minLv: 4, maxLv: 6, lvBias: 0.62,
       mustInclude: { c: 'ice', lv: 6, label: 'Lv.6 디저트' },
-      rewardCoin: 1600, rewardGem: 24, rewardEnergy: 100, rewardGenPart: 2,
+      rewardCoin: 2200, rewardGem: 32, rewardEnergy: 110, rewardGenPart: 2,
       perkId: 'energy_saving', perkIcon: '🍀', perkName: '알뜰 소환', perkDesc: '생성기 소환 시 20% 확률로 에너지 소모 0'
     },
     {
       ch: 7, title: '황실 무도회', diff: '★★★★★★',
       speaker: '💃 무도회 총무 하린',
-      intro: '“오늘 밤 황실 무도회에 귀족 영애들이 몰려와요! 고등급 드레스와 보석함을 준비하지 못하면 연회장 문이 열리지 않아요!”',
+      intro: '“오늘 밤 황실 무도회에 귀족 영애들이 몰려와요! 모든 손님이 세 가지씩 주문해요. 최고급 드레스(Lv.6)를 준비하지 못하면 연회장 문이 열리지 않아요!”',
       outro: '“무도회 대성공! 황실의 이름으로 특별한 후원을 약속할게요.”',
-      goalOrders: 10, minReqs: 2, maxReqs: 3, minLv: 3, maxLv: 6,
-      mustInclude: { c: 'kit', lv: 6, label: 'Lv.6 드레스/키트' },
-      rewardCoin: 2000, rewardGem: 36, rewardEnergy: 110, rewardGenPart: 2,
+      goalOrders: 14, minReqs: 3, maxReqs: 3, minLv: 4, maxLv: 6, lvBias: 0.52,
+      mustInclude: { c: 'kit', lv: 6, label: 'Lv.6 드레스/키트' }, mustCount: 1,
+      rewardCoin: 3000, rewardGem: 40, rewardEnergy: 130, rewardGenPart: 2,
       perkId: 'order_gem', perkIcon: '💎', perkName: '황실 후원', perkDesc: '손님 주문 완료 시 💎 +1 보장'
     },
     {
       ch: 8, title: '대공가의 보석 경매', diff: '★★★★★★',
       speaker: '🔨 경매사 서연',
-      intro: '“대공가의 비밀 보석이 경매에 나왔어요! 경매장을 사로잡을 찰나의 보석(Lv.6)을 준비해 주세요!”',
+      intro: '“대공가의 비밀 보석이 경매에 나왔어요! 경매장을 사로잡을 찰나의 보석(Lv.6)을 두 번이나 납품해야 해요!”',
       outro: '“낙찰가 최고 기록! 대공가의 문장이 찍힌 특별 혜택을 드릴게요.”',
-      goalOrders: 12, minReqs: 2, maxReqs: 3, minLv: 4, maxLv: 6,
-      mustInclude: { c: 'art', lv: 6, label: 'Lv.6 아트' },
-      rewardCoin: 2600, rewardGem: 46, rewardEnergy: 120, rewardGenPart: 2,
+      goalOrders: 16, minReqs: 3, maxReqs: 3, minLv: 4, maxLv: 6, lvBias: 0.50,
+      mustInclude: { c: 'art', lv: 6, label: 'Lv.6 아트' }, mustCount: 2,
+      rewardCoin: 3800, rewardGem: 52, rewardEnergy: 140, rewardGenPart: 3,
       perkId: 'fever_plus', perkIcon: '🔥', perkName: '불꽃의 열정', perkDesc: '피버 타임 지속 +20초 · 피버 보상 +60%'
     },
     {
       ch: 9, title: '제국 박람회', diff: '★★★★★★★',
       speaker: '🏛 박람회장 도윤',
-      intro: '“제국 각지의 명물이 한자리에 모였어요! 박람회 대표 디저트(Lv.6)를 완성해야만 출품할 수 있어요!”',
+      intro: '“제국 각지의 명물이 한자리에 모였어요! 박람회 대표 디저트(Lv.6)를 두 번 납품해야만 출품할 수 있어요!”',
       outro: '“제국 대표 명물로 선정됐어요! 이제 당신의 이름을 모르는 사람이 없네요.”',
-      goalOrders: 14, minReqs: 2, maxReqs: 3, minLv: 4, maxLv: 6,
-      mustInclude: { c: 'ice', lv: 6, label: 'Lv.6 디저트' },
-      rewardCoin: 3300, rewardGem: 56, rewardEnergy: 130, rewardGenPart: 2,
+      goalOrders: 18, minReqs: 3, maxReqs: 3, minLv: 4, maxLv: 6, lvBias: 0.50,
+      mustInclude: { c: 'ice', lv: 6, label: 'Lv.6 디저트' }, mustCount: 2,
+      rewardCoin: 4600, rewardGem: 66, rewardEnergy: 150, rewardGenPart: 3,
       perkId: 'super_tap', perkIcon: '⚡', perkName: '폭풍 연타', perkDesc: '생성기 탭 한도 +8회'
     },
     {
       ch: 10, title: '여왕의 다과회', diff: '★★★★★★★',
       speaker: '👸 궁정 시녀 클로이',
-      intro: '“여왕님께서 다과회를 여신대요! 최고급 살롱 화장품(Lv.6)과 디저트를 빠뜨리면 안 돼요!”',
+      intro: '“여왕님께서 다과회를 여신대요! 최고급 살롱 화장품(Lv.6)을 두 번 납품하고, 모든 손님의 세 가지 주문을 맞춰 주세요!”',
       outro: '“여왕님이 미소 지으셨어요! 궁정의 영광을 함께 나눠요.”',
-      goalOrders: 16, minReqs: 2, maxReqs: 3, minLv: 4, maxLv: 6,
-      mustInclude: { c: 'cam', lv: 6, label: 'Lv.6 뷰티' },
-      rewardCoin: 4200, rewardGem: 70, rewardEnergy: 140, rewardGenPart: 3,
+      goalOrders: 20, minReqs: 3, maxReqs: 3, minLv: 4, maxLv: 6, lvBias: 0.50,
+      mustInclude: { c: 'cam', lv: 6, label: 'Lv.6 소품' }, mustCount: 2,
+      rewardCoin: 5600, rewardGem: 82, rewardEnergy: 170, rewardGenPart: 3,
       perkId: 'star_rain', perkIcon: '🌟', perkName: '별빛 축복', perkDesc: '손님 주문 ⭐ 보상 +25%'
     },
     {
       ch: 11, title: '월광 가면무도회', diff: '★★★★★★★★',
       speaker: '🎭 가면 무도회 주최자',
-      intro: '“달빛 아래 가면무도회가 열려요! 정체를 감춘 귀족들의 까다로운 주문을 모두 들어줘야 해요!”',
+      intro: '“달빛 아래 가면무도회가 열려요! 정체를 감춘 귀족들의 까다로운 세 가지 주문을 모두 들어줘야 해요!”',
       outro: '“가면 너머로 박수가 쏟아졌어요! 이제 마지막 무대만 남았네요.”',
-      goalOrders: 20, minReqs: 2, maxReqs: 3, minLv: 4, maxLv: 6,
-      mustInclude: { c: 'cam', lv: 6, label: 'Lv.6 뷰티' },
-      rewardCoin: 5400, rewardGem: 85, rewardEnergy: 160, rewardGenPart: 3,
+      goalOrders: 23, minReqs: 3, maxReqs: 3, minLv: 4, maxLv: 6, lvBias: 0.47,
+      mustInclude: { c: 'kit', lv: 6, label: 'Lv.6 드레스/키트' }, mustCount: 2,
+      rewardCoin: 6800, rewardGem: 100, rewardEnergy: 190, rewardGenPart: 3,
       perkId: 'bubble_master', perkIcon: '🫧', perkName: '버블 마스터', perkDesc: '럭키 버블 등장 확률 +10% · 복제 비용 -1💎'
     },
     {
       ch: 12, title: '여왕의 대관식', diff: '★★★★★★★★★',
       speaker: '👑 여왕 폐하',
-      intro: '“마침내 대관식의 날이 왔어요! 제국 최고의 아틀리에라면 모두 해낼 수 있을 거예요!”',
+      intro: '“마침내 대관식의 날이 왔어요! 제국 최고의 티아라(Lv.6)를 세 번 납품하지 못하면 대관식은 열리지 않아요!”',
       outro: '“대관식 대성공! 제국 최고의 장인에게 영광을! 이제 무한 마스터 모드에서 계속 도전해 보세요!”',
-      goalOrders: 24, minReqs: 2, maxReqs: 3, minLv: 4, maxLv: 6,
-      mustInclude: { c: 'kit', lv: 6, label: 'Lv.6 드레스/키트' },
-      rewardCoin: 6800, rewardGem: 110, rewardEnergy: 200, rewardGenPart: 3,
+      goalOrders: 26, minReqs: 3, maxReqs: 3, minLv: 4, maxLv: 6, lvBias: 0.44,
+      mustInclude: { c: 'art', lv: 6, label: 'Lv.6 티아라/아트' }, mustCount: 3,
+      rewardCoin: 8600, rewardGem: 130, rewardEnergy: 220, rewardGenPart: 3,
       perkId: 'grand_master', perkIcon: '🏆', perkName: '그랜드 마스터', perkDesc: '모든 주문 ⭐ 보상 +20% · 💎 보상 +1 · 무한 반복 보상'
     }
   ];
@@ -1776,7 +1839,7 @@ window.__TMA_STATS = (function () {
     board: 'tma_board_v1', inv: 'tma_inv_v1', energy: 'tma_energy_v1',
     energyTs: 'tma_energy_ts_v1', gems: 'tma_gems_v1', coins: 'tma_coins_v1',
     lv: 'tma_lv_v1', xp: 'tma_xp_v1', orders: 'tma_orders_v1',
-    ch: 'tma_chapter_v1', chProg: 'tma_ch_prog_v1', chSpecial: 'tma_ch_special_v1',
+    ch: 'tma_chapter_v1', chProg: 'tma_ch_prog_v1', chSpecial: 'tma_ch_special_v1', chSpecialN: 'tma_ch_special_n_v1',
     perks: 'tma_perks_v1', chSeen: 'tma_ch_seen_v1',
     size: 'tma_board_size_v1', boosters: 'tma_boosters_v1', upgrades: 'tma_upgrades_v1',
     manor: 'tma_manor_v1', event: 'tma_event_v1', gemShop: 'tma_gemshop_v1',
@@ -1861,6 +1924,8 @@ window.__TMA_STATS = (function () {
   let chapter = readJSON(KEYS.ch, 1);
   let chProg = readJSON(KEYS.chProg, 0);
   let chSpecialDone = readJSON(KEYS.chSpecial, false);
+  let chSpecialN = clampInt(readJSON(KEYS.chSpecialN, 0), 0, 999, 0);
+  if (chSpecialDone && chSpecialN < 1) chSpecialN = 99;
   let perks = readJSON(KEYS.perks, []);
   let chSeen = readJSON(KEYS.chSeen, 0);
   if (!Array.isArray(perks)) perks = [];
@@ -1907,7 +1972,9 @@ window.__TMA_STATS = (function () {
   boosters = {
     hourglass: clampInt(boosters.hourglass, 0, 9999, 0),
     upgrade: clampInt(boosters.upgrade, 0, 9999, 0),
-    box: clampInt(boosters.box, 0, 9999, 0)
+    box: clampInt(boosters.box, 0, 9999, 0),
+    scissors: clampInt(boosters.scissors, 0, 9999, 0),
+    mirror: clampInt(boosters.mirror, 0, 9999, 0)
   };
   let upgrades = readJSON(KEYS.upgrades, null);
   if (!upgrades || typeof upgrades !== 'object') upgrades = {};
@@ -2033,8 +2100,9 @@ window.__TMA_STATS = (function () {
     if (m.kind === 'daily') missionState.dailyClaimed.push(m.id);
     else missionState.claimed.push(m.id);
     gems += m.gem;
+    if (m.extra && typeof m.extra.run === 'function') { try { m.extra.run(); } catch (e) {} }
     writeKey(KEYS.missions, missionState);
-    toastMsg(`🎯 미션 보상 수령! ${m.name} · 💎 +${m.gem}`);
+    toastMsg(`🎯 미션 보상 수령! ${m.name} · 💎 +${m.gem}${m.extra ? ` · ${m.extra.icon} ${m.extra.label}` : ''}`, 2600);
     saveAll(); render();
     if (shopView === 'mission') rebuildShopBody(renderMissionTab);
     return true;
@@ -2156,19 +2224,20 @@ window.__TMA_STATS = (function () {
   }
 
   /* ── 🎁 무료 일일 보급 (KST 하루 1회) ── */
-  const DAILY_SUPPLY = { energy: 60, gems: 5, coins: 100, genPart: 1 };
+  const DAILY_SUPPLY = { energy: 80, gems: 5, coins: 100, genPart: 1, hourglass: 1 };
   function supplyAvailable() { return supplyState.day !== kstDayStr(); }
   function claimDailySupply() {
     if (!supplyAvailable()) { toastMsg('오늘의 무료 보급은 이미 받았어요 · 내일 다시 열려요'); return false; }
     if (!canGiveItem()) { toastMsg('보드와 보관함이 가득 찼어요 · 한 칸 비우고 다시 받아 주세요'); return false; }
     supplyState.day = kstDayStr();
     supplyState.count = (supplyState.count || 0) + 1;
-    energy = Math.min(getMaxEnergy() + 200, energy + DAILY_SUPPLY.energy);
+    energy = Math.min(getMaxEnergy() + 300, energy + DAILY_SUPPLY.energy);
     gems += DAILY_SUPPLY.gems;
     coins += DAILY_SUPPLY.coins;
+    boosters.hourglass += DAILY_SUPPLY.hourglass;
     giveItemToBoardOrInv({ c: pick(['g_art', 'g_ice', 'g_cam', 'g_kit']), lv: DAILY_SUPPLY.genPart });
     writeKey(KEYS.supply, supplyState);
-    toastMsg(`🎁 오늘의 무료 보급! ⚡+${DAILY_SUPPLY.energy} · 💎+${DAILY_SUPPLY.gems} · ⭐+${DAILY_SUPPLY.coins} · 생성기 부품 Lv.${DAILY_SUPPLY.genPart}`, 2800);
+    toastMsg(`🎁 오늘의 무료 보급! ⚡+${DAILY_SUPPLY.energy} · 💎+${DAILY_SUPPLY.gems} · ⭐+${DAILY_SUPPLY.coins} · ⏳+${DAILY_SUPPLY.hourglass} · 생성기 부품 Lv.${DAILY_SUPPLY.genPart}`, 3000);
     saveAll(); render();
     if (shopView === 'atelier') rebuildShopBody(renderAtelierShop);
     return true;
@@ -2336,7 +2405,9 @@ window.__TMA_STATS = (function () {
   function makeOrder(forceReq = null) {
     const ch = curChapter();
     const chains = activeChains();
-    const count = ch.minReqs + Math.floor(Math.random() * (ch.maxReqs - ch.minReqs + 1));
+    const loC = ch.minReqs, hiC = ch.maxReqs;
+    const extraChance = (ch.extraReqChance != null) ? ch.extraReqChance : 0.5;
+    const count = loC + ((hiC > loC && Math.random() < extraChance) ? (hiC - loC) : 0);
     const reqs = [];
     if (forceReq) reqs.push({ c: forceReq.c, lv: forceReq.lv });
     /* 여러 개를 요구하면 서로 다른 체인을 우선 섞어 배정 → 체인 혼합 주문 */
@@ -2349,7 +2420,7 @@ window.__TMA_STATS = (function () {
       else c = chains[Math.floor(Math.random() * chains.length)];
       if (reqs.some(r => r.c === c) && chains.length > 1) c = chains[Math.floor(Math.random() * chains.length)];
       /* 후반일수록 높은 등급 편중 (Math.pow(<1) → 상위 등급 확률 ↑) */
-      const bias = ch.ch >= 5 ? 0.55 : ch.ch >= 3 ? 0.72 : 1;
+      const bias = (ch.lvBias != null) ? ch.lvBias : (ch.ch >= 5 ? 0.55 : ch.ch >= 3 ? 0.72 : 1);
       const t = Math.pow(Math.random(), bias);
       const itemLv = ch.minLv + Math.floor(t * (ch.maxLv - ch.minLv + 1));
       reqs.push({ c, lv: Math.min(6, Math.max(1, itemLv)) });
@@ -2404,7 +2475,7 @@ window.__TMA_STATS = (function () {
     writeKey(KEYS.board, board); writeKey(KEYS.inv, inv); writeKey(KEYS.energy, energy);
     writeKey(KEYS.energyTs, energyTs); writeKey(KEYS.gems, gems); writeKey(KEYS.coins, coins);
     writeKey(KEYS.lv, lv); writeKey(KEYS.xp, xp); writeKey(KEYS.orders, orders);
-    writeKey(KEYS.ch, chapter); writeKey(KEYS.chProg, chProg); writeKey(KEYS.chSpecial, chSpecialDone);
+    writeKey(KEYS.ch, chapter); writeKey(KEYS.chProg, chProg); writeKey(KEYS.chSpecial, chSpecialDone); writeKey(KEYS.chSpecialN, chSpecialN);
     writeKey(KEYS.perks, perks); writeKey(KEYS.chSeen, chSeen);
     writeKey(KEYS.size, { r: ROWS, c: COLS });
     writeKey(KEYS.boosters, boosters); writeKey(KEYS.upgrades, upgrades); writeKey(KEYS.manor, manorLv);
@@ -2505,6 +2576,110 @@ window.__TMA_STATS = (function () {
     toastMsg(`🔮 승급 완료 · ${itemName(it.c, nextLv)} (Lv.${nextLv})`);
     saveAll(); render();
     return true;
+  }
+
+  /* ── ✂️ 황실 가위 · 🪞 황실 복제 거울 도구 ── */
+  function isBoostableItem(it) {
+    if (!it || it.locked || !it.c) return false;
+    const meta = CATALOG[it.c] && CATALOG[it.c][it.lv];
+    if (!meta) return false;
+    return !(meta.gen || String(it.c).startsWith('g_'));
+  }
+  function useScissors(idx) {
+    const it = board[idx];
+    if (!it || it.locked || !it.c) return false;
+    if (!isBoostableItem(it)) { toastMsg('✂️ 황실 가위는 일반 아이템에만 사용할 수 있어요 (생성기 제외)'); return false; }
+    if (it.lv < 2) { toastMsg('✂️ 황실 가위는 Lv.2 이상 아이템에만 사용할 수 있어요'); return false; }
+    if (boosters.scissors <= 0) { toastMsg('✂️ 황실 가위가 없어요 · 💎 보석 상점 / ⭐ 별 교환소에서 살 수 있어요', 2400); return false; }
+    const empty = board.findIndex(v => v === null);
+    if (empty === -1) { toastMsg('✂️ 빈 칸이 필요해요 · 보드를 1칸 이상 비워 주세요', 2400); return false; }
+    boosters.scissors--;
+    const lowLv = it.lv - 1;
+    board[idx] = { c: it.c, lv: lowLv, locked: false };
+    board[empty] = { c: it.c, lv: lowLv, locked: false };
+    mergeIdx = idx; popIdx = empty; selectedIdx = -1;
+    try { mergeFx(idx, lowLv, it.c, false); } catch (e) {}
+    try { codexDiscover(it.c, lowLv, false); } catch (e) {}
+    toastMsg(`✂️ 황실 가위 사용! ${itemName(it.c, it.lv)} → ${itemName(it.c, lowLv)} ×2 (Lv.${lowLv})`, 2400);
+    saveAll(); render();
+    return true;
+  }
+  function useMirror(idx) {
+    const it = board[idx];
+    if (!it || it.locked || !it.c) return false;
+    if (!isBoostableItem(it)) { toastMsg('🪞 복제 거울은 일반 아이템에만 사용할 수 있어요 (생성기 제외)'); return false; }
+    if (boosters.mirror <= 0) { toastMsg('🪞 황실 복제 거울이 없어요 · 💎 보석 상점 / ⭐ 별 교환소에서 살 수 있어요', 2400); return false; }
+    const empty = board.findIndex(v => v === null);
+    if (empty === -1) { toastMsg('🪞 빈 칸이 필요해요 · 보드를 1칸 이상 비워 주세요', 2400); return false; }
+    boosters.mirror--;
+    board[empty] = { c: it.c, lv: it.lv, locked: false };
+    popIdx = empty;
+    floatText(empty, '🪞 복제!', '#f0abfc');
+    toastMsg(`🪞 복제 거울 사용! ${itemName(it.c, it.lv)} (Lv.${it.lv}) 1개 복제`, 2400);
+    saveAll(); render();
+    return true;
+  }
+
+  /* ── 🎉 레벨업 보상 & 축하 모달 ── */
+  function grantLevelUpRewards(newLv) {
+    const rewards = [];
+    const eGain = 100 + Math.min(50, Math.max(0, (newLv - 1) * 3));
+    energy = Math.min(getMaxEnergy() + 600, energy + eGain);
+    rewards.push({ icon: '⚡', name: `에너지 +${eGain}`, sub: '최대치를 넘어도 바로 적립' });
+    const gGain = 5 + Math.floor(newLv / 2);
+    gems += gGain;
+    rewards.push({ icon: '💎', name: `보석 +${gGain}`, sub: '레벨업 기본 보상' });
+    boosters.hourglass += 2;
+    rewards.push({ icon: '⏳', name: '황금 모래시계 +2', sub: '충전 중인 생성기를 즉시 충전' });
+    const partLv = clampInt(1 + Math.floor((newLv - 1) / 5), 1, 3);
+    if (Math.random() < 0.5) {
+      const gc = pick(['g_art', 'g_ice', 'g_cam', 'g_kit']);
+      if (canGiveItem()) giveItemToBoardOrInv({ c: gc, lv: partLv });
+      rewards.push({ icon: '🧩', name: `생성기 부품 Lv.${partLv}`, sub: `${itemName(gc, partLv)} (보드/보관함)` });
+    } else {
+      const lvGift = newLv >= 7 ? 4 : 3;
+      const gc = pick(activeChains());
+      if (canGiveItem()) giveItemToBoardOrInv({ c: gc, lv: lvGift });
+      rewards.push({ icon: '🎁', name: `Lv.${lvGift} 선물 아이템`, sub: `${itemName(gc, lvGift)} 1개` });
+    }
+    if (newLv % 2 === 0) { boosters.scissors += 1; rewards.push({ icon: '✂️', name: '황실 가위 +1', sub: '짝수 레벨 보너스' }); }
+    if (newLv % 3 === 0) { boosters.upgrade += 1; rewards.push({ icon: '🔮', name: '승급의 다이아 +1', sub: '3레벨마다 보너스' }); }
+    if (newLv % 4 === 0) { boosters.mirror += 1; rewards.push({ icon: '🪞', name: '황실 복제 거울 +1', sub: '4레벨마다 보너스' }); }
+    if (newLv % 5 === 0) {
+      gems += 10;
+      rewards.push({ icon: '💎', name: '보석 +10', sub: '5레벨 보너스' });
+      const gc = pick(['g_art', 'g_ice', 'g_cam', 'g_kit']);
+      if (canGiveItem()) giveItemToBoardOrInv({ c: gc, lv: 2 });
+      rewards.push({ icon: '🧩', name: '생성기 부품 Lv.2', sub: '5레벨 보너스' });
+    }
+    return rewards;
+  }
+  function processLevelUps() {
+    let lvRewards = [], leveled = false, guard = 0;
+    while (xp >= xpNeedFor(lv) && guard++ < 20) {
+      xp -= xpNeedFor(lv); lv++;
+      lvRewards = lvRewards.concat(grantLevelUpRewards(lv));
+      leveled = true;
+    }
+    if (leveled) {
+      toastMsg(`🎉 레벨 업! Lv.${lv}`, 2600);
+      try { showLevelUpModal(lv, lvRewards); } catch (e) {}
+    }
+    return leveled;
+  }
+  function showLevelUpModal(newLv, rewards) {
+    const modal = document.getElementById('levelModal');
+    const body = document.getElementById('levelBody');
+    if (!modal || !body) return;
+    const rows = rewards.map(r => `<div class="lv-reward"><span class="lv-r-ico">${r.icon}</span><div class="lv-r-body"><div class="lv-r-name">${r.name}</div><div class="lv-r-sub">${r.sub}</div></div></div>`).join('');
+    body.innerHTML = `<div class="lv-hero"><div class="lv-big">Lv.${newLv}</div><div class="lv-hero-txt">레벨 업 달성! 한 번에 이만큼 받았어요</div></div><div class="lv-list">${rows}</div><button class="story-claim-btn" type="button" id="levelOkBtn">🎉 보상 받고 계속하기</button>`;
+    const ok = body.querySelector('#levelOkBtn');
+    if (ok) ok.addEventListener('click', closeLevelUpModal);
+    modal.classList.add('open');
+  }
+  function closeLevelUpModal() {
+    const modal = document.getElementById('levelModal');
+    if (modal) modal.classList.remove('open');
   }
 
   /* ── 🏰 보드 확장 (💎 보석 사용) ── */
@@ -2671,7 +2846,7 @@ window.__TMA_STATS = (function () {
         return `<div class="supply-card">
           <div class="sc-ico">🎁</div>
           <div class="sc-body"><div class="sc-name">오늘의 무료 보급 ${supOn ? '' : '<span style="font-size:10px;color:#15803d;">수령 완료</span>'}</div>
-          <div class="sc-sub">매일 1회 무료 · ⚡+${DAILY_SUPPLY.energy} · 💎+${DAILY_SUPPLY.gems} · ⭐+${DAILY_SUPPLY.coins} · 🧩 생성기 부품 Lv.${DAILY_SUPPLY.genPart}</div></div>
+          <div class="sc-sub">매일 1회 무료 · ⚡+${DAILY_SUPPLY.energy} · 💎+${DAILY_SUPPLY.gems} · ⭐+${DAILY_SUPPLY.coins} · ⏳+${DAILY_SUPPLY.hourglass} · 🧩 생성기 부품 Lv.${DAILY_SUPPLY.genPart}</div></div>
           <button class="sc-buy" type="button" id="dailySupplyBtn" ${supOn ? '' : 'disabled'}>${supOn ? '🎁 받기' : '완료'}</button>
         </div>`;
       })() +
@@ -2920,7 +3095,7 @@ window.__TMA_STATS = (function () {
     return `<div class="shop-card ms-card${claimed ? ' owned' : ''}${ready ? ' discount' : ''}">
       <div class="sc-ico">${claimed ? '✅' : m.icon}</div>
       <div class="sc-body">
-        <div class="sc-name">${m.name}<span class="ms-gem">💎 +${m.gem}</span></div>
+        <div class="sc-name">${m.name}<span class="ms-gem">💎 +${m.gem}</span>${m.extra ? `<span class="ms-extra">${m.extra.icon} ${m.extra.label}</span>` : ''}</div>
         <div class="ms-track"><i style="width:${claimed ? 100 : pct}%"></i></div>
         <div class="sc-sub">${claimed ? '수령 완료' : (ready ? '받을 준비가 됐어요!' : `${val} / ${m.goal}`)}</div>
       </div>
@@ -3209,7 +3384,10 @@ window.__TMA_STATS = (function () {
     for (const r of ord.reqs) {
       const idx = board.findIndex(it => it && !it.locked && it.c === r.c && it.lv === r.lv);
       if (idx === -1) return;
-      if (ch.mustInclude && r.c === ch.mustInclude.c && r.lv >= ch.mustInclude.lv) chSpecialDone = true;
+      if (ch.mustInclude && r.c === ch.mustInclude.c && r.lv >= ch.mustInclude.lv) {
+        chSpecialN = Math.min(999, chSpecialN + 1);
+        if (chSpecialN >= (ch.mustCount || 1)) chSpecialDone = true;
+      }
       floatText(idx, `+⭐${coinGain}`, '#86efac');
       board[idx] = null;
     }
@@ -3231,17 +3409,8 @@ window.__TMA_STATS = (function () {
     } catch (e) {}
     try { window.__TMA_STATS && window.__TMA_STATS.order(chapter, ch.title); } catch (e) {}
     try { ROOM.push("order"); } catch (e) {}
-    /* 레벨업 — 필요 경험치 곡선 상향, 레벨마다 에너지·생성기 부품·보석 보상 */
-    let guard = 0;
-    while (xp >= xpNeedFor(lv) && guard++ < 20) {
-      xp -= xpNeedFor(lv); lv++;
-      const eGain = 30 + lv * 2;
-      energy = Math.min(getMaxEnergy() + 120, energy + eGain);
-      const partLv = clampInt(1 + Math.floor((lv - 1) / 6), 1, 3);
-      if (canGiveItem()) giveItemToBoardOrInv({ c: pick(['g_art', 'g_ice', 'g_cam', 'g_kit']), lv: partLv });
-      if (lv % 5 === 0) gems += 5;
-      toastMsg(`🎉 레벨 업! Lv.${lv} · ⚡+${eGain} · 생성기 부품 Lv.${partLv}${lv % 5 === 0 ? ' · 💎+5' : ''}`, 2600);
-    }
+    /* 레벨업 — 필요 경험치 곡선 상향, 레벨업마다 축하 모달과 푸짐한 선물 */
+    try { processLevelUps(); } catch (e) {}
     const needSpecial = ch.mustInclude && !chSpecialDone &&
       !orders.some((o, idx) => idx !== oIdx && o.reqs.some(r => r.c === ch.mustInclude.c && r.lv >= ch.mustInclude.lv));
     orders[oIdx] = makeOrder(needSpecial ? ch.mustInclude : null);
@@ -3303,6 +3472,8 @@ window.__TMA_STATS = (function () {
 
   function updateSign() {
     signBtnWrap.innerHTML = '';
+    const wsEl = document.querySelector('.wood-sign');
+    if (wsEl) wsEl.classList.remove('wrap2');
     signBtnWrap.appendChild(makeMultBtn());
     if (selectedIdx < 0 || !board[selectedIdx]) {
       signTitle.textContent = '생성기(⚡)를 두 번 탭해 소환하세요!';
@@ -3315,6 +3486,41 @@ window.__TMA_STATS = (function () {
     signTitle.textContent = `${itemName(it.c, it.lv)} (Lv.${it.lv}/${meta.max})`;
     if (it.locked) { signSub.textContent = '잠긴 칸: 같은 아이템을 끌어와 합치면 열려요!'; return; }
     const now = Date.now();
+
+    /* 선택한 일반 아이템 도구 바: 🔮 승급 · ✂️ 가위 · 🪞 복제 */
+    const addTools = () => {
+      if (wsEl) wsEl.classList.add('wrap2');
+      if (it.lv < meta.max) {
+        const up = document.createElement('button');
+        up.type = 'button'; up.id = 'upgradeBtn';
+        up.className = 'sign-action tool' + (boosters.upgrade > 0 ? '' : ' zero');
+        up.innerHTML = `🔮<span class="bc">${boosters.upgrade}</span>`;
+        up.title = `승급의 다이아(${boosters.upgrade}) · 이 아이템을 Lv.${it.lv + 1}로 승급`;
+        up.setAttribute('aria-label', `승급의 다이아 사용 (보유 ${boosters.upgrade})`);
+        up.addEventListener('click', () => {
+          if (boosters.upgrade <= 0) { toastMsg('🔮 승급의 다이아가 없어요 · 💎 보석 상점 / ⭐ 별 교환소에서 살 수 있어요', 2400); return; }
+          useUpgradeTicket(selectedIdx);
+        });
+        signBtnWrap.appendChild(up);
+      }
+      const sc = document.createElement('button');
+      sc.type = 'button'; sc.id = 'scissorsBtn';
+      sc.className = 'sign-action tool' + (it.lv >= 2 && boosters.scissors > 0 ? '' : ' zero');
+      sc.disabled = it.lv < 2;
+      sc.innerHTML = `✂️<span class="bc">${boosters.scissors}</span>`;
+      sc.title = it.lv >= 2 ? `황실 가위(${boosters.scissors}) · Lv.${it.lv} → Lv.${it.lv - 1} 아이템 2개로 분리` : 'Lv.2 이상 아이템에만 사용 가능';
+      sc.setAttribute('aria-label', `황실 가위 사용 (보유 ${boosters.scissors})`);
+      sc.addEventListener('click', () => useScissors(selectedIdx));
+      signBtnWrap.appendChild(sc);
+      const mr = document.createElement('button');
+      mr.type = 'button'; mr.id = 'mirrorBtn';
+      mr.className = 'sign-action tool' + (boosters.mirror > 0 ? '' : ' zero');
+      mr.innerHTML = `🪞<span class="bc">${boosters.mirror}</span>`;
+      mr.title = `황실 복제 거울(${boosters.mirror}) · 이 아이템을 빈 칸에 1개 복제`;
+      mr.setAttribute('aria-label', `황실 복제 거울 사용 (보유 ${boosters.mirror})`);
+      mr.addEventListener('click', () => useMirror(selectedIdx));
+      signBtnWrap.appendChild(mr);
+    };
 
     if (meta.gen) {
       const cooling = it.cd && it.cd > now;
@@ -3342,7 +3548,8 @@ window.__TMA_STATS = (function () {
         signBtnWrap.appendChild(btn);
       }
     } else if (meta.collectCoin) {
-      signSub.textContent = `Lv.${meta.max}까지 합치면 더 큰 별 획득`;
+      addTools();
+      signSub.textContent = `Lv.${meta.max}까지 합치면 더 큰 별 획득 · 도구로 분리·복제`;
       const btn = document.createElement('button');
       btn.className = 'sign-action sell'; btn.textContent = `⭐ +${meta.collectCoin}`;
       btn.addEventListener('click', () => {
@@ -3351,7 +3558,8 @@ window.__TMA_STATS = (function () {
       });
       signBtnWrap.appendChild(btn);
     } else if (meta.collectEnergy) {
-      signSub.textContent = '사용해 에너지를 즉시 채우세요';
+      addTools();
+      signSub.textContent = '사용해 에너지를 즉시 채우세요 · 도구로 분리·복제';
       const btn = document.createElement('button');
       btn.className = 'sign-action'; btn.textContent = `⚡ +${meta.collectEnergy}`;
       btn.addEventListener('click', () => {
@@ -3361,53 +3569,44 @@ window.__TMA_STATS = (function () {
       });
       signBtnWrap.appendChild(btn);
     } else {
-      const canUp = boosters.upgrade > 0 && it.lv < meta.max;
-      if (canUp) {
-        signSub.textContent = `같은 아이템 합치기 또는 승급권으로 Lv.${it.lv + 1}`;
-        const btn = document.createElement('button');
-        btn.className = 'sign-action sell'; btn.textContent = `🔮 승급 (${boosters.upgrade})`;
-        btn.addEventListener('click', () => useUpgradeTicket(selectedIdx));
-        signBtnWrap.appendChild(btn);
-      } else {
-        signSub.textContent = it.lv < meta.max ? `같은 아이템과 합쳐 Lv.${it.lv + 1} 진화` : '최고 등급 달성!';
-        if (meta.price) {
-          const enGain = Math.max(1, Math.round(meta.price / 4));
-          const needConfirm = it.lv >= 4;   /* 고급 아이템 판매는 한 번 더 확인 */
-          const armed = needConfirm && sellArm.idx === selectedIdx && (Date.now() - sellArm.at < 2600);
-          if (needConfirm) signSub.textContent = armed ? '한 번 더 누르면 판매돼요!' : `Lv.${it.lv} 고급 아이템 · 판매는 한 번 더 확인해요`;
-          const arm = (cur) => {
-            if (needConfirm && !armed) {
-              sellArm = { idx: selectedIdx, at: Date.now() };
-              toastMsg(`${cur} 판매 확인 · 한 번 더 누르면 판매돼요`, 2000);
-              render();
-              return false;
-            }
-            return true;
-          };
-          const btnC = document.createElement('button');
-          btnC.className = 'sign-action sell' + (armed ? ' confirm' : '');
-          btnC.textContent = armed ? `확인 ⭐+${meta.price}` : `⭐+${meta.price}`;
-          btnC.title = `선택한 아이템을 ⭐${meta.price}에 판매 (보드 정리)`;
-          btnC.addEventListener('click', () => {
-            if (!arm('⭐')) return;
-            sellArm = { idx: -1, at: 0 };
-            coins += meta.price; floatText(selectedIdx, `+⭐${meta.price}`, '#fde047');
-            board[selectedIdx] = null; selectedIdx = -1; saveAll(); render();
-          });
-          signBtnWrap.appendChild(btnC);
-          const btnE = document.createElement('button');
-          btnE.className = 'sign-action sell-en' + (armed ? ' confirm' : '');
-          btnE.textContent = armed ? `확인 ⚡+${enGain}` : `⚡+${enGain}`;
-          btnE.title = `선택한 아이템을 ⚡${enGain}에 판매 (보드 정리)`;
-          btnE.addEventListener('click', () => {
-            if (!arm('⚡')) return;
-            sellArm = { idx: -1, at: 0 };
-            energy = Math.min(getMaxEnergy() + 200, energy + enGain);
-            floatText(selectedIdx, `+⚡${enGain}`, '#60a5fa');
-            board[selectedIdx] = null; selectedIdx = -1; saveAll(); render();
-          });
-          signBtnWrap.appendChild(btnE);
-        }
+      addTools();
+      if (meta.price) {
+        const enGain = Math.max(1, Math.round(meta.price / 4));
+        const needConfirm = it.lv >= 4;   /* 고급 아이템 판매는 한 번 더 확인 */
+        const armed = needConfirm && sellArm.idx === selectedIdx && (Date.now() - sellArm.at < 2600);
+        signSub.textContent = armed ? '한 번 더 누르면 판매돼요!' : (it.lv < meta.max ? `합치면 Lv.${it.lv + 1} · 승급·분리·복제·판매` : '최고 등급 달성! 승급·분리·복제·판매');
+        const arm = (cur) => {
+          if (needConfirm && !armed) {
+            sellArm = { idx: selectedIdx, at: Date.now() };
+            toastMsg(`${cur} 판매 확인 · 한 번 더 누르면 판매돼요`, 2000);
+            render();
+            return false;
+          }
+          return true;
+        };
+        const btnC = document.createElement('button');
+        btnC.className = 'sign-action sell' + (armed ? ' confirm' : '');
+        btnC.textContent = armed ? `확인 ⭐+${meta.price}` : `⭐+${meta.price}`;
+        btnC.title = `선택한 아이템을 ⭐${meta.price}에 판매 (보드 정리)`;
+        btnC.addEventListener('click', () => {
+          if (!arm('⭐')) return;
+          sellArm = { idx: -1, at: 0 };
+          coins += meta.price; floatText(selectedIdx, `+⭐${meta.price}`, '#fde047');
+          board[selectedIdx] = null; selectedIdx = -1; saveAll(); render();
+        });
+        signBtnWrap.appendChild(btnC);
+        const btnE = document.createElement('button');
+        btnE.className = 'sign-action sell-en' + (armed ? ' confirm' : '');
+        btnE.textContent = armed ? `확인 ⚡+${enGain}` : `⚡+${enGain}`;
+        btnE.title = `선택한 아이템을 ⚡${enGain}에 판매 (보드 정리)`;
+        btnE.addEventListener('click', () => {
+          if (!arm('⚡')) return;
+          sellArm = { idx: -1, at: 0 };
+          energy = Math.min(getMaxEnergy() + 200, energy + enGain);
+          floatText(selectedIdx, `+⚡${enGain}`, '#60a5fa');
+          board[selectedIdx] = null; selectedIdx = -1; saveAll(); render();
+        });
+        signBtnWrap.appendChild(btnE);
       }
     }
   }
@@ -3428,7 +3627,7 @@ window.__TMA_STATS = (function () {
     storyBar.classList.toggle('claimable', readyClaim);
     document.getElementById('storyChPill').textContent = chapter > CHAPTERS.length ? `무한 Lv.${chapter - INFINITE_CHAPTER}` : `CH.${ch.ch} ${ch.diff}`;
     document.getElementById('storyTitleTxt').textContent = readyClaim ? `🎁 ${ch.title} 클리어! 눌러서 보상 받기` : ch.title;
-    const specTxt = ch.mustInclude ? (chSpecialDone ? ' · 특별✓' : ` · ${itemLabel(ch.mustInclude.c, ch.mustInclude.lv)}`) : '';
+    const specTxt = ch.mustInclude ? (chSpecialDone ? ' · 특별✓' : ` · ${itemLabel(ch.mustInclude.c, ch.mustInclude.lv)}${(ch.mustCount || 1) > 1 ? ` ${Math.min(chSpecialN, ch.mustCount || 1)}/${ch.mustCount}` : ''}`) : '';
     document.getElementById('storyProgPill').textContent = `${Math.min(chProg, ch.goalOrders)}/${ch.goalOrders}${specTxt}`;
 
     const needed = neededMap();
@@ -3582,14 +3781,17 @@ window.__TMA_STATS = (function () {
     return {
       rows: ROWS, cols: COLS, total: TOTAL, gems: gems, coins: coins, energy: energy,
       maxEnergy: getMaxEnergy(), regenMs: getRegenMs(),
-      boosters: { hourglass: boosters.hourglass, upgrade: boosters.upgrade },
+      boosters: { hourglass: boosters.hourglass, upgrade: boosters.upgrade, scissors: boosters.scissors, mirror: boosters.mirror },
       upgrades: { gen_cd: upgrades.gen_cd }, manorLv: manorLv, boardStage: getBoardStageIndex(),
       genLv3: { tapLimit: getGenTapLimit({ lv: 3 }), cdMs: getGenCooldownMs({ lv: 3 }) },
       genLv4: { tapLimit: getGenTapLimit({ lv: 4 }), cdMs: getGenCooldownMs({ lv: 4 }) },
       genLv5: { tapLimit: getGenTapLimit({ lv: 5 }), cdMs: getGenCooldownMs({ lv: 5 }) },
       genLv6: { tapLimit: getGenTapLimit({ lv: 6 }), cdMs: getGenCooldownMs({ lv: 6 }) },
       lv: lv, xp: xp, xpNeed: xpNeedFor(lv), chapter: chapter, chapterMax: CHAPTERS.length,
-      chapterDefs: CHAPTERS.map(c => ({ ch: c.ch, title: c.title, goalOrders: c.goalOrders, minReqs: c.minReqs, maxReqs: c.maxReqs, minLv: c.minLv, maxLv: c.maxLv, perkId: c.perkId, rewardCoin: c.rewardCoin, rewardGem: c.rewardGem, rewardGenPart: c.rewardGenPart || 1 })),
+      chapterDefs: CHAPTERS.map(c => ({ ch: c.ch, title: c.title, goalOrders: c.goalOrders, minReqs: c.minReqs, maxReqs: c.maxReqs, extraReqChance: c.extraReqChance, minLv: c.minLv, maxLv: c.maxLv, lvBias: c.lvBias, mustInclude: c.mustInclude || null, mustCount: c.mustCount || 1, perkId: c.perkId, rewardCoin: c.rewardCoin, rewardGem: c.rewardGem, rewardGenPart: c.rewardGenPart || 1 })),
+      chSpecial: { done: chSpecialDone, n: chSpecialN, need: curChapter().mustCount || 1 },
+      themeNames: Object.fromEntries(Object.entries(themePack().cat).map(([k, arr]) => [k, arr.map(x => x ? x.n : null)])),
+      themeDescs: Object.fromEntries(Object.entries(themePack().cat).map(([k, arr]) => [k, arr.map(x => x ? x.d : null)])),
       boostMult: boostMult,
       fever: { active: feverActive(), until: feverState.until, remainSec: feverRemainSec(), combo: feverState.combo },
       bubbles: bubbles.map(b => ({ i: b.i, c: b.c, lv: b.lv, cost: b.cost, exp: b.exp })),
@@ -3756,7 +3958,9 @@ window.__TMA_STATS = (function () {
     const total = codexTotalCount();
     const pend = codexPending();
     const pendGems = codexPendingGems();
-    const chainLabel = { art: '🎨 아트 체인', ice: '🍨 디저트 체인', cam: '📷 카메라 체인', kit: '🧭 탐험 체인', g_art: '⚡ 아트 생성기', g_ice: '⚡ 디저트 생성기', g_cam: '⚡ 카메라 생성기', g_kit: '⚡ 탐험 생성기' };
+    const chainLabel = theme === THEME_PRINCESS
+      ? { art: '👑 황실 주얼리 · 티아라', ice: '🫖 황실 애프터눈 티 · 디저트', cam: '🪭 사교계 소품', kit: '👗 볼가운 드레스 · 황금 마차', g_art: '⚡ 주얼리 생성기', g_ice: '⚡ 티 세트 생성기', g_cam: '⚡ 소품 생성기', g_kit: '⚡ 드레스 생성기' }
+      : { art: '🎨 아트 체인', ice: '🍨 디저트 체인', cam: '📷 카메라 체인', kit: '🧭 탐험 체인', g_art: '⚡ 아트 생성기', g_ice: '⚡ 디저트 생성기', g_cam: '⚡ 카메라 생성기', g_kit: '⚡ 탐험 생성기' };
     const rows = CODEX_CHAINS.map(c => {
       const inner = [1, 2, 3, 4, 5, 6].map(lv => {
         const k = codexKey(c, lv);
@@ -3781,8 +3985,8 @@ window.__TMA_STATS = (function () {
         1. <b>⚡ 생성기</b>를 두 번 탭하거나 하단 <b>[⚡ 생성 ×N]</b> 버튼으로 소환합니다. 하단 <b>⚡×1~×4</b> 배율 버튼으로 에너지 소모와 등장 등급을 바꿀 수 있어요.<br>
         2. <b>연두색 칸</b>은 손님 주문에 필요한 아이템! 손님 카드를 누르면 조합표가 열려요.<br>
         3. <b>🔒 잠긴 칸</b>은 같은 아이템을 끌어와 합치면 열립니다. <b>🫧 럭키 버블</b>은 탭하면 💎로 복제!<br>
-        4. 선택한 아이템은 하단 <b>⭐+ / ⚡+</b> 버튼으로 판매(보드 정리)할 수 있어요. Lv.4 이상은 한 번 더 확인해요.<br>
-        5. <b>🔥 피버 타임</b>: 75초 안에 주문 3연속 완료 시 주문 ⭐·💎 +50% · 생성기 쿨타임 절반!<br>
+        4. 선택한 아이템은 도구 바에서 <b>🔮 승급 · ✂️ 황실 가위(한 단계 낮은 2개로 분리) · 🪞 복제 거울(빈 칸에 1개 복제)</b>을 쓰거나 <b>⭐+ / ⚡+</b>로 판매할 수 있어요. Lv.4 이상 판매는 한 번 더 확인해요.<br>
+        5. <b>🔥 피버 타임</b>: 75초 안에 주문 3연속 완료 시 주문 ⭐·💎 +50% · 생성기 쿨타임 절반! <b>레벨업</b>하면 매번 ⚡·💎·⏳·선물 상자와 가위/승급/복제 거울을 받아요.<br>
         6. <b>🎯 미션</b> 탭과 <b>⭐ 별 교환소</b>에서 일일 미션·업적 보상과 황실 고급 아이템을 챙기세요!
       </div>`;
     const cl = body.querySelector('#codexClaimAll');
@@ -3791,6 +3995,8 @@ window.__TMA_STATS = (function () {
   }
   document.getElementById('shopCloseBtn').addEventListener('click', () => shopModal.classList.remove('open'));
   shopModal.addEventListener('click', (e) => { if (e.target === shopModal) shopModal.classList.remove('open'); });
+  document.getElementById('levelCloseBtn').addEventListener('click', closeLevelUpModal);
+  document.getElementById('levelModal').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeLevelUpModal(); });
 
   function openStoryModal(isCelebrate = false) {
     shopView = 'story'; showShopTabs(null);
@@ -3821,7 +4027,7 @@ window.__TMA_STATS = (function () {
       </div>
       <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
       ${ch.mustInclude ? `<div style="font-size:11px;font-weight:700;color:${chSpecialDone ? '#15803d' : '#b91c1c'};">
-        ${chSpecialDone ? '✅' : '🎯'} 특별 조건: ${itemLabel(ch.mustInclude.c, ch.mustInclude.lv)} 납품 ${chSpecialDone ? '(완료!)' : '(미완료)'}
+        ${chSpecialDone ? '✅' : '🎯'} 특별 조건: ${itemLabel(ch.mustInclude.c, ch.mustInclude.lv)} ${(ch.mustCount || 1) > 1 ? `${Math.min(chSpecialN, ch.mustCount || 1)}/${ch.mustCount} ` : ''}납품 ${chSpecialDone ? '(완료!)' : '(미완료)'}
       </div>` : ''}
       <div style="font-size:11px;font-weight:700;color:#475569;">
         🎁 클리어 보상: ⭐+${ch.rewardCoin} · 💎+${ch.rewardGem} · ⚡+${ch.rewardEnergy} · 🧩 생성기 부품 Lv.${ch.rewardGenPart || 1}
@@ -3842,7 +4048,8 @@ window.__TMA_STATS = (function () {
           if (canGiveItem()) giveItemToBoardOrInv({ c: pick(['g_art', 'g_ice', 'g_cam', 'g_kit']), lv: gPartLv });
         } catch (e) {}
         xp += 50 + (ch.ch || 1) * 10;
-        chapter += 1; chProg = 0; chSpecialDone = false;
+        chapter += 1; chProg = 0; chSpecialDone = false; chSpecialN = 0;
+        try { processLevelUps(); } catch (e) {}
         try { window.__TMA_STATS && window.__TMA_STATS.chapter(chapter, curChapter().title); } catch (e) {}
         try { ROOM.push("chapter"); } catch (e) {}
         const nextCh = curChapter();
@@ -4096,7 +4303,7 @@ window.__TMA_STATS = (function () {
       else if (k === "gems") gems = w;
       else if (k === "chapter") chapter = w;
       else if (k === "chProg") chProg = w;
-      else if (k === "chSpecial") chSpecialDone = !!w;
+      else if (k === "chSpecial") { chSpecialDone = !!w; if (chSpecialDone) chSpecialN = Math.max(chSpecialN, 99); }
       else if (k === "inv") inv = w.map(decCell).filter(Boolean);
       else if (k === "orders") {
         orders = w.map((o) => ({
