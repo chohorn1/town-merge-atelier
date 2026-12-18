@@ -367,6 +367,17 @@
   body.theme-princess.manor-1::before { opacity: 0.15; }
   body.theme-princess.manor-3::before { opacity: 0.19; }
   body.theme-princess.manor-6::before { opacity: 0.24; filter: drop-shadow(0 0 10px rgba(232,199,122,.5)); }
+  /* 영지 꾸미기 단계별 시각 장식 (레이아웃 영향 없음 — 고정 오버레이) */
+  body.manor-1::after, body.manor-2::after, body.manor-3::after, body.manor-4::after, body.manor-5::after, body.manor-6::after {
+    content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  }
+  body.manor-1::after { background: radial-gradient(ellipse at 50% 0%, rgba(255,224,150,0.16), transparent 52%); }
+  body.manor-2::after { background: linear-gradient(180deg, transparent 68%, rgba(255,246,226,0.08)); }
+  body.manor-3::after { background: radial-gradient(circle at 0% 100%, rgba(214,120,140,0.18), transparent 38%), radial-gradient(circle at 100% 100%, rgba(214,120,140,0.18), transparent 38%); }
+  body.manor-4::after { background: linear-gradient(180deg, rgba(255,240,210,0.07), transparent 32%); }
+  body.manor-5::after { box-shadow: inset 0 0 90px rgba(212,175,55,0.20); }
+  body.manor-6::after { background: radial-gradient(ellipse at 50% 0%, rgba(255,232,164,0.22), transparent 48%), radial-gradient(circle at 50% 100%, rgba(240,200,120,0.16), transparent 50%); }
+  body.theme-princess.manor-5 .board-frame { box-shadow: 0 0 0 1px #6e4f22, 0 0 24px rgba(232,199,122,0.35), 0 10px 28px rgba(0,0,0,0.55), inset 0 0 0 2px rgba(255,250,240,0.65); }
   body.theme-princess .res-pill { background: linear-gradient(180deg, #3c2438, #241426); border-color: #c9a45c; color: #f8ebd0; box-shadow: 0 2px 0 #120a18, inset 0 1px 0 rgba(255,240,200,0.28); }
   body.theme-princess .res-plus { background: linear-gradient(180deg, #e7c477, #b68438); border-color: #fff4dc; color: #2a161e; }
   body.theme-princess .energy-tag { color: #e7c477; }
