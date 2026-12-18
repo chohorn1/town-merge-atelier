@@ -424,6 +424,26 @@
   .lv-r-body { flex: 1; min-width: 0; }
   .lv-r-name { font-size: 12px; font-weight: 900; color: #1e293b; }
   .lv-r-sub { font-size: 10px; color: #64748b; }
+  /* 🫧 럭키 버블 확인 모달 */
+  #bubbleModal { z-index: 135; }
+  .bub-box { max-width: 350px; }
+  #bubbleBody { display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow-y: auto; }
+  .bub-preview { display: flex; align-items: center; gap: 10px; padding: 9px; border-radius: 14px; background: linear-gradient(160deg, #f5f3ff, #fdf2f8); border: 2px solid #d8b4fe; }
+  .bub-item { position: relative; width: 74px; height: 74px; flex-shrink: 0; border-radius: 50%; background: radial-gradient(circle at 32% 28%, rgba(255,255,255,0.95) 0%, rgba(186,230,253,0.6) 34%, rgba(168,85,247,0.42) 70%, rgba(236,72,153,0.48) 100%); border: 2px solid #fff; box-shadow: 0 0 10px rgba(186,230,253,0.8), inset 0 0 8px rgba(255,255,255,0.7); display: grid; place-items: center; }
+  .bub-item img, .bub-item > svg { width: 78%; height: 78%; object-fit: contain; }
+  .bub-spark { position: absolute; right: -4px; top: -6px; font-size: 16px; }
+  .bub-info { flex: 1; min-width: 0; }
+  .bub-name { font-size: 14px; font-weight: 900; color: #3b0764; }
+  .bub-lv { font-family: var(--font-mono); font-size: 10px; font-weight: 900; color: #fff; background: #a855f7; border-radius: 999px; padding: 1px 6px; vertical-align: middle; }
+  .bub-desc { font-size: 10.5px; color: #6b21a8; margin-top: 2px; }
+  .bub-remain { font-size: 11px; font-weight: 800; color: #7c3aed; margin-top: 4px; }
+  .bub-price { padding: 8px 10px; border-radius: 12px; background: #faf5ff; border: 1.5px solid #e9d5ff; font-size: 11px; color: #4c1d95; line-height: 1.45; }
+  .bub-costline { font-weight: 900; color: #7e22ce; margin-top: 3px; }
+  .bub-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  .bub-btn { flex: 1 1 auto; min-height: 34px; padding: 6px 8px; border-radius: 11px; font-weight: 900; font-size: 11.5px; cursor: pointer; border: 2px solid transparent; }
+  .bub-btn.ghost { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+  .bub-btn.main { flex-basis: 100%; background: linear-gradient(180deg, #c084fc, #7e22ce); color: #fff; border-color: #f3e8ff; box-shadow: 0 3px 0 #581c87; font-size: 12.5px; }
+  .bub-btn.main:disabled { opacity: 0.45; box-shadow: none; cursor: default; }
   .tile .bubble {
     position: absolute; inset: 4%; border-radius: 50%; pointer-events: none; z-index: 5;
     background: radial-gradient(circle at 32% 28%, rgba(255,255,255,0.95) 0%, rgba(186,230,253,0.55) 32%, rgba(168,85,247,0.38) 68%, rgba(236,72,153,0.45) 100%);
@@ -1130,6 +1150,16 @@
       <button class="modal-close" id="levelCloseBtn" type="button">✕</button>
     </div>
     <div id="levelBody" style="display:flex;flex-direction:column;gap:8px;min-height:0;overflow-y:auto;"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="bubbleModal">
+  <div class="modal-box bub-box">
+    <div class="modal-head">
+      <h2>🫧 럭키 버블</h2>
+      <button class="modal-close" id="bubbleCloseBtn" type="button">✕</button>
+    </div>
+    <div id="bubbleBody"></div>
   </div>
 </div>
 
@@ -2168,10 +2198,15 @@ window.__TMA_STATS = (function () {
     updateCodexBadge();
   }
 
-  /* ── 🫧 럭키 버블: 고등급 머지 시 빈 칸에 등장 ── */
+  /* ── 🫧 럭키 버블: 고등급 머지 시 빈 칸에 등장 · 탭하면 확인 모달 → 💎로 아이템 획득 ── */
   function bubbleCost(c, lv) { const base = lv >= 6 ? 5 : lv >= 5 ? 4 : 3; return hasPerk('bubble_master') ? Math.max(1, base - 1) : base; }
   function bubbleAt(idx) { return bubbles.find(b => b.i === idx) || null; }
   function bubbleExpireMs(lv) { return lv >= 5 ? 120000 : 90000; }
+  function bubbleRemainText(b) {
+    const ms = Math.max(0, b.exp - Date.now());
+    const sec = Math.ceil(ms / 1000);
+    return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+  }
   function maybeSpawnBubble(c, lv) {
     if (lv < 4) return null;
     const chance = 0.20 + (lv >= 5 ? 0.08 : 0) + (hasPerk('lucky_spawn') ? 0.05 : 0) + (hasPerk('bubble_master') ? 0.10 : 0);
@@ -2187,18 +2222,89 @@ window.__TMA_STATS = (function () {
     writeKey(KEYS.bubbles, bubbles);
     return b;
   }
+
+  /* 버블 확인 모달: 다이아를 쓰기 전에 아이템·남은 시간·비용을 보여 주고 선택하게 한다 */
+  let bubbleConfirmIdx = -1;
+  function openBubbleConfirm(idx) {
+    const b = bubbleAt(idx);
+    if (!b) return;
+    const modal = document.getElementById('bubbleModal');
+    const body = document.getElementById('bubbleBody');
+    if (!modal || !body) { return; }
+    bubbleConfirmIdx = idx;
+    const art = itemSVG(b.c, b.lv);
+    const afford = gems >= b.cost;
+    body.innerHTML = `
+      <div class="bub-preview">
+        <div class="bub-item">${art}<span class="bub-spark">🫧</span></div>
+        <div class="bub-info">
+          <div class="bub-name">${itemName(b.c, b.lv)} <span class="bub-lv">Lv.${b.lv}</span></div>
+          <div class="bub-desc">${itemDesc(b.c, b.lv)}</div>
+          <div class="bub-remain">⏳ 남은 시간 <b id="bubRemain">${bubbleRemainText(b)}</b></div>
+        </div>
+      </div>
+      <div class="bub-price">
+        <div>이 버블을 열면 <b>${itemName(b.c, b.lv)}</b>이(가) <b>이 칸에 그대로</b> 나타나요!</div>
+        <div class="bub-costline">필요한 보석 <b>💎 ${b.cost}</b> · 보유 💎 ${gems}</div>
+      </div>
+      <div class="bub-actions">
+        <button type="button" class="bub-btn ghost" id="bubbleCancelBtn">취소</button>
+        <button type="button" class="bub-btn ghost" id="bubbleBustBtn">🫧 터뜨리기 (⭐/⚡)</button>
+        <button type="button" class="bub-btn main" id="bubbleBuyBtn" ${afford ? '' : 'disabled'}>${afford ? `💎 ${b.cost}개로 아이템 얻기` : `💎 ${b.cost}개 부족`}</button>
+      </div>`;
+    body.querySelector('#bubbleCancelBtn').addEventListener('click', closeBubbleConfirm);
+    body.querySelector('#bubbleBustBtn').addEventListener('click', () => bustBubble(idx));
+    body.querySelector('#bubbleBuyBtn').addEventListener('click', () => popBubble(idx));
+    modal.classList.add('open');
+  }
+  function closeBubbleConfirm() {
+    bubbleConfirmIdx = -1;
+    const modal = document.getElementById('bubbleModal');
+    if (modal) modal.classList.remove('open');
+  }
+  function refreshBubbleConfirm() {
+    if (bubbleConfirmIdx < 0) return;
+    const modal = document.getElementById('bubbleModal');
+    if (!modal || !modal.classList.contains('open')) { bubbleConfirmIdx = -1; return; }
+    const b = bubbleAt(bubbleConfirmIdx);
+    if (!b) { closeBubbleConfirm(); return; }
+    const el = document.getElementById('bubRemain');
+    if (el) el.textContent = bubbleRemainText(b);
+  }
+  /* 💎 N개로 아이템 얻기: 보석을 차감하고 버블만 벗긴 뒤, 그 칸에 아이템을 올린다 */
   function popBubble(idx) {
     const bi = bubbles.findIndex(b => b.i === idx);
     if (bi < 0) return false;
     const b = bubbles[bi];
-    if (!canGiveItem()) { toastMsg('보드와 보관함이 가득 찼어요'); return false; }
-    if (gems < b.cost) { toastMsg(`💎가 부족해요 · 버블 복제에는 💎${b.cost} 필요 (그냥 두면 ⭐/⚡로 변해요)`, 2400); return false; }
+    if (board[idx] !== null) { bubbles.splice(bi, 1); writeKey(KEYS.bubbles, bubbles); closeBubbleConfirm(); saveAll(); render(); return false; }
+    if (gems < b.cost) { toastMsg(`💎가 부족해요 · 버블을 열려면 💎${b.cost} 필요 (지금 💎${gems})`, 2400); return false; }
     gems -= b.cost;
     bubbles.splice(bi, 1);
     writeKey(KEYS.bubbles, bubbles);
-    giveItemToBoardOrInv({ c: b.c, lv: b.lv });
-    floatText(idx, `💎-${b.cost} 복제!`, '#f0abfc');
-    toastMsg(`🫧 럭키 버블 복제! ${itemName(b.c, b.lv)} (Lv.${b.lv}) · 💎-${b.cost}`, 2200);
+    const got = { c: b.c, lv: b.lv, locked: false };
+    if (String(b.c).startsWith('g_')) { got.cd = 0; got.taps = 0; }
+    board[idx] = got;
+    popIdx = idx; selectedIdx = -1;
+    try { codexDiscover(b.c, b.lv, false); } catch (e) {}
+    floatText(idx, `💎-${b.cost} 획득!`, '#f0abfc');
+    toastMsg(`🫧 럭키 버블 해제! ${itemName(b.c, b.lv)} (Lv.${b.lv}) 획득 · 💎-${b.cost}`, 2400);
+    closeBubbleConfirm();
+    saveAll(); render();
+    return true;
+  }
+  /* 🫧 터뜨리기: 보석 없이 버블만 정리하고 ⭐/⚡ 보상 */
+  function bustBubble(idx) {
+    const bi = bubbles.findIndex(b => b.i === idx);
+    if (bi < 0) return false;
+    const b = bubbles[bi];
+    bubbles.splice(bi, 1);
+    writeKey(KEYS.bubbles, bubbles);
+    let msg;
+    if (Math.random() < 0.5) { const g = b.lv * 12 + 8; coins += g; msg = `⭐${g}`; }
+    else { const g = b.lv * 4 + 4; energy = Math.min(getMaxEnergy() + 200, energy + g); msg = `⚡${g}`; }
+    floatText(idx, `🫧 ${msg}`, '#bae6fd');
+    toastMsg(`🫧 버블을 터뜨려 ${msg}을 얻었어요!`, 2200);
+    closeBubbleConfirm();
     saveAll(); render();
     return true;
   }
@@ -3843,8 +3949,8 @@ window.__TMA_STATS = (function () {
     const tile = e.target.closest('.tile');
     if (!tile) return;
     const idx = Number(tile.dataset.idx);
-    /* 🫧 럭키 버블을 탭하면 💎로 즉시 복제 */
-    if (board[idx] === null && bubbleAt(idx)) { e.preventDefault(); popBubble(idx); return; }
+    /* 🫧 럭키 버블을 탭하면 확인 모달을 띄운다 (💎 차감은 확인 후에) */
+    if (board[idx] === null && bubbleAt(idx)) { e.preventDefault(); openBubbleConfirm(idx); return; }
     const it = board[idx];
     if (!it) { if (selectedIdx >= 0) tryMoveOrMerge(selectedIdx, idx); return; }
     if (it.locked) { selectedIdx = idx; render(); return; }
@@ -3997,6 +4103,8 @@ window.__TMA_STATS = (function () {
   shopModal.addEventListener('click', (e) => { if (e.target === shopModal) shopModal.classList.remove('open'); });
   document.getElementById('levelCloseBtn').addEventListener('click', closeLevelUpModal);
   document.getElementById('levelModal').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeLevelUpModal(); });
+  document.getElementById('bubbleCloseBtn').addEventListener('click', closeBubbleConfirm);
+  document.getElementById('bubbleModal').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeBubbleConfirm(); });
 
   function openStoryModal(isCelebrate = false) {
     shopView = 'story'; showShopTabs(null);
@@ -4094,6 +4202,7 @@ window.__TMA_STATS = (function () {
     try { renderEventBar(); } catch (e) {}
     try { updateFeverChip(); } catch (e) {}
     try { checkBubbles(); } catch (e) {}
+    try { refreshBubbleConfirm(); } catch (e) {}
     const now = Date.now();
     const maxE = getMaxEnergy();
     const regenMs = getRegenMs();
