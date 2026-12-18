@@ -444,6 +444,14 @@
   .bub-btn.ghost { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
   .bub-btn.main { flex-basis: 100%; background: linear-gradient(180deg, #c084fc, #7e22ce); color: #fff; border-color: #f3e8ff; box-shadow: 0 3px 0 #581c87; font-size: 12.5px; }
   .bub-btn.main:disabled { opacity: 0.45; box-shadow: none; cursor: default; }
+  /* 🎉 새 체인/생성기 해금 모달 */
+  #unlockModal { z-index: 146; }
+  .unlock-card { display: flex; gap: 9px; align-items: center; padding: 9px; border-radius: 14px; background: linear-gradient(160deg, #fff7ed, #fdf2f8); border: 2px solid #f59e0b; }
+  .unlock-ico { width: 64px; height: 64px; flex-shrink: 0; border-radius: 14px; background: #fff; border: 2px solid #fcd34d; display: grid; place-items: center; overflow: hidden; }
+  .unlock-ico img, .unlock-ico > svg { width: 88%; height: 88%; object-fit: contain; }
+  .unlock-name { font-size: 13px; font-weight: 900; color: #7c2d12; }
+  .unlock-desc { font-size: 10.5px; color: #9a3412; margin-top: 2px; line-height: 1.4; }
+  .unlock-hint { font-size: 11px; line-height: 1.5; color: #3b0764; background: #f5f3ff; border: 1.5px solid #ddd6fe; border-radius: 12px; padding: 8px 10px; }
   .tile .bubble {
     position: absolute; inset: 4%; border-radius: 50%; pointer-events: none; z-index: 5;
     background: radial-gradient(circle at 32% 28%, rgba(255,255,255,0.95) 0%, rgba(186,230,253,0.55) 32%, rgba(168,85,247,0.38) 68%, rgba(236,72,153,0.45) 100%);
@@ -507,6 +515,17 @@
   body.theme-princess .supply-card .sc-name { color: #48212e; }
   body.theme-princess .supply-card .sc-sub { color: #7a5a46; }
   body.theme-princess .codex-item.undiscovered .codex-name { color: #a08a6c; }
+  .tile.inf-tile { box-shadow: inset 0 0 0 2px #fbbf24, inset 0 0 12px rgba(250,204,21,0.55), 0 0 10px rgba(244,114,182,0.6); background: radial-gradient(circle at 50% 30%, #3b1d55, #1e0f33 75%) !important; }
+  body.theme-princess .tile.inf-tile { background: radial-gradient(circle at 50% 30%, #4a2a45, #2a1626 75%) !important; box-shadow: inset 0 0 0 2px #e8c46a, inset 0 0 12px rgba(232,196,106,0.6), 0 0 10px rgba(217,143,166,0.6); }
+  .item-wrap .inf-lv-tag {
+    position: absolute; right: -1px; top: -2px; padding: 0 4px; border-radius: 7px;
+    background: linear-gradient(90deg, #f59e0b, #ec4899, #8b5cf6); color: #fff; border: 1px solid #fff7d6;
+    font-family: var(--font-mono); font-size: 7.5px; font-weight: 900; line-height: 1.4; pointer-events: none;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.5); z-index: 3; text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+  }
+  .item-wrap .inf-lv-tag.tier-2 { background: linear-gradient(90deg, #fbbf24, #f472b6, #60a5fa); }
+  .item-wrap .inf-lv-tag.tier-3 { background: linear-gradient(90deg, #34d399, #60a5fa, #c084fc); }
+  .item-wrap .inf-lv-tag.tier-4 { background: linear-gradient(90deg, #f43f5e, #f59e0b, #a855f7, #38bdf8); }
   .item-wrap .gen-lv-tag {
     position: absolute; left: -1px; top: -1px; padding: 0 3px; border-radius: 6px;
     background: linear-gradient(180deg, #fde047, #d97706); color: #2a1608; border: 1px solid #fffbe6;
@@ -1163,6 +1182,16 @@
   </div>
 </div>
 
+<div class="modal-backdrop" id="unlockModal">
+  <div class="modal-box lv-box">
+    <div class="modal-head">
+      <h2>🎉 새 생성기 해금!</h2>
+      <button class="modal-close" id="unlockCloseBtn" type="button">✕</button>
+    </div>
+    <div id="unlockBody" style="display:flex;flex-direction:column;gap:8px;min-height:0;overflow-y:auto;"></div>
+  </div>
+</div>
+
 <div class="modal-backdrop" id="roomModal">
   <div class="modal-box rm-box">
     <div class="modal-head">
@@ -1357,23 +1386,35 @@ window.__TMA_STATS = (function () {
     'g_kit_1','g_kit_2','g_kit_3','g_kit_4','kit_1','kit_2','kit_3','kit_4','kit_5','kit_6',
     'star_1','star_2','star_3','bolt_1','bolt_2','bolt_3'
   ]);
-  /* 👑 귀족 영애 테마 전용 3D 아이콘 40개 (assets/princess/) */
-  const PRINCESS_ASSETS = new Set([
-    'g_art_1','g_art_2','g_art_3','g_art_4','art_1','art_2','art_3','art_4','art_5','art_6',
-    'g_ice_1','g_ice_2','g_ice_3','g_ice_4','ice_1','ice_2','ice_3','ice_4','ice_5','ice_6',
-    'g_cam_1','g_cam_2','g_cam_3','g_cam_4','cam_1','cam_2','cam_3','cam_4','cam_5','cam_6',
-    'g_kit_1','g_kit_2','g_kit_3','g_kit_4','kit_1','kit_2','kit_3','kit_4','kit_5','kit_6'
-  ]);
+  /* 👑 귀족 영애 테마 전용 3D 아이콘: 기존 4체인 Lv.1~10 + 신규 2체인 Lv.1~10 + 생성기 4종(1~4) */
+  const PRINCESS_ASSETS = new Set();
+  ['art', 'ice', 'cam', 'kit', 'rose', 'note'].forEach(c => {
+    for (let i = 1; i <= 4; i++) PRINCESS_ASSETS.add(`g_${c}_${i}`);
+    for (let i = 1; i <= 10; i++) PRINCESS_ASSETS.add(`${c}_${i}`);
+  });
   function assetPath(c, lv) {
-    let key = `${c}_${lv}`;
-    if (theme === THEME_PRINCESS && PRINCESS_ASSETS.has(key)) return `assets/princess/${key}.png`;
-    if (ICON_ASSETS.has(key)) return `assets/${key}.png`;
-    /* 생성기 Lv.5·6은 전용 그림이 없어 Lv.4 그림을 그대로 쓰고 타일에 레벨 배지를 얹는다 */
-    if (String(c).startsWith('g_') && lv > 4) {
-      key = `${c}_4`;
-      if (theme === THEME_PRINCESS && PRINCESS_ASSETS.has(key)) return `assets/princess/${key}.png`;
-      if (ICON_ASSETS.has(key)) return `assets/${key}.png`;
+    const inAt = (key) => ICON_ASSETS.has(key);
+    const inPr = (key) => PRINCESS_ASSETS.has(key);
+    const base = String(c).replace(/^g_/, '');
+    const atelierChain = ['art', 'ice', 'cam', 'kit'].includes(base);
+    const genHigh = String(c).startsWith('g_') && lv > 4;
+    if (theme === THEME_PRINCESS) {
+      if (inPr(`${c}_${lv}`)) return `assets/princess/${c}_${lv}.png`;
+      if (lv > BASE_LV_MAX && inPr(`${c}_${BASE_LV_MAX}`)) return `assets/princess/${c}_${BASE_LV_MAX}.png`;
+      if (genHigh && inPr(`${c}_4`)) return `assets/princess/${c}_4.png`;
+      if (inAt(`${c}_${lv}`)) return `assets/${c}_${lv}.png`;
+      return '';
     }
+    if (atelierChain) {
+      if (inAt(`${c}_${lv}`)) return `assets/${c}_${lv}.png`;
+      if (genHigh && inAt(`${c}_4`)) return `assets/${c}_4.png`;
+      if (lv > 6 && inAt(`${c}_6`)) return `assets/${c}_6.png`;
+      return '';
+    }
+    /* 신규 체인(rose·note)은 아틀리에 테마에서도 귀족 영애 아이콘을 함께 사용 */
+    if (inPr(`${c}_${lv}`)) return `assets/princess/${c}_${lv}.png`;
+    if (lv > BASE_LV_MAX && inPr(`${c}_${BASE_LV_MAX}`)) return `assets/princess/${c}_${BASE_LV_MAX}.png`;
+    if (genHigh && inPr(`${c}_4`)) return `assets/princess/${c}_4.png`;
     return '';
   }
   function itemSVG(c, lv, s = 48) {
@@ -1494,74 +1535,35 @@ window.__TMA_STATS = (function () {
     art: { genChain: 'g_art', genLv: 3, genName: '물감 팔레트(⚡)' },
     ice: { genChain: 'g_ice', genLv: 3, genName: '젤라또 머신(⚡)' },
     cam: { genChain: 'g_cam', genLv: 3, genName: '빈티지 카메라(⚡)' },
-    kit: { genChain: 'g_kit', genLv: 3, genName: '구조 파우치(⚡)' }
+    kit: { genChain: 'g_kit', genLv: 3, genName: '구조 파우치(⚡)' },
+    rose: { genChain: 'g_rose', genLv: 3, genName: '장미 온실(⚡)' },
+    note: { genChain: 'g_note', genLv: 3, genName: '살롱 오르골(⚡)' }
   };
 
+  /* ── 체인 정의: 기본 6개 체인(아트·디저트·카메라·탐험 + 신규 장미·음악) × Lv.1~10, 이후 Lv.11+ 무한 초월 머지 ── */
+  const PRODUCT_CHAINS = ['art', 'ice', 'cam', 'kit', 'rose', 'note'];
+  const BASE_PRODUCT_CHAINS = ['art', 'ice', 'cam', 'kit'];
+  const GEN_CHAIN_LIST = ['g_art', 'g_ice', 'g_cam', 'g_kit', 'g_rose', 'g_note'];
+  const BASE_LV_MAX = 10;       /* 기본 최대 레벨: Lv.11부터는 초월(무한) 머지 */
+  const GEN_LV_MAX = 6;         /* 생성기 체인 최대 레벨 */
+  const PRICES10 = [2, 5, 12, 28, 60, 130, 270, 520, 980, 1800];
+  const PRODUCT_NAMES = {
+    art: ['물감 튜브', '미술 팔레트', '파도 풍경화', '도자기 화병', '아르카나 화병', '왕실 명화', '황금빛 걸작', '성좌의 벽화', '신화의 태피스트리', '아르카나의 걸작'],
+    ice: ['딸기 아이스크림', '베리 투스쿱', '선데 파르페', '디저트 세트', '웨딩 케이크', '황금 크라운 케이크', '오로라 무스 케이크', '성좌의 슈가 아트', '신화의 디저트 타워', '아르카나 그랜드 뷔페'],
+    cam: ['스냅 사진', '추억 앨범', '필름 릴', '레트로 카세트', '미니 영사기', '시네마 트로피', '황금빛 영화 세트', '환상의 파노라마', '성좌의 필름', '아르카나 시네마'],
+    kit: ['나침반', '손전등', '쌍안경', '보물 상자', '황금 상자', '로열 상자', '대륙의 보물지도', '유적의 황금 열쇠', '신화의 유물 상자', '아르카나 보물전당'],
+    rose: ['장미 꽃잎', '로즈 꽃다발', '향수 시험관', '로즈 워터병', '장미 향수', '로얄 로즈 퍼퓸', '블루밍 로즈 부케', '황실 장미 정원', '백합과 장미의 향연', '여왕의 장미 향수'],
+    note: ['음표 조각', '미니 오르골', '악보 두루마리', '바이올린', '황금 하프', '그랜드 피아노', '대공가의 첼로', '황실 오케스트라', '성가대의 오르간', '대공가의 교향곡']
+  };
+  const GEN_NAMES = {
+    g_art: ['스케치 노트', '색연필 케이스', '물감 팔레트', '마스터 화구함', '황금 화구함', '전설의 화실'],
+    g_ice: ['미니 얼음컵', '셰이커 믹서', '젤라또 머신', '로열 파르페 머신', '황금 파르페 머신', '전설의 디저트 머신'],
+    g_cam: ['즉석 필름', '폴라로이드', '빈티지 카메라', '시네마 캠코더', '황금 영사기', '전설의 영화관'],
+    g_kit: ['카라비너', '실타래', '구조 파우치', '탐험가 키트', '황금 탐험가 상자', '전설의 보물 창고'],
+    g_rose: ['장미 씨앗 봉투', '작은 화분', '장미 온실', '로열 플라워 아틀리에', '황금빛 온실', '전설의 장미 성채'],
+    g_note: ['음표 카드', '작은 악보함', '살롱 오르골', '연회장 오케스트라', '황금 연주홀', '전설의 대연회장']
+  };
   const CATALOG = {
-    g_art: [null,
-      { name: '스케치 노트', gen: false, max: 6 },
-      { name: '색연필 케이스', gen: false, max: 6 },
-      { name: '물감 팔레트', gen: true, spawns: 'art', max: 6 },
-      { name: '마스터 화구함', gen: true, spawns: 'art', max: 6, bonus: true },
-      { name: '황금 화구함', gen: true, spawns: 'art', max: 6, bonus: true },
-      { name: '전설의 화실', gen: true, spawns: 'art', max: 6, bonus: true }
-    ],
-    art: [null,
-      { name: '물감 튜브', price: 2, max: 6 },
-      { name: '미술 팔레트', price: 5, max: 6 },
-      { name: '파도 풍경화', price: 12, max: 6 },
-      { name: '도자기 화병', price: 28, max: 6 },
-      { name: '아르카나 화병', price: 60, max: 6 },
-      { name: '왕실 명화', price: 130, max: 6 }
-    ],
-    g_ice: [null,
-      { name: '미니 얼음컵', gen: false, max: 6 },
-      { name: '셰이커 믹서', gen: false, max: 6 },
-      { name: '젤라또 머신', gen: true, spawns: 'ice', max: 6 },
-      { name: '로열 파르페 머신', gen: true, spawns: 'ice', max: 6, bonus: true },
-      { name: '황금 파르페 머신', gen: true, spawns: 'ice', max: 6, bonus: true },
-      { name: '전설의 디저트 머신', gen: true, spawns: 'ice', max: 6, bonus: true }
-    ],
-    ice: [null,
-      { name: '딸기 아이스크림', price: 2, max: 6 },
-      { name: '베리 투스쿱', price: 5, max: 6 },
-      { name: '선데 파르페', price: 12, max: 6 },
-      { name: '디저트 세트', price: 28, max: 6 },
-      { name: '웨딩 케이크', price: 60, max: 6 },
-      { name: '황금 크라운 케이크', price: 130, max: 6 }
-    ],
-    g_cam: [null,
-      { name: '즉석 필름', gen: false, max: 6 },
-      { name: '폴라로이드', gen: false, max: 6 },
-      { name: '빈티지 카메라', gen: true, spawns: 'cam', max: 6 },
-      { name: '시네마 캠코더', gen: true, spawns: 'cam', max: 6, bonus: true },
-      { name: '황금 영사기', gen: true, spawns: 'cam', max: 6, bonus: true },
-      { name: '전설의 영화관', gen: true, spawns: 'cam', max: 6, bonus: true }
-    ],
-    cam: [null,
-      { name: '스냅 사진', price: 2, max: 6 },
-      { name: '추억 앨범', price: 5, max: 6 },
-      { name: '필름 릴', price: 12, max: 6 },
-      { name: '레트로 카세트', price: 28, max: 6 },
-      { name: '미니 영사기', price: 60, max: 6 },
-      { name: '시네마 트로피', price: 130, max: 6 }
-    ],
-    g_kit: [null,
-      { name: '카라비너', gen: false, max: 6 },
-      { name: '실타래', gen: false, max: 6 },
-      { name: '구조 파우치', gen: true, spawns: 'kit', max: 6 },
-      { name: '탐험가 키트', gen: true, spawns: 'kit', max: 6, bonus: true },
-      { name: '황금 탐험가 상자', gen: true, spawns: 'kit', max: 6, bonus: true },
-      { name: '전설의 보물 창고', gen: true, spawns: 'kit', max: 6, bonus: true }
-    ],
-    kit: [null,
-      { name: '나침반', price: 2, max: 6 },
-      { name: '손전등', price: 5, max: 6 },
-      { name: '쌍안경', price: 12, max: 6 },
-      { name: '보물 상자', price: 28, max: 6 },
-      { name: '황금 상자', price: 60, max: 6 },
-      { name: '로열 상자', price: 130, max: 6 }
-    ],
     star: [null,
       { name: '작은 별조각', collectCoin: 5, max: 3 },
       { name: '쌍둥이 별', collectCoin: 15, max: 3 },
@@ -1573,6 +1575,47 @@ window.__TMA_STATS = (function () {
       { name: '오버차지 코어', collectEnergy: 35, max: 3 }
     ]
   };
+  PRODUCT_CHAINS.forEach(c => {
+    CATALOG[c] = [null, ...PRODUCT_NAMES[c].map((nm, i) => ({ name: nm, price: PRICES10[i], max: BASE_LV_MAX }))];
+  });
+  GEN_CHAIN_LIST.forEach(gc => {
+    const spawns = gc.slice(2);
+    CATALOG[gc] = [null,
+      { name: GEN_NAMES[gc][0], gen: false, max: GEN_LV_MAX },
+      { name: GEN_NAMES[gc][1], gen: false, max: GEN_LV_MAX },
+      { name: GEN_NAMES[gc][2], gen: true, spawns, max: GEN_LV_MAX },
+      { name: GEN_NAMES[gc][3], gen: true, spawns, max: GEN_LV_MAX, bonus: true },
+      { name: GEN_NAMES[gc][4], gen: true, spawns, max: GEN_LV_MAX, bonus: true },
+      { name: GEN_NAMES[gc][5], gen: true, spawns, max: GEN_LV_MAX, bonus: true }
+    ];
+  });
+  /* Lv.11 이상 무한 초월 등급 명칭·가격·메타 */
+  function infTierName(lv) {
+    const t = lv - BASE_LV_MAX;
+    const tiers = ['', '전설', '초월', '황실 명작', '신화', '성좌', '천상'];
+    const nm = t <= 6 ? tiers[t] : '초월';
+    return `${nm} Lv.${lv}`;
+  }
+  function infMeta(c, lv) {
+    const base = CATALOG[c] && CATALOG[c][BASE_LV_MAX];
+    if (!base) return null;
+    const price = Math.round(base.price * Math.pow(2.35, lv - BASE_LV_MAX));
+    return { name: `${base.name} ${infTierName(lv)}`, price, max: lv, inf: true };
+  }
+  /* Lv.11+ 아이템도 CATALOG[c][lv] 로 자연스럽게 읽히도록 Product 체인 행을 Proxy로 감싼다 */
+  PRODUCT_CHAINS.forEach(c => {
+    const row = CATALOG[c];
+    CATALOG[c] = new Proxy(row, {
+      get(target, prop, recv) {
+        if (typeof prop === 'string' && /^\d+$/.test(prop)) {
+          const n = Number(prop);
+          if (n < target.length) return target[n];
+          if (n > BASE_LV_MAX && n < 1000) return infMeta(c, n);
+        }
+        return Reflect.get(target, prop, recv);
+      }
+    });
+  });
 
   /* ── 테마별 아이템 이름·설명 ───────────────────────────────────────
      · CATALOG는 게임 규칙(가격·최대레벨·생성기 여부)을 그대로 갖고 있고,
@@ -1582,26 +1625,34 @@ window.__TMA_STATS = (function () {
       label: '아틀리에', icon: '🎨', shopTitle: '🛒 아틀리에 상점', codexTitle: '📖 아틀리에 도감',
       cat: {
         g_art: [null, { n: '스케치 노트', d: '첫 아이디어를 적는 스케치 노트' }, { n: '색연필 케이스', d: '가지런한 색연필이 든 케이스' }, { n: '물감 팔레트', d: '다채로운 물감이 담긴 팔레트' }, { n: '마스터 화구함', d: '장인의 손때가 밴 화구함' }, { n: '황금 화구함', d: '금빛 테두리를 두른 대가의 화구함' }, { n: '전설의 화실', d: '전설로 남은 거장의 작업실' }],
-        art: [null, { n: '물감 튜브', d: '짜면 나오는 알록달록 물감' }, { n: '미술 팔레트', d: '색을 섞어 만드는 팔레트' }, { n: '파도 풍경화', d: '푸른 파도가 일렁이는 풍경화' }, { n: '도자기 화병', d: '은은한 빛깔의 도자기 화병' }, { n: '아르카나 화병', d: '고대 문양이 새겨진 비밀의 화병' }, { n: '왕실 명화', d: '왕실 금고에 있던 걸작 명화' }],
+        art: [null, { n: '물감 튜브', d: '짜면 나오는 알록달록 물감' }, { n: '미술 팔레트', d: '색을 섞어 만드는 팔레트' }, { n: '파도 풍경화', d: '푸른 파도가 일렁이는 풍경화' }, { n: '도자기 화병', d: '은은한 빛깔의 도자기 화병' }, { n: '아르카나 화병', d: '고대 문양이 새겨진 비밀의 화병' }, { n: '왕실 명화', d: '왕실 금고에 있던 걸작 명화' }, { n: '황금빛 걸작', d: '금빛 물감이 흐르는 걸작' }, { n: '성좌의 벽화', d: '별자리가 수놓인 신비한 벽화' }, { n: '신화의 태피스트리', d: '신화가 직조된 태피스트리' }, { n: '아르카나의 걸작', d: '전설로 남은 최고의 걸작' }],
         g_ice: [null, { n: '미니 얼음컵', d: '시원한 열을 식히는 얼음컵' }, { n: '셰이커 믹서', d: '흔들어 섞는 셰이커 믹서' }, { n: '젤라또 머신', d: '부드러운 젤라또를 뽑는 기계' }, { n: '로열 파르페 머신', d: '왕실 등급 파르페를 만드는 기계' }, { n: '황금 파르페 머신', d: '황금빛 크림을 쏟아내는 파르페 머신' }, { n: '전설의 디저트 머신', d: '전설의 맛을 빚어내는 거장의 머신' }],
-        ice: [null, { n: '딸기 아이스크림', d: '딸기 한 알을 얹은 콘 아이스크림' }, { n: '베리 투스쿱', d: '베리 두 스쿱의 달콤함' }, { n: '선데 파르페', d: '크림을 얹은 선데 파르페' }, { n: '디저트 세트', d: '케이크가 담긴 디저트 세트' }, { n: '웨딩 케이크', d: '축제의 하이라이트 웨딩 케이크' }, { n: '황금 크라운 케이크', d: '왕관을 얹은 황금 케이크' }],
+        ice: [null, { n: '딸기 아이스크림', d: '딸기 한 알을 얹은 콘 아이스크림' }, { n: '베리 투스쿱', d: '베리 두 스쿱의 달콤함' }, { n: '선데 파르페', d: '크림을 얹은 선데 파르페' }, { n: '디저트 세트', d: '케이크가 담긴 디저트 세트' }, { n: '웨딩 케이크', d: '축제의 하이라이트 웨딩 케이크' }, { n: '황금 크라운 케이크', d: '왕관을 얹은 황금 케이크' }, { n: '오로라 무스 케이크', d: '오로라 빛이 흐르는 무스 케이크' }, { n: '성좌의 슈가 아트', d: '별자리를 그린 슈가 아트' }, { n: '신화의 디저트 타워', d: '신화 속 과자가 층층이 쌓인 타워' }, { n: '아르카나 그랜드 뷔페', d: '전설의 디저트가 가득한 뷔페' }],
         g_cam: [null, { n: '즉석 필름', d: '아직 현상되지 않은 즉석 필름' }, { n: '폴라로이드', d: '찰칵, 폴라로이드 카메라' }, { n: '빈티지 카메라', d: '오래된 명기, 빈티지 카메라' }, { n: '시네마 캠코더', d: '영화를 담는 시네마 캠코더' }, { n: '황금 영사기', d: '화면을 금빛으로 물드는 영사기' }, { n: '전설의 영화관', d: '전설의 명작을 상영하는 영화관' }],
-        cam: [null, { n: '스냅 사진', d: '순간을 담은 스냅 사진' }, { n: '추억 앨범', d: '추억이 쌓인 앨범' }, { n: '필름 릴', d: '장면이 이어진 필름 릴' }, { n: '레트로 카세트', d: '그 시절의 소리가 담긴 카세트' }, { n: '미니 영사기', d: '벽에 영화를 비추는 영사기' }, { n: '시네마 트로피', d: '최고의 작품에 주는 트로피' }],
+        cam: [null, { n: '스냅 사진', d: '순간을 담은 스냅 사진' }, { n: '추억 앨범', d: '추억이 쌓인 앨범' }, { n: '필름 릴', d: '장면이 이어진 필름 릴' }, { n: '레트로 카세트', d: '그 시절의 소리가 담긴 카세트' }, { n: '미니 영사기', d: '벽에 영화를 비추는 영사기' }, { n: '시네마 트로피', d: '최고의 작품에 주는 트로피' }, { n: '황금빛 영화 세트', d: '황금빛으로 빛나는 영화 세트' }, { n: '환상의 파노라마', d: '환상이 펼쳐지는 파노라마' }, { n: '성좌의 필름', d: '별자리가 새겨진 필름' }, { n: '아르카나 시네마', d: '전설의 명작을 담은 시네마' }],
         g_kit: [null, { n: '카라비너', d: '장비를 거는 튼튼한 카라비너' }, { n: '실타래', d: '언제나 요긴한 실타래' }, { n: '구조 파우치', d: '구조 장비가 든 파우치' }, { n: '탐험가 키트', d: '탐험을 준비하는 만능 키트' }, { n: '황금 탐험가 상자', d: '금빛 잠금장치가 달린 탐험 상자' }, { n: '전설의 보물 창고', d: '전설의 보물이 가득한 창고' }],
-        kit: [null, { n: '나침반', d: '길을 알려주는 황금 나침반' }, { n: '손전등', d: '어둠을 밝히는 손전등' }, { n: '쌍안경', d: '멀리 보는 쌍안경' }, { n: '보물 상자', d: '무엇이 들었을까, 보물 상자' }, { n: '황금 상자', d: '반짝이는 황금 상자' }, { n: '로열 상자', d: '로열 인장이 찍힌 최고의 상자' }]
+        kit: [null, { n: '나침반', d: '길을 알려주는 황금 나침반' }, { n: '손전등', d: '어둠을 밝히는 손전등' }, { n: '쌍안경', d: '멀리 보는 쌍안경' }, { n: '보물 상자', d: '무엇이 들었을까, 보물 상자' }, { n: '황금 상자', d: '반짝이는 황금 상자' }, { n: '로열 상자', d: '로열 인장이 찍힌 최고의 상자' }, { n: '대륙의 보물지도', d: '대륙 곳곳이 그려진 지도' }, { n: '유적의 황금 열쇠', d: '유적을 여는 황금 열쇠' }, { n: '신화의 유물 상자', d: '신화 속 유물이 든 상자' }, { n: '아르카나 보물전당', d: '전설의 보물이 잠든 전당' }],
+        g_rose: [null, { n: '장미 씨앗 상자', d: '황실 장미의 씨앗이 든 상자' }, { n: '꽃 장식 화분', d: '로즈 리본으로 묶은 화분' }, { n: '황실 온실', d: '사계절 장미가 피는 황실 온실' }, { n: '대공가의 장미 온실', d: '대공가의 장미를 가꾸는 온실' }, { n: '황실 향수 아틀리에', d: '장미 향수를 빚는 아틀리에' }, { n: '여왕의 장미 궁전', d: '장미로 장식된 전설의 궁전' }],
+        rose: [null, { n: '장미 꽃잎', d: '이슬 맺힌 장미 꽃잎' }, { n: '로즈 꽃다발', d: '리본으로 묶은 로즈 꽃다발' }, { n: '황금 물뿌리개', d: '장미에 물을 주는 황금 물뿌리개' }, { n: '크림 로즈 화병', d: '크림빛 장미를 담은 골드 화병' }, { n: '온실 장미 화분', d: '온실에서 활짝 핀 장미 화분' }, { n: '로얄 로즈 부케', d: '황실의 로즈 부케' }, { n: '황실 장미 온실', d: '황실의 장미를 가꾸는 유리 온실' }, { n: '로열 골드 부케', d: '분홍과 크림 장미를 담은 황금 꽃병 부케' }, { n: '천상의 장미 테라스', d: '구름 위 정원 같은 장미 테라스' }, { n: '여왕의 장미 아치', d: '대관식 길을 장식하는 장미 아치' }],
+        g_note: [null, { n: '음표 인장 상자', d: '음표 인장이 찍힌 상자' }, { n: '악보 보관함', d: '악보를 품격 있게 담는 보관함' }, { n: '살롱 오르골', d: '맑은 선율의 살롱 오르골' }, { n: '대공가의 연회장', d: '선율이 흐르는 대공가 연회장' }, { n: '황실 오페라 하우스', d: '황실의 오페라 하우스' }, { n: '여왕의 대관식 홀', d: '대관식의 선율이 울리는 홀' }],
+        note: [null, { n: '황실 장미 인장', d: '장미와 진주로 빚은 황금 인장 메달' }, { n: '미니 오르골', d: '태엽을 감으면 울리는 미니 오르골' }, { n: '악보 두루마리', d: '리본으로 묶은 악보 두루마리' }, { n: '백조 오르골', d: '백조와 장미가 올라간 도자기 오르골' }, { n: '황금 하프', d: '천상의 선율을 내는 황금 하프' }, { n: '로열 블루 피아노', d: '장미가 장식된 블루 그랜드 피아노' }, { n: '로즈 하프', d: '장미와 진주로 장식한 대공가의 하프' }, { n: '백조의 오르골 상자', d: '금빛 액자 속 백조 오르골' }, { n: '대관식 오르간', d: '대관식의 웅장한 오르간' }, { n: '대공가의 교향곡', d: '전설로 남은 대공가의 교향곡' }],
       }
     },
     princess: {
       label: '귀족 영애', icon: '👑', shopTitle: '👑 귀족 영애 살롱', codexTitle: '👑 귀족 영애 도감',
       cat: {
         g_art: [null, { n: '벨벳 보석함', d: '로열 블루 벨벳을 입힌 앤틱 보석함' }, { n: '진주 장식함', d: '진주가 알알이 박힌 장식함' }, { n: '황실 보석 금고', d: '사파이어가 박힌 황실 보석 금고' }, { n: '대공가의 보물함', d: '왕관 문장과 루비가 박힌 대공가의 보물함' }, { n: '제국 황금 보석함', d: '제국 금장이 박힌 황금 보석함' }, { n: '여왕의 보석 보관소', d: '여왕의 보물이 잠든 비밀 보관소' }],
-        art: [null, { n: '진주 드롭 이어링', d: '진주가 방울방울 떨어지는 우아한 이어링' }, { n: '스타 사파이어 브로치', d: '금빛 세공에 사파이어를 품은 브로치' }, { n: '루비 로즈 브로치', d: '루비와 장미가 어우러진 로즈 브로치' }, { n: '로즈골드 펄 네클리스', d: '금빛 고리에 진주가 이어진 목걸이' }, { n: '로즈 로열 에그', d: '장미와 사파이어로 장식한 황실 보석 알' }, { n: '제국 로즈 티아라', d: '금빛 세공과 장미가 어우러진 제국의 티아라' }],
+        art: [null, { n: '진주 드롭 이어링', d: '진주가 방울방울 떨어지는 우아한 이어링' }, { n: '스타 사파이어 브로치', d: '금빛 세공에 사파이어를 품은 브로치' }, { n: '루비 로즈 브로치', d: '루비와 장미가 어우러진 로즈 브로치' }, { n: '로즈골드 펄 네클리스', d: '금빛 고리에 진주가 이어진 목걸이' }, { n: '로즈 로열 에그', d: '장미와 사파이어로 장식한 황실 보석 알' }, { n: '제국 로즈 티아라', d: '금빛 세공과 장미가 어우러진 제국의 티아라' }, { n: '황후의 사파이어 셋', d: '사파이어와 진주를 한 벌로 맞춘 황후의 셋' }, { n: '별빛 다이아 크라운', d: '별처럼 빛나는 다이아 크라운' }, { n: '대관식 로열 셉터', d: '대관식을 빛내는 황실 셉터' }, { n: '제국 전설의 성왕관', d: '제국에 전해 내려오는 전설의 왕관' }],
         g_ice: [null, { n: '황금 티스푼', d: '살롱 티타임을 여는 황금 티스푼' }, { n: '로즈 본차이나 티컵', d: '장미가 피어난 본차이나 티컵과 소서' }, { n: '로열 골드 티포트', d: '금빛 덩굴무늬가 감싼 로열 티포트' }, { n: '살롱 티 스탠드', d: '마카롱과 케이크가 층층이 놓인 살롱 티 스탠드' }, { n: '황실 그랜드 티 스탠드', d: '황금빛 케이크가 올라간 그랜드 스탠드' }, { n: '여왕의 살롱 티 세트', d: '여왕의 티타임을 위해 차린 전설의 세트' }],
-        ice: [null, { n: '로즈 마카롱 세트', d: '장밋빛 마카롱을 곱게 담은 로즈 접시' }, { n: '로즈 컵케이크', d: '장미 크림을 소용돌이처럼 올린 컵케이크' }, { n: '로즈 슈크림 부케', d: '장미와 슈크림을 부케처럼 모은 디저트' }, { n: '애프터눈 티 세트', d: '티포트와 찻잔을 함께 차린 애프터눈 티 세트' }, { n: '크리스털 로즈 티컵', d: '장미 크림이 어우러진 크리스털 티컵' }, { n: '로얄 크라운 케이크', d: '왕관과 진주, 핑크 리본을 얹은 케이크' }],
+        ice: [null, { n: '로즈 마카롱 세트', d: '장밋빛 마카롱을 곱게 담은 로즈 접시' }, { n: '로즈 컵케이크', d: '장미 크림을 소용돌이처럼 올린 컵케이크' }, { n: '로즈 슈크림 부케', d: '장미와 슈크림을 부케처럼 모은 디저트' }, { n: '애프터눈 티 세트', d: '티포트와 찻잔을 함께 차린 애프터눈 티 세트' }, { n: '크리스털 로즈 티컵', d: '장미 크림이 어우러진 크리스털 티컵' }, { n: '로얄 크라운 케이크', d: '왕관과 진주, 핑크 리본을 얹은 케이크' }, { n: '골든 로즈 케이크 타워', d: '황금 장미가 층층이 쌓인 케이크 타워' }, { n: '크리스털 샴페인 분수', d: '축하의 건배가 넘치는 샴페인 분수' }, { n: '황실 연회 디저트 타워', d: '황실 연회를 장식하는 디저트 타워' }, { n: '제국 대관식 케이크', d: '대관식의 마지막을 장식하는 케이크' }],
         g_cam: [null, { n: '자수 레이스 파우치', d: '핑크 리본으로 조인 레이스 드로우스트링 파우치' }, { n: '앤틱 손거울', d: '장미 세공이 올려진 바로크풍 금빛 손거울' }, { n: '로즈우드 화장함', d: '서랍과 장미 세공이 화려한 로즈우드 화장함' }, { n: '살롱 퍼퓸 박스', d: '크리스털 향수병과 장미를 채운 살롱 향수함' }, { n: '황실 뷰티 살롱', d: '온갖 향과 화장품이 어우러진 살롱' }, { n: '여왕의 화장대', d: '여왕만을 위해 꾸민 전설의 화장대' }],
-        cam: [null, { n: '자수 레이스 손수건', d: '장미 자수가 놓아진 레이스 손수건' }, { n: '크리스털 향수병', d: '금빛 리본이 감긴 핑크 크리스털 향수병' }, { n: '밀랍 봉인 편지', d: '붉은 밀랍 인장과 진주로 봉인한 편지' }, { n: '실크 손부채', d: '블루 새틴과 장미로 장식한 손부채' }, { n: '무도회 가면', d: '금빛 세공과 진주로 치장한 무도회 가면' }, { n: '레이스 양산', d: '금빛 손잡이와 레이스로 된 우아한 양산' }],
+        cam: [null, { n: '자수 레이스 손수건', d: '장미 자수가 놓아진 레이스 손수건' }, { n: '크리스털 향수병', d: '금빛 리본이 감긴 핑크 크리스털 향수병' }, { n: '밀랍 봉인 편지', d: '붉은 밀랍 인장과 진주로 봉인한 편지' }, { n: '실크 손부채', d: '블루 새틴과 장미로 장식한 손부채' }, { n: '무도회 가면', d: '금빛 세공과 진주로 치장한 무도회 가면' }, { n: '레이스 양산', d: '금빛 손잡이와 레이스로 된 우아한 양산' }, { n: '황금 자수 스크린', d: '황금 실로 장미를 수놓은 병풍' }, { n: '로코코 파우더 세트', d: '진주빛 파우더와 퍼프가 든 세트' }, { n: '황실 살롱 향수 컬렉션', d: '황실 살롱의 향을 모은 컬렉션' }, { n: '여왕의 대관식 향수', d: '대관식의 날을 위해 빚은 전설의 향수' }],
         g_kit: [null, { n: '새틴 리본 상자', d: '핑크 리본을 큼직하게 묶은 새틴 선물 상자' }, { n: '황실 초대장', d: '금빛 밀랍 인장과 장미를 얹은 황실 초대장' }, { n: '살롱 드레스 마네킹', d: '금빛 액자에 올려진 화이트 드레스 마네킹' }, { n: '로코코 살롱 거울', d: '장미가 피어난 로코코풍 금빛 살롱 거울' }, { n: '황실 무도회 드레스룸', d: '무도회 드레스가 가득한 드레스룸' }, { n: '여왕의 대관식 홀', d: '대관식이 열리는 전설의 홀' }],
-        kit: [null, { n: '크리스탈 유리구두', d: '은은하게 빛나는 화이트 크리스탈 유리구두' }, { n: '로즈 코르사주', d: '진주와 장미를 모은 우아한 코르사주 브로치' }, { n: '로즈 새틴 드레스', d: '퍼 트리밍과 장미가 달린 로즈 새틴 드레스' }, { n: '벨벳 케이프', d: '흰 털장식과 금빛 자수가 화려한 로열 벨벳 케이프' }, { n: '오트쿠튀르 볼가운', d: '블루와 금빛 자수가 흐르는 황실 볼가운' }, { n: '황금 마차', d: '금빛 수레바퀴와 왕관 세공을 얹은 황금 마차' }]
+        kit: [null, { n: '크리스탈 유리구두', d: '은은하게 빛나는 화이트 크리스탈 유리구두' }, { n: '로즈 코르사주', d: '진주와 장미를 모은 우아한 코르사주 브로치' }, { n: '로즈 새틴 드레스', d: '퍼 트리밍과 장미가 달린 로즈 새틴 드레스' }, { n: '벨벳 케이프', d: '흰 털장식과 금빛 자수가 화려한 로열 벨벳 케이프' }, { n: '오트쿠튀르 볼가운', d: '블루와 금빛 자수가 흐르는 황실 볼가운' }, { n: '황금 마차', d: '금빛 수레바퀴와 왕관 세공을 얹은 황금 마차' }, { n: '로즈 프린세스 드레스', d: '장미 자수가 흐드러진 프린세스 드레스' }, { n: '황금 자수 로브', d: '황금 실로 왕실 문장을 수놓은 로브' }, { n: '별빛 대관식 예복', d: '별빛 보석이 박힌 대관식 예복' }, { n: '제국 여왕의 대관식 드레스', d: '대관식의 주인공을 위한 전설의 드레스' }],
+        g_rose: [null, { n: '장미 씨앗 상자', d: '황실 장미의 씨앗이 든 상자' }, { n: '꽃 장식 화분', d: '로즈 리본으로 묶은 화분' }, { n: '황실 온실', d: '사계절 장미가 피는 황실 온실' }, { n: '대공가의 장미 온실', d: '대공가의 장미를 가꾸는 온실' }, { n: '황실 향수 아틀리에', d: '장미 향수를 빚는 아틀리에' }, { n: '여왕의 장미 궁전', d: '장미로 장식된 전설의 궁전' }],
+        rose: [null, { n: '장미 꽃잎', d: '이슬 맺힌 장미 꽃잎' }, { n: '로즈 꽃다발', d: '리본으로 묶은 로즈 꽃다발' }, { n: '황금 물뿌리개', d: '장미에 물을 주는 황금 물뿌리개' }, { n: '크림 로즈 화병', d: '크림빛 장미를 담은 골드 화병' }, { n: '온실 장미 화분', d: '온실에서 활짝 핀 장미 화분' }, { n: '로얄 로즈 부케', d: '황실의 로즈 부케' }, { n: '황실 장미 온실', d: '황실의 장미를 가꾸는 유리 온실' }, { n: '로열 골드 부케', d: '분홍과 크림 장미를 담은 황금 꽃병 부케' }, { n: '천상의 장미 테라스', d: '구름 위 정원 같은 장미 테라스' }, { n: '여왕의 장미 아치', d: '대관식 길을 장식하는 장미 아치' }],
+        g_note: [null, { n: '음표 인장 상자', d: '음표 인장이 찍힌 상자' }, { n: '악보 보관함', d: '악보를 품격 있게 담는 보관함' }, { n: '살롱 오르골', d: '맑은 선율의 살롱 오르골' }, { n: '대공가의 연회장', d: '선율이 흐르는 대공가 연회장' }, { n: '황실 오페라 하우스', d: '황실의 오페라 하우스' }, { n: '여왕의 대관식 홀', d: '대관식의 선율이 울리는 홀' }],
+        note: [null, { n: '황실 장미 인장', d: '장미와 진주로 빚은 황금 인장 메달' }, { n: '미니 오르골', d: '태엽을 감으면 울리는 미니 오르골' }, { n: '악보 두루마리', d: '리본으로 묶은 악보 두루마리' }, { n: '백조 오르골', d: '백조와 장미가 올라간 도자기 오르골' }, { n: '황금 하프', d: '천상의 선율을 내는 황금 하프' }, { n: '로열 블루 피아노', d: '장미가 장식된 블루 그랜드 피아노' }, { n: '로즈 하프', d: '장미와 진주로 장식한 대공가의 하프' }, { n: '백조의 오르골 상자', d: '금빛 액자 속 백조 오르골' }, { n: '대관식 오르간', d: '대관식의 웅장한 오르간' }, { n: '대공가의 교향곡', d: '전설로 남은 대공가의 교향곡' }]
       }
     }
   };
@@ -1610,11 +1661,14 @@ window.__TMA_STATS = (function () {
   function itemName(c, lv) {
     const p = themePack().cat[c];
     if (p && p[lv] && p[lv].n) return p[lv].n;
+    if (p && lv > BASE_LV_MAX && p[BASE_LV_MAX]) return `${p[BASE_LV_MAX].n} ${infTierName(lv)}`;
     return (CATALOG[c] && CATALOG[c][lv] && CATALOG[c][lv].name) || '';
   }
   function itemDesc(c, lv) {
     const p = themePack().cat[c];
-    return (p && p[lv] && p[lv].d) || '';
+    if (p && p[lv] && p[lv].d) return p[lv].d;
+    if (p && lv > BASE_LV_MAX && p[BASE_LV_MAX]) return `${p[BASE_LV_MAX].d} — ${infTierName(lv)} 등급`;
+    return '';
   }
   function itemLabel(c, lv) { return `${itemName(c, lv)}(Lv.${lv})`; }
 
@@ -1683,7 +1737,7 @@ window.__TMA_STATS = (function () {
     { id: 'hourglass', icon: '⏳', name: '황금 모래시계 +1', sub: '충전 중인 생성기를 즉시 충전', cost: 240, run: () => { boosters.hourglass += 1; } },
     { id: 'scissors', icon: '✂️', name: '황실 가위 +1', sub: 'Lv.2+ 일반 아이템을 한 단계 낮은 2개로 분리', cost: 180, run: () => { boosters.scissors += 1; } },
     { id: 'mirror', icon: '🪞', name: '황실 복제 거울 +1', sub: '선택한 일반 아이템을 빈 칸에 1개 복제', cost: 200, run: () => { boosters.mirror += 1; } },
-    { id: 'genpart', icon: '🧩', name: '랜덤 생성기 부품 Lv.1', sub: '빈 보드 칸 또는 보관함에 지급', cost: 300, needsSlot: true, run: () => { giveItemToBoardOrInv({ c: pick(['g_art', 'g_ice', 'g_cam', 'g_kit']), lv: 1 }); } },
+    { id: 'genpart', icon: '🧩', name: '랜덤 생성기 부품 Lv.1', sub: '빈 보드 칸 또는 보관함에 지급', cost: 300, needsSlot: true, run: () => { giveItemToBoardOrInv({ c: pick(partChainPool()), lv: 1 }); } },
     { id: 'upgrade', icon: '🔮', name: '승급의 다이아 +1', sub: '선택한 아이템을 1단계 승급', cost: 400, run: () => { boosters.upgrade += 1; } },
     { id: 'chest4', icon: '🎁', name: '귀족 선물 상자', sub: '랜덤 Lv.4 아이템 1개', cost: 550, needsSlot: true, run: () => { giveRandomItem(4, 4); } },
     /* ── 👑 황실 고급 교환소 (별이 많이 쌓인 유저용 고급·실용 아이템) ── */
@@ -1691,7 +1745,7 @@ window.__TMA_STATS = (function () {
     { id: 'premenergy100', premium: true, icon: '⚡', name: '풀 에너지 엘릭서', sub: '보유 에너지에 즉시 +100 충전', cost: 280, run: () => { energy = Math.min(getMaxEnergy() + 200, energy + 100); } },
     { id: 'premallcharge', premium: true, icon: '⌛', name: '전체 생성기 즉시 충전', sub: '쿨타임 중인 모든 생성기 초기화', cost: 420, needsCd: true, run: () => { resetAllGenCooldowns(); } },
     { id: 'premorderbox', premium: true, icon: '🎀', name: '황실 주문 봉인함', sub: '현재 손님 주문 품목 중 가장 높은 등급 1개 즉시 생성', cost: 650, needsSlot: true, needsOrder: true, run: () => { giveHighestOrderItem(); } },
-    { id: 'premgenbox', premium: true, icon: '🎁', name: '공작가 고급 생성기 상자', sub: '랜덤 생성기 부품 Lv.2 즉시 생성 (생성기 레벨업에 유리)', cost: 750, needsSlot: true, run: () => { giveItemToBoardOrInv({ c: pick(['g_art', 'g_ice', 'g_cam', 'g_kit']), lv: 2 }); } },
+    { id: 'premgenbox', premium: true, icon: '🎁', name: '공작가 고급 생성기 상자', sub: '랜덤 생성기 부품 Lv.2 즉시 생성 (생성기 레벨업에 유리)', cost: 750, needsSlot: true, run: () => { giveItemToBoardOrInv({ c: pick(partChainPool()), lv: 2 }); } },
     { id: 'premtresure', premium: true, icon: '👑', name: '전설의 영애 보물함', sub: 'Lv.5 고등급 아이템 즉시 소환 + 🔮 승급의 다이아 1개 보너스', cost: 950, needsSlot: true, run: () => { giveRandomItem(5, 5); boosters.upgrade += 1; } }
   ];
 
@@ -1729,7 +1783,7 @@ window.__TMA_STATS = (function () {
     { id: 'allcharge', icon: '⌛', name: '전체 생성기 즉시 충전', sub: '쿨타임 중인 모든 생성기 초기화', cost: 8, needsCd: true, run: () => { resetAllGenCooldowns(); } },
     { id: 'upgrade', icon: '🔮', name: '승급의 다이아 +1', sub: '선택한 아이템 1단계 승급권', cost: 9, run: () => { boosters.upgrade += 1; } },
     { id: 'box3', icon: '🎁', name: '로열 랜덤 상자', sub: '활성 사슬의 Lv.3 아이템 1개', cost: 10, needsSlot: true, run: () => { giveRandomItem(3, 3); } },
-    { id: 'genpart2', icon: '🧩', name: '생성기 부품 상자', sub: '랜덤 생성기 부품 Lv.1~2 (높은 확률 Lv.2)', cost: 6, needsSlot: true, run: () => { giveItemToBoardOrInv({ c: pick(['g_art', 'g_ice', 'g_cam', 'g_kit']), lv: Math.random() < 0.35 ? 2 : 1 }); } },
+    { id: 'genpart2', icon: '🧩', name: '생성기 부품 상자', sub: '랜덤 생성기 부품 Lv.1~2 (높은 확률 Lv.2)', cost: 6, needsSlot: true, run: () => { giveItemToBoardOrInv({ c: pick(partChainPool()), lv: Math.random() < 0.35 ? 2 : 1 }); } },
     { id: 'orderbox', icon: '🎀', name: '주문 봉인함', sub: '현재 손님 주문 품목 중 1개 지급', cost: 16, needsSlot: true, needsOrder: true, run: () => { giveOrderItem(); } }
   ];
 
@@ -1787,7 +1841,7 @@ window.__TMA_STATS = (function () {
       speaker: '🎩 골든프레임 관장',
       intro: '“흥, 이 구질구질한 공방이 버틸 수 있을 것 같나? 진짜 왕실 명화(Lv.6)를 내놓지 못하면 가게를 넘기게!”',
       outro: '“말도 안 돼… 이런 걸작을 만들어 내다니! 완패를 인정하네. 이제 이 마을의 VIP는 자네야!”',
-      goalOrders: 10, minReqs: 2, maxReqs: 3, extraReqChance: 0.8, minLv: 3, maxLv: 6, lvBias: 0.55,
+      goalOrders: 10, minReqs: 2, maxReqs: 3, extraReqChance: 0.8, minLv: 3, maxLv: 7, lvBias: 0.55,
       mustInclude: { c: 'art', lv: 6, label: '왕실 명화(Lv.6)' },
       rewardCoin: 1600, rewardGem: 30, rewardEnergy: 90, rewardGenPart: 2,
       perkId: 'vip_gold', perkIcon: '👑', perkName: 'VIP 장인 특권', perkDesc: '모든 손님 주문 별(⭐) 보상 영구 +25% 증가'
@@ -1797,7 +1851,7 @@ window.__TMA_STATS = (function () {
       speaker: '🎉 마을 주민 일동',
       intro: '“달빛 아틀리에가 마을의 전설이 됐어요! 축제를 준비하다 보니 황실에서 부름이 올 것만 같아요!”',
       outro: '“축제 대성공! 그런데… 황실에서 금빛 초대장이 날아왔어요. 이제 더 넓은 무대로!”',
-      goalOrders: 12, minReqs: 2, maxReqs: 3, extraReqChance: 0.9, minLv: 4, maxLv: 6, lvBias: 0.62,
+      goalOrders: 12, minReqs: 2, maxReqs: 3, extraReqChance: 0.9, minLv: 4, maxLv: 7, lvBias: 0.62,
       mustInclude: { c: 'ice', lv: 6, label: 'Lv.6 디저트' },
       rewardCoin: 2200, rewardGem: 32, rewardEnergy: 110, rewardGenPart: 2,
       perkId: 'energy_saving', perkIcon: '🍀', perkName: '알뜰 소환', perkDesc: '생성기 소환 시 20% 확률로 에너지 소모 0'
@@ -1807,7 +1861,7 @@ window.__TMA_STATS = (function () {
       speaker: '💃 무도회 총무 하린',
       intro: '“오늘 밤 황실 무도회에 귀족 영애들이 몰려와요! 모든 손님이 세 가지씩 주문해요. 최고급 드레스(Lv.6)를 준비하지 못하면 연회장 문이 열리지 않아요!”',
       outro: '“무도회 대성공! 황실의 이름으로 특별한 후원을 약속할게요.”',
-      goalOrders: 14, minReqs: 3, maxReqs: 3, minLv: 4, maxLv: 6, lvBias: 0.52,
+      goalOrders: 14, minReqs: 3, maxReqs: 3, minLv: 4, maxLv: 8, lvBias: 0.52,
       mustInclude: { c: 'kit', lv: 6, label: 'Lv.6 드레스/키트' }, mustCount: 1,
       rewardCoin: 3000, rewardGem: 40, rewardEnergy: 130, rewardGenPart: 2,
       perkId: 'order_gem', perkIcon: '💎', perkName: '황실 후원', perkDesc: '손님 주문 완료 시 💎 +1 보장'
@@ -1817,7 +1871,7 @@ window.__TMA_STATS = (function () {
       speaker: '🔨 경매사 서연',
       intro: '“대공가의 비밀 보석이 경매에 나왔어요! 경매장을 사로잡을 찰나의 보석(Lv.6)을 두 번이나 납품해야 해요!”',
       outro: '“낙찰가 최고 기록! 대공가의 문장이 찍힌 특별 혜택을 드릴게요.”',
-      goalOrders: 16, minReqs: 3, maxReqs: 3, minLv: 4, maxLv: 6, lvBias: 0.50,
+      goalOrders: 16, minReqs: 3, maxReqs: 3, minLv: 4, maxLv: 8, lvBias: 0.50,
       mustInclude: { c: 'art', lv: 6, label: 'Lv.6 아트' }, mustCount: 2,
       rewardCoin: 3800, rewardGem: 52, rewardEnergy: 140, rewardGenPart: 3,
       perkId: 'fever_plus', perkIcon: '🔥', perkName: '불꽃의 열정', perkDesc: '피버 타임 지속 +20초 · 피버 보상 +60%'
@@ -1827,7 +1881,7 @@ window.__TMA_STATS = (function () {
       speaker: '🏛 박람회장 도윤',
       intro: '“제국 각지의 명물이 한자리에 모였어요! 박람회 대표 디저트(Lv.6)를 두 번 납품해야만 출품할 수 있어요!”',
       outro: '“제국 대표 명물로 선정됐어요! 이제 당신의 이름을 모르는 사람이 없네요.”',
-      goalOrders: 18, minReqs: 3, maxReqs: 3, minLv: 4, maxLv: 6, lvBias: 0.50,
+      goalOrders: 18, minReqs: 3, maxReqs: 3, minLv: 5, maxLv: 9, lvBias: 0.50,
       mustInclude: { c: 'ice', lv: 6, label: 'Lv.6 디저트' }, mustCount: 2,
       rewardCoin: 4600, rewardGem: 66, rewardEnergy: 150, rewardGenPart: 3,
       perkId: 'super_tap', perkIcon: '⚡', perkName: '폭풍 연타', perkDesc: '생성기 탭 한도 +8회'
@@ -1837,8 +1891,8 @@ window.__TMA_STATS = (function () {
       speaker: '👸 궁정 시녀 클로이',
       intro: '“여왕님께서 다과회를 여신대요! 최고급 살롱 화장품(Lv.6)을 두 번 납품하고, 모든 손님의 세 가지 주문을 맞춰 주세요!”',
       outro: '“여왕님이 미소 지으셨어요! 궁정의 영광을 함께 나눠요.”',
-      goalOrders: 20, minReqs: 3, maxReqs: 3, minLv: 4, maxLv: 6, lvBias: 0.50,
-      mustInclude: { c: 'cam', lv: 6, label: 'Lv.6 소품' }, mustCount: 2,
+      goalOrders: 20, minReqs: 3, maxReqs: 3, minLv: 5, maxLv: 10, lvBias: 0.50,
+      mustInclude: { c: 'cam', lv: 8, label: 'Lv.8 소품' }, mustCount: 2,
       rewardCoin: 5600, rewardGem: 82, rewardEnergy: 170, rewardGenPart: 3,
       perkId: 'star_rain', perkIcon: '🌟', perkName: '별빛 축복', perkDesc: '손님 주문 ⭐ 보상 +25%'
     },
@@ -1847,8 +1901,8 @@ window.__TMA_STATS = (function () {
       speaker: '🎭 가면 무도회 주최자',
       intro: '“달빛 아래 가면무도회가 열려요! 정체를 감춘 귀족들의 까다로운 세 가지 주문을 모두 들어줘야 해요!”',
       outro: '“가면 너머로 박수가 쏟아졌어요! 이제 마지막 무대만 남았네요.”',
-      goalOrders: 23, minReqs: 3, maxReqs: 3, minLv: 4, maxLv: 6, lvBias: 0.47,
-      mustInclude: { c: 'kit', lv: 6, label: 'Lv.6 드레스/키트' }, mustCount: 2,
+      goalOrders: 23, minReqs: 3, maxReqs: 3, minLv: 5, maxLv: 10, lvBias: 0.47,
+      mustInclude: { c: 'kit', lv: 8, label: 'Lv.8 드레스/키트' }, mustCount: 2,
       rewardCoin: 6800, rewardGem: 100, rewardEnergy: 190, rewardGenPart: 3,
       perkId: 'bubble_master', perkIcon: '🫧', perkName: '버블 마스터', perkDesc: '럭키 버블 등장 확률 +10% · 복제 비용 -1💎'
     },
@@ -1857,8 +1911,8 @@ window.__TMA_STATS = (function () {
       speaker: '👑 여왕 폐하',
       intro: '“마침내 대관식의 날이 왔어요! 제국 최고의 티아라(Lv.6)를 세 번 납품하지 못하면 대관식은 열리지 않아요!”',
       outro: '“대관식 대성공! 제국 최고의 장인에게 영광을! 이제 무한 마스터 모드에서 계속 도전해 보세요!”',
-      goalOrders: 26, minReqs: 3, maxReqs: 3, minLv: 4, maxLv: 6, lvBias: 0.44,
-      mustInclude: { c: 'art', lv: 6, label: 'Lv.6 티아라/아트' }, mustCount: 3,
+      goalOrders: 26, minReqs: 3, maxReqs: 3, minLv: 6, maxLv: 10, lvBias: 0.44,
+      mustInclude: { c: 'art', lv: 10, label: 'Lv.10 티아라/아트' }, mustCount: 3,
       rewardCoin: 8600, rewardGem: 130, rewardEnergy: 220, rewardGenPart: 3,
       perkId: 'grand_master', perkIcon: '🏆', perkName: '그랜드 마스터', perkDesc: '모든 주문 ⭐ 보상 +20% · 💎 보상 +1 · 무한 반복 보상'
     }
@@ -1874,7 +1928,7 @@ window.__TMA_STATS = (function () {
     size: 'tma_board_size_v1', boosters: 'tma_boosters_v1', upgrades: 'tma_upgrades_v1',
     manor: 'tma_manor_v1', event: 'tma_event_v1', gemShop: 'tma_gemshop_v1',
     missions: 'tma_missions_v1',
-    mult: 'tma_boost_mult_v1', codex: 'tma_codex_v1', bubbles: 'tma_bubbles_v1',
+    mult: 'tma_boost_mult_v1', codex: 'tma_codex_v1', bubbles: 'tma_bubbles_v1', chains: 'tma_chains_v1',
     supply: 'tma_supply_v1', fever: 'tma_fever_v1'
   };
   function readJSON(k, fb) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch { return fb; } }
@@ -1956,6 +2010,9 @@ window.__TMA_STATS = (function () {
   let chSpecialDone = readJSON(KEYS.chSpecial, false);
   let chSpecialN = clampInt(readJSON(KEYS.chSpecialN, 0), 0, 999, 0);
   if (chSpecialDone && chSpecialN < 1) chSpecialN = 99;
+  let chainsUnlocked = readJSON(KEYS.chains, []);
+  if (!Array.isArray(chainsUnlocked)) chainsUnlocked = [];
+  chainsUnlocked = chainsUnlocked.filter(c => c === 'rose' || c === 'note');
   let perks = readJSON(KEYS.perks, []);
   let chSeen = readJSON(KEYS.chSeen, 0);
   if (!Array.isArray(perks)) perks = [];
@@ -2139,17 +2196,19 @@ window.__TMA_STATS = (function () {
   }
 
   /* ── 📖 도감(컬렉션): 체인별 아이템·생성기 최초 발견 보상 ── */
-  const CODEX_CHAINS = ['art', 'ice', 'cam', 'kit', 'g_art', 'g_ice', 'g_cam', 'g_kit'];
+  const CODEX_CHAINS = [...PRODUCT_CHAINS, ...GEN_CHAIN_LIST];
+  function codexMaxLv(c) { return String(c).startsWith('g_') ? GEN_LV_MAX : BASE_LV_MAX; }
   function codexKey(c, lv) { return `${c}:${lv}`; }
   function codexReward(c, lv) {
     const g = String(c).startsWith('g_');
     if (g) return [0, 2, 3, 4, 6, 8, 12][lv] || 2;
-    return [0, 1, 1, 2, 3, 5, 8][lv] || 1;
+    return [0, 1, 1, 2, 3, 5, 8, 12, 16, 22, 30][lv] || 1;
   }
-  function codexTotalCount() { return CODEX_CHAINS.length * 6; }
+  function codexTotalCount() { return CODEX_CHAINS.reduce((a, c) => a + codexMaxLv(c), 0); }
   function codexDiscover(c, lv, silent) {
     if (!CATALOG[c] || !CATALOG[c][lv]) return false;
     if (!CODEX_CHAINS.includes(c)) return false;
+    if (lv > codexMaxLv(c)) return false;
     const k = codexKey(c, lv);
     if (codex.found.includes(k)) return false;
     codex.found.push(k);
@@ -2190,6 +2249,7 @@ window.__TMA_STATS = (function () {
     let changed = false;
     const scan = (it) => {
       if (!it || !it.c || !CODEX_CHAINS.includes(it.c)) return;
+      if (it.lv > codexMaxLv(it.c) || !CATALOG[it.c] || !CATALOG[it.c][it.lv]) return;
       const k = codexKey(it.c, it.lv);
       if (!codex.found.includes(k)) { codex.found.push(k); changed = true; }
     };
@@ -2341,7 +2401,7 @@ window.__TMA_STATS = (function () {
     gems += DAILY_SUPPLY.gems;
     coins += DAILY_SUPPLY.coins;
     boosters.hourglass += DAILY_SUPPLY.hourglass;
-    giveItemToBoardOrInv({ c: pick(['g_art', 'g_ice', 'g_cam', 'g_kit']), lv: DAILY_SUPPLY.genPart });
+    giveItemToBoardOrInv({ c: pick(partChainPool()), lv: DAILY_SUPPLY.genPart });
     writeKey(KEYS.supply, supplyState);
     toastMsg(`🎁 오늘의 무료 보급! ⚡+${DAILY_SUPPLY.energy} · 💎+${DAILY_SUPPLY.gems} · ⭐+${DAILY_SUPPLY.coins} · ⏳+${DAILY_SUPPLY.hourglass} · 생성기 부품 Lv.${DAILY_SUPPLY.genPart}`, 3000);
     saveAll(); render();
@@ -2384,7 +2444,25 @@ window.__TMA_STATS = (function () {
   }
 
   function hasPerk(id) { return perks.includes(id); }
-  function curChapter() { return CHAPTERS[Math.min(chapter - 1, CHAPTERS.length - 1)]; }
+  function infChapterDef(n) {
+    const tier = Math.max(1, n - INFINITE_CHAPTER);
+    const cyc = ['art', 'ice', 'cam', 'kit', 'rose', 'note'];
+    const mc = cyc[(tier - 1) % cyc.length];
+    const needN = 3 + Math.floor(tier / 2);
+    return {
+      ch: n, title: `황실 연회 시즌 ${tier}`, diff: '★★★★★★★★★★', speaker: '👑 궁정 사절단',
+      intro: `“제 ${12 + tier}회 황실 연회가 열렸어요! 이번 시즌의 특별 조건은 ${itemLabel(mc, 10)} ${needN}회 납품! 끝없이 이어지는 황실의 밤을 빛내 주세요.”`,
+      outro: `“시즌 ${tier} 연회 대성공! 황실이 다음 시즌을 약속했어요.”`,
+      goalOrders: 26 + tier * 4, minReqs: 3, maxReqs: 3, minLv: 6, maxLv: 10, lvBias: Math.max(0.36, 0.44 - tier * 0.01),
+      mustInclude: { c: mc, lv: 10, label: 'Lv.10 황실 걸작' }, mustCount: needN,
+      rewardCoin: 8600 + tier * 8600, rewardGem: 130 + tier * 32, rewardEnergy: 220 + tier * 30, rewardGenPart: 3,
+      perkId: '', perkIcon: '🏆', perkName: `황실 연회 마스터 시즌 ${tier}`, perkDesc: '무한 시즌 보상', inf: true
+    };
+  }
+  function curChapter() {
+    if (chapter > CHAPTERS.length) return infChapterDef(chapter);
+    return CHAPTERS[Math.min(Math.max(1, chapter), CHAPTERS.length) - 1];
+  }
   function getMaxEnergy() { return MAX_ENERGY + (hasPerk('big_bag') ? 20 : 0) + (manorLv >= 2 ? 20 : 0); }
   function getRegenMs() {
     let ms = ENERGY_REGEN_MS * (hasPerk('fast_regen') ? 0.8 : 1);
@@ -2502,6 +2580,40 @@ window.__TMA_STATS = (function () {
     return chProg >= ch.goalOrders && (!ch.mustInclude || chSpecialDone);
   }
 
+  function partChainPool() { return ['g_art', 'g_ice', 'g_cam', 'g_kit'].concat(chainsUnlocked.map(c => 'g_' + c)); }
+  /* ── 🌹🎼 신규 체인 순차 해금: 챕터·레벨 조건 달성 시 생성기 부품 Lv.1×4 지급 + 해금 팝업 ── */
+  const CHAIN_UNLOCKS = [
+    { c: 'rose', gen: 'g_rose', icon: '🌹', title: '🌹 황실 온실 · 장미 아틀리에 해금!', desc: '새 체인 「장미 · 향수」가 열렸어요! 장미 꽃잎부터 여왕의 장미 향수(Lv.10)까지 10단계이고, 넘치면 Lv.11+ 초월 머지도 계속돼요.', cond: () => chapter >= 5 || lv >= 6 },
+    { c: 'note', gen: 'g_note', icon: '🎼', title: '🎼 대공가 연회장 · 악기 아틀리에 해금!', desc: '새 체인 「연회장 · 악기」가 열렸어요! 음표 조각부터 대공가의 교향곡(Lv.10)까지 10단계이고, 넘치면 Lv.11+ 초월 머지도 계속돼요.', cond: () => chapter >= 8 || lv >= 12 }
+  ];
+  function checkChainUnlocks() {
+    const newly = [];
+    for (const u of CHAIN_UNLOCKS) {
+      if (chainsUnlocked.includes(u.c)) continue;
+      let ok = false; try { ok = !!u.cond(); } catch (e) {}
+      if (!ok) continue;
+      chainsUnlocked.push(u.c);
+      writeKey(KEYS.chains, chainsUnlocked);
+      let given = 0;
+      for (let k = 0; k < 4; k++) if (giveItemToBoardOrInv({ c: u.gen, lv: 1 })) given++;
+      newly.push({ u, given });
+    }
+    if (newly.length) { saveAll(); showUnlockModal(newly); return true; }
+    return false;
+  }
+  function showUnlockModal(newly) {
+    const modal = document.getElementById('unlockModal');
+    const body = document.getElementById('unlockBody');
+    if (!modal || !body) return;
+    const rows = newly.map(({ u }) => `<div class="unlock-card"><div class="unlock-ico">${itemSVG(u.gen, 3)}</div><div><div class="unlock-name">${u.title}</div><div class="unlock-desc">${u.desc}</div></div></div>`).join('');
+    const hints = newly.map(({ u, given }) => `${u.icon} <b>${itemName(u.gen, 1)} Lv.1 ×${given}</b> 지급! 4개를 보드에서 합쳐 <b>Lv.3 생성기</b>를 완성하면 새 체인 주문이 등장해요.`).join('<br>');
+    body.innerHTML = `${rows}<div class="unlock-hint">${hints}</div><button type="button" class="story-claim-btn" id="unlockOkBtn">🎉 새 체인 시작하기</button>`;
+    const ok = body.querySelector('#unlockOkBtn');
+    if (ok) ok.addEventListener('click', closeUnlockModal);
+    modal.classList.add('open');
+  }
+  function closeUnlockModal() { const m = document.getElementById('unlockModal'); if (m) m.classList.remove('open'); }
+
   function activeChains() {
     const set = new Set();
     board.forEach(it => { if (it && !it.locked && CATALOG[it.c]?.[it.lv]?.gen) set.add(CATALOG[it.c][it.lv].spawns); });
@@ -2529,7 +2641,7 @@ window.__TMA_STATS = (function () {
       const bias = (ch.lvBias != null) ? ch.lvBias : (ch.ch >= 5 ? 0.55 : ch.ch >= 3 ? 0.72 : 1);
       const t = Math.pow(Math.random(), bias);
       const itemLv = ch.minLv + Math.floor(t * (ch.maxLv - ch.minLv + 1));
-      reqs.push({ c, lv: Math.min(6, Math.max(1, itemLv)) });
+      reqs.push({ c, lv: Math.min(BASE_LV_MAX, Math.max(1, itemLv)) });
     }
     const baseCoin = reqs.reduce((a, r) => a + r.lv * 34 + 18 + (r.lv >= 4 ? 14 : 0), 0) + (count - 1) * 15;
     const rewardCoin = Math.round(baseCoin * getCoinMult());
@@ -2615,7 +2727,7 @@ window.__TMA_STATS = (function () {
   function giveRandomItem(minLv, maxLv, chain) {
     const chains = chain ? [chain] : (activeChains().length ? activeChains() : ['art', 'ice', 'cam', 'kit']);
     const c = pick(chains);
-    const lv = clampInt(minLv + Math.floor(Math.random() * (maxLv - minLv + 1)), 1, 6, 3);
+    const lv = clampInt(minLv + Math.floor(Math.random() * (maxLv - minLv + 1)), 1, BASE_LV_MAX, 3);
     return giveItemToBoardOrInv({ c, lv });
   }
   function giveOrderItem() {
@@ -2739,7 +2851,7 @@ window.__TMA_STATS = (function () {
     rewards.push({ icon: '⏳', name: '황금 모래시계 +2', sub: '충전 중인 생성기를 즉시 충전' });
     const partLv = clampInt(1 + Math.floor((newLv - 1) / 5), 1, 3);
     if (Math.random() < 0.5) {
-      const gc = pick(['g_art', 'g_ice', 'g_cam', 'g_kit']);
+      const gc = pick(partChainPool());
       if (canGiveItem()) giveItemToBoardOrInv({ c: gc, lv: partLv });
       rewards.push({ icon: '🧩', name: `생성기 부품 Lv.${partLv}`, sub: `${itemName(gc, partLv)} (보드/보관함)` });
     } else {
@@ -2754,7 +2866,7 @@ window.__TMA_STATS = (function () {
     if (newLv % 5 === 0) {
       gems += 10;
       rewards.push({ icon: '💎', name: '보석 +10', sub: '5레벨 보너스' });
-      const gc = pick(['g_art', 'g_ice', 'g_cam', 'g_kit']);
+      const gc = pick(partChainPool());
       if (canGiveItem()) giveItemToBoardOrInv({ c: gc, lv: 2 });
       rewards.push({ icon: '🧩', name: '생성기 부품 Lv.2', sub: '5레벨 보너스' });
     }
@@ -2962,7 +3074,7 @@ window.__TMA_STATS = (function () {
        </div>`;
     const items = [
       { id: 'energy30c', icon: '⚡', name: '에너지 +30⚡', sub: '보유 ⭐로 즉시 충전', cost: 100, kind: 'coin', run: () => { energy = Math.min(getMaxEnergy() + 200, energy + 30); } },
-      { id: 'genpart', icon: '🎁', name: '랜덤 생성기 부품 Lv.1', sub: '빈 보드 칸 또는 보관함에 지급', cost: 8, kind: 'gem', needsSlot: true, run: () => { giveItemToBoardOrInv({ c: pick(['g_art', 'g_ice', 'g_cam', 'g_kit']), lv: 1 }); } }
+      { id: 'genpart', icon: '🎁', name: '랜덤 생성기 부품 Lv.1', sub: '빈 보드 칸 또는 보관함에 지급', cost: 8, kind: 'gem', needsSlot: true, run: () => { giveItemToBoardOrInv({ c: pick(partChainPool()), lv: 1 }); } }
     ];
     items.forEach(it => {
       const bal = it.kind === 'coin' ? coins : gems;
@@ -3510,13 +3622,14 @@ window.__TMA_STATS = (function () {
       const dropChance = 0.18 + (ord.reqs.length >= 2 ? 0.10 : 0) + (maxReqLv >= 4 ? 0.12 : 0);
       if (canGiveItem() && Math.random() < dropChance) {
         const partLv = (chapter >= 8 && maxReqLv >= 5) ? 2 : 1;
-        giveItemToBoardOrInv({ c: pick(['g_art', 'g_ice', 'g_cam', 'g_kit']), lv: partLv });
+        giveItemToBoardOrInv({ c: pick(partChainPool()), lv: partLv });
       }
     } catch (e) {}
     try { window.__TMA_STATS && window.__TMA_STATS.order(chapter, ch.title); } catch (e) {}
     try { ROOM.push("order"); } catch (e) {}
     /* 레벨업 — 필요 경험치 곡선 상향, 레벨업마다 축하 모달과 푸짐한 선물 */
     try { processLevelUps(); } catch (e) {}
+    try { checkChainUnlocks(); } catch (e) {}
     const needSpecial = ch.mustInclude && !chSpecialDone &&
       !orders.some((o, idx) => idx !== oIdx && o.reqs.some(r => r.c === ch.mustInclude.c && r.lv >= ch.mustInclude.lv));
     orders[oIdx] = makeOrder(needSpecial ? ch.mustInclude : null);
@@ -3750,10 +3863,11 @@ window.__TMA_STATS = (function () {
       const it = board[i];
       if (it) {
         const meta = CATALOG[it.c][it.lv];
+        if (it.lv > BASE_LV_MAX) tile.classList.add('inf-tile');
         if (it.locked) tile.classList.add('locked');
         else if (needed[`${it.c}:${it.lv}`]) tile.classList.add('order-match');
         if (i === selectedIdx) tile.classList.add('selected');
-        if (sel && !sel.locked && i !== selectedIdx && it.c === sel.c && it.lv === sel.lv && it.lv < meta.max) {
+        if (sel && !sel.locked && i !== selectedIdx && it.c === sel.c && it.lv === sel.lv && (it.lv < meta.max || PRODUCT_CHAINS.includes(it.c))) {
           tile.classList.add('merge-hint');
         }
 
@@ -3762,6 +3876,12 @@ window.__TMA_STATS = (function () {
         if (i === popIdx) wrap.classList.add('pop');
         if (i === mergeIdx) wrap.classList.add('merge');
         wrap.innerHTML = itemSVG(it.c, it.lv, 48);
+        if (it.lv > BASE_LV_MAX && !it.locked) {
+          const ib = document.createElement('span');
+          ib.className = 'inf-lv-tag tier-' + Math.min(4, it.lv - BASE_LV_MAX);
+          ib.textContent = 'Lv.' + it.lv;
+          wrap.appendChild(ib);
+        }
 
         if (it.c.startsWith('g_') && !it.locked) {
           const badge = document.createElement('span');
@@ -3896,6 +4016,9 @@ window.__TMA_STATS = (function () {
       lv: lv, xp: xp, xpNeed: xpNeedFor(lv), chapter: chapter, chapterMax: CHAPTERS.length,
       chapterDefs: CHAPTERS.map(c => ({ ch: c.ch, title: c.title, goalOrders: c.goalOrders, minReqs: c.minReqs, maxReqs: c.maxReqs, extraReqChance: c.extraReqChance, minLv: c.minLv, maxLv: c.maxLv, lvBias: c.lvBias, mustInclude: c.mustInclude || null, mustCount: c.mustCount || 1, perkId: c.perkId, rewardCoin: c.rewardCoin, rewardGem: c.rewardGem, rewardGenPart: c.rewardGenPart || 1 })),
       chSpecial: { done: chSpecialDone, n: chSpecialN, need: curChapter().mustCount || 1 },
+      chains: chainsUnlocked.slice(),
+      activeChainsList: activeChains(),
+      chapterTitle: curChapter().title, chapterGoal: curChapter().goalOrders, chapterMinLv: curChapter().minLv, chapterMaxLv: curChapter().maxLv,
       themeNames: Object.fromEntries(Object.entries(themePack().cat).map(([k, arr]) => [k, arr.map(x => x ? x.n : null)])),
       themeDescs: Object.fromEntries(Object.entries(themePack().cat).map(([k, arr]) => [k, arr.map(x => x ? x.d : null)])),
       boostMult: boostMult,
@@ -3922,7 +4045,7 @@ window.__TMA_STATS = (function () {
     if (!a || a.locked) return false;
     if (!b) { board[toIdx] = a; board[fromIdx] = null; selectedIdx = toIdx; saveAll(); render(); return true; }
     const meta = CATALOG[a.c][a.lv];
-    if (a.c === b.c && a.lv === b.lv && a.lv < meta.max) {
+    if (a.c === b.c && a.lv === b.lv && (a.lv < meta.max || PRODUCT_CHAINS.includes(a.c))) {
       const nlv = a.lv + 1;
       board[toIdx] = { c: a.c, lv: nlv, locked: false, cd: 0, taps: 0 };
       board[fromIdx] = null; mergeIdx = toIdx; selectedIdx = toIdx;
@@ -4065,10 +4188,11 @@ window.__TMA_STATS = (function () {
     const pend = codexPending();
     const pendGems = codexPendingGems();
     const chainLabel = theme === THEME_PRINCESS
-      ? { art: '👑 황실 주얼리 · 티아라', ice: '🫖 황실 애프터눈 티 · 디저트', cam: '🪭 사교계 소품', kit: '👗 볼가운 드레스 · 황금 마차', g_art: '⚡ 주얼리 생성기', g_ice: '⚡ 티 세트 생성기', g_cam: '⚡ 소품 생성기', g_kit: '⚡ 드레스 생성기' }
-      : { art: '🎨 아트 체인', ice: '🍨 디저트 체인', cam: '📷 카메라 체인', kit: '🧭 탐험 체인', g_art: '⚡ 아트 생성기', g_ice: '⚡ 디저트 생성기', g_cam: '⚡ 카메라 생성기', g_kit: '⚡ 탐험 생성기' };
+      ? { art: '👑 황실 주얼리 · 티아라', ice: '🫖 황실 애프터눈 티 · 디저트', cam: '🪭 사교계 소품', kit: '👗 볼가운 드레스 · 황금 마차', rose: '🌹 황실 온실 · 장미 정원', note: '🎼 대공가 연회장 · 악기', g_art: '⚡ 주얼리 생성기', g_ice: '⚡ 티 세트 생성기', g_cam: '⚡ 소품 생성기', g_kit: '⚡ 드레스 생성기', g_rose: '⚡ 장미 생성기', g_note: '⚡ 연회장 생성기' }
+      : { art: '🎨 아트 체인', ice: '🍨 디저트 체인', cam: '📷 카메라 체인', kit: '🧭 탐험 체인', rose: '🌹 장미 체인', note: '🎼 음악 체인', g_art: '⚡ 아트 생성기', g_ice: '⚡ 디저트 생성기', g_cam: '⚡ 카메라 생성기', g_kit: '⚡ 탐험 생성기', g_rose: '⚡ 장미 생성기', g_note: '⚡ 연회장 생성기' };
     const rows = CODEX_CHAINS.map(c => {
-      const inner = [1, 2, 3, 4, 5, 6].map(lv => {
+      const lvList = Array.from({ length: codexMaxLv(c) }, (_, i) => i + 1);
+      const inner = lvList.map(lv => {
         const k = codexKey(c, lv);
         const isF = found.includes(k);
         const isP = isF && !codex.claimed.includes(k);
@@ -4105,6 +4229,8 @@ window.__TMA_STATS = (function () {
   document.getElementById('levelModal').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeLevelUpModal(); });
   document.getElementById('bubbleCloseBtn').addEventListener('click', closeBubbleConfirm);
   document.getElementById('bubbleModal').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeBubbleConfirm(); });
+  document.getElementById('unlockCloseBtn').addEventListener('click', closeUnlockModal);
+  document.getElementById('unlockModal').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeUnlockModal(); });
 
   function openStoryModal(isCelebrate = false) {
     shopView = 'story'; showShopTabs(null);
@@ -4153,11 +4279,12 @@ window.__TMA_STATS = (function () {
         if (ch.perkId && !hasPerk(ch.perkId)) perks.push(ch.perkId);
         try {
           const gPartLv = clampInt(ch.rewardGenPart || 1, 1, 3);
-          if (canGiveItem()) giveItemToBoardOrInv({ c: pick(['g_art', 'g_ice', 'g_cam', 'g_kit']), lv: gPartLv });
+          if (canGiveItem()) giveItemToBoardOrInv({ c: pick(partChainPool()), lv: gPartLv });
         } catch (e) {}
         xp += 50 + (ch.ch || 1) * 10;
         chapter += 1; chProg = 0; chSpecialDone = false; chSpecialN = 0;
         try { processLevelUps(); } catch (e) {}
+        try { checkChainUnlocks(); } catch (e) {}
         try { window.__TMA_STATS && window.__TMA_STATS.chapter(chapter, curChapter().title); } catch (e) {}
         try { ROOM.push("chapter"); } catch (e) {}
         const nextCh = curChapter();
@@ -4359,7 +4486,7 @@ window.__TMA_STATS = (function () {
       if (!Array.isArray(v)) return null;
       const c = String(v[0] || "");
       if (!CATALOG[c]) return null;
-      const lv = Math.max(1, Math.min(6, num0(v[1]) || 1));
+      const lv = Math.max(1, Math.min(BASE_LV_MAX, num0(v[1]) || 1));
       if (!CATALOG[c][lv]) return null;
       const out = { c, lv, locked: !!v[2] };
       if (num0(v[3]) > 0) out.cd = num0(v[3]);
@@ -4380,7 +4507,7 @@ window.__TMA_STATS = (function () {
           if (!Array.isArray(o)) return null;
           const reqs = (Array.isArray(o[2]) ? o[2] : []).map((r) => {
             if (!Array.isArray(r)) return null;
-            const c = String(r[0] || ""), lv = Math.max(1, Math.min(6, num0(r[1]) || 1));
+            const c = String(r[0] || ""), lv = Math.max(1, Math.min(BASE_LV_MAX, num0(r[1]) || 1));
             return (CATALOG[c] && CATALOG[c][lv]) ? [c, lv] : null;
           }).filter(Boolean);
           return [

@@ -1,7 +1,7 @@
 /* 타운 머지 아틀리에 — PWA 서비스 워커
    · 앱 셸(HTML·매니페스트·아이콘)을 캐시해 설치 요건을 충족하고 오프라인에서도 열리게 한다.
    · script.google.com (이용 기록·방 멀티플레이 API)은 절대 캐시하지 않고 네트워크로 그대로 보낸다. */
-const CACHE = 'town-merge-atelier-v8';
+const CACHE = 'town-merge-atelier-v9';
 const CORE = [
   './',
   './index.html',
