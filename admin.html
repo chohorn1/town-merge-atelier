@@ -97,6 +97,25 @@
     background: #fffaee; color: var(--ink); border-color: var(--line);
     box-shadow: 0 2px 0 rgba(180,123,56,.16);
   }
+  /* 🃏 마비노기 듀얼 탭 */
+  .kpi .v.sm { font-size: 17px; letter-spacing: -.4px; }
+  .mdrow { display: grid; grid-template-columns: 1.5fr .8fr .9fr .9fr 1fr; gap: 6px; padding: 11px 13px; border-top: 1px solid rgba(224,205,168,.6); align-items: center; font-size: 12.5px; }
+  .mdrow.head { border-top: none; background: #fbf1d9; font-size: 11px; font-weight: 800; color: var(--ink2); padding-top: 8px; padding-bottom: 8px; }
+  .mdrow .dev { font-weight: 800; min-width: 0; }
+  .mdrow .dev small { display: block; font-weight: 700; color: var(--ink2); font-size: 10.5px; }
+  .mdrow .md-stage { text-align: center; }
+  .mdrow .md-meta { text-align: center; font-size: 11.5px; font-weight: 800; color: var(--ink2); font-family: var(--mono); }
+  .mdrow .when { font-size: 11.5px; color: var(--ink2); text-align: right; }
+  .chip.stage { background: var(--purple-bg); color: var(--purple); border-color: #d6c9fb; }
+  @media (max-width: 520px) {
+    .mdrow { grid-template-columns: 1.2fr .55fr 1.15fr .85fr; }
+    .mdrow .when { display: none; }
+    .mdrow .md-stage .chip { white-space: nowrap; font-size: 10.5px; padding: 2px 6px; }
+    .mdrow .dev { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mdrow .dev small { overflow: hidden; text-overflow: ellipsis; }
+    .apptab { font-size: 10.5px; padding: 9px 3px; gap: 3px; white-space: nowrap; }
+    .apptab .ico { font-size: 12px; }
+  }
   .nrow { display: grid; grid-template-columns: 1.5fr .9fr .7fr 1fr; gap: 6px; padding: 11px 13px; border-top: 1px solid rgba(224,205,168,.6); align-items: center; font-size: 12.5px; }
   .nrow.head { border-top: none; background: #fbf1d9; font-size: 11px; font-weight: 800; color: var(--ink2); }
   .nrow .nm { font-weight: 800; }
@@ -207,6 +226,7 @@
   <div class="apptabs" role="tablist" aria-label="앱 선택">
     <button class="apptab" id="tabbtn-novel" type="button" role="tab" aria-selected="false" aria-controls="tab-novel" data-tab="novel"><span class="ico">📖</span>AI 채팅 소설</button>
     <button class="apptab" id="tabbtn-tma" type="button" role="tab" aria-selected="true" aria-controls="tab-tma" data-tab="tma"><span class="ico">🏰</span>타운 머지 아틀리에</button>
+    <button class="apptab" id="tabbtn-md" type="button" role="tab" aria-selected="false" aria-controls="tab-md" data-tab="md"><span class="ico">🃏</span>마비노기 듀얼</button>
   </div>
 
   <div id="tab-tma" role="tabpanel" aria-labelledby="tabbtn-tma">
@@ -262,9 +282,29 @@
     </div>
   </div><!-- /tab-novel -->
 
+  <div id="tab-md" role="tabpanel" aria-labelledby="tabbtn-md" hidden>
+    <div class="kpis">
+      <div class="kpi gold"><div class="k">👥 총 접속자</div><div class="v" id="md-users">–<span class="u">명</span></div></div>
+      <div class="kpi green"><div class="k">🌞 오늘 접속</div><div class="v" id="md-today">–<span class="u">명</span></div></div>
+      <div class="kpi blue"><div class="k">⚔ 누적 전투</div><div class="v" id="md-battles">–<span class="u">회</span></div></div>
+      <div class="kpi purple"><div class="k">🏆 최고 연대기</div><div class="v sm" id="md-stage">–</div></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>🃏 마비노기 듀얼 이용자</h2>
+        <div class="meta" id="md-meta"></div>
+      </div>
+      <div class="mdrow head">
+        <div>기기 / 닉네임</div><div>유입</div><div style="text-align:center;">최고 연대기</div><div style="text-align:center;">레벨 · 전투</div><div class="when" style="text-align:right;">최근 접속</div>
+      </div>
+      <div id="md-rows"></div>
+    </div>
+  </div><!-- /tab-md -->
+
   <footer>
     AI 소설 기록(<code>p_…</code>)과 <code>HeadlessChrome</code>·<code>Linux</code> 테스트 행은 자동으로 뺍니다.<br>
-    시트: <code>UsageLogs</code> · 타운 머지 행은 <code>pid=tma_…</code> · <code>ua</code>에 <code>app=tma</code>
+    시트: <code>UsageLogs</code> · 타운 머지 행은 <code>pid=tma_…</code> · <code>ua</code>에 <code>app=tma</code> · 마비노기 듀얼 행은 <code>pid=md_…</code> · <code>ua</code>에 <code>app=md</code>
   </footer>
 </div>
 
@@ -291,6 +331,7 @@
   <div class="kv" style="margin-top:14px;"><span>마지막으로 받은 시각</span><b id="kv-updated">—</b></div>
   <div class="kv"><span>시트 전체 행</span><b id="kv-raw">—</b></div>
   <div class="kv"><span>타운 머지 행</span><b id="kv-tma">—</b></div>
+  <div class="kv"><span>마비노기 듀얼 행</span><b id="kv-md">—</b></div>
 </div>
 
 <div id="toast"></div>
@@ -430,6 +471,8 @@
     const tma = S.data && Array.isArray(S.data.players) ? S.data.players.length : null;
     $("#kv-raw").textContent = raw == null ? "—" : raw + "행";
     $("#kv-tma").textContent = tma == null ? "—" : tma + "명";
+    const mdN = S.data && S.data.md && Array.isArray(S.data.md.players) ? S.data.md.players.length : null;
+    $("#kv-md").textContent = mdN == null ? "—" : mdN + "명";
   }
 
   /* ═══════════ 3. 자료 읽기 (JSONP) ═══════════ */
@@ -501,7 +544,10 @@
   }
 
   function emptyData() {
-    return { players: [], novel: { players: [], users: 0, todayUsers: 0, turns: 0, endings: 0 }, rawRows: [], updatedAt: "" };
+    return { players: [], novel: { players: [], users: 0, todayUsers: 0, turns: 0, endings: 0 }, md: emptyMd(), rawRows: [], updatedAt: "" };
+  }
+  function emptyMd() {
+    return { players: [], users: 0, todayUsers: 0, battles: 0, maxStage: 0, maxTitle: "" };
   }
 
   /* 화면 확인용 가짜 자료 — 필터(타운 머지만·헤드리스 제외)가 그대로 적용된다 */
@@ -519,7 +565,13 @@
         { playerId: "p_8kd3m2xq", heroName: "지우", worldId: "showwindow", worldTitle: "1년짜리 쇼원도", affection: 88, turn: 19, lastEvent: "turn", firstSeen: ago(3000), updatedAt: ago(3), dayKey: todayKey(), ua: "fn=민수|iPhone · Safari|rf=ig" },
         /* 방 플레이 행 — 이용자 목록에는 안 나오고 '함께 플레이 방'에만 모인다 */
         { playerId: "tma_rm_K7Q2_9fhead", heroName: "성민", worldId: "tma_rm_K7Q2", worldTitle: "CH.2 한밤의 젤라또 소동", affection: 120, turn: 4, lastEvent: "order", firstSeen: ago(20), updatedAt: ago(1), dayKey: todayKey(), reqCode: "K7Q2", ua: "app=tma_rm|rm=K7Q2|lv=3|ch=2|ord=4|dev=iPhone · Safari" },
-        { playerId: "tma_rm_K7Q2_8ce1ab", heroName: "지수", worldId: "tma_rm_K7Q2", worldTitle: "CH.2 한밤의 젤라또 소동", affection: 88, turn: 6, lastEvent: "turn", firstSeen: ago(18), updatedAt: ago(2), dayKey: todayKey(), reqCode: "K7Q2", ua: "app=tma_rm|rm=K7Q2|lv=2|ch=2|ord=6|dev=Android · Chrome" }
+        { playerId: "tma_rm_K7Q2_8ce1ab", heroName: "지수", worldId: "tma_rm_K7Q2", worldTitle: "CH.2 한밤의 젤라또 소동", affection: 88, turn: 6, lastEvent: "turn", firstSeen: ago(18), updatedAt: ago(2), dayKey: todayKey(), reqCode: "K7Q2", ua: "app=tma_rm|rm=K7Q2|lv=2|ch=2|ord=6|dev=Android · Chrome" },
+        /* 🃏 마비노기 듀얼 행 — 마비노기 듀얼 탭에만 모이고 소설·타운 머지 통계에서는 빠진다 */
+        { playerId: "md_demo1", heroName: "성민", worldId: "erin_arena", worldTitle: "시즌 3 · 13장", affection: 42, turn: 13, maxTurn: 13, lastEvent: "story", firstSeen: ago(8000), updatedAt: ago(4), dayKey: todayKey(), ua: "app=md|lv=6|st=13|bt=42|rf=ig|dev=iPhone · Safari" },
+        { playerId: "md_demo2", heroName: "iPhone · Safari", worldId: "erin_arena", worldTitle: "시즌 1 · 4장", affection: 7, turn: 4, maxTurn: 4, lastEvent: "battle", firstSeen: ago(3000), updatedAt: ago(90), dayKey: todayKey(), ua: "app=md|lv=2|st=4|bt=7|dev=iPhone · Safari" },
+        { playerId: "md_demo3", heroName: "Android · Chrome", worldId: "erin_arena", worldTitle: "시즌 2 · 9장", affection: 18, turn: 9, maxTurn: 9, lastEvent: "pack", firstSeen: ago(5000), updatedAt: ago(700), dayKey: todayKey(), ua: "app=md|lv=4|st=9|bt=18|rf=kakao|dev=Android · Chrome" },
+        /* 헤드리스 테스트 — 마비노기 듀얼 탭에서도 자동 제외 */
+        { playerId: "md_9headless", heroName: "Linux · Chrome", worldId: "erin_arena", worldTitle: "시즌 4 · 20장", affection: 99, turn: 20, maxTurn: 20, lastEvent: "battle", firstSeen: ago(20), updatedAt: ago(1), dayKey: todayKey(), ua: "app=md|lv=9|st=20|bt=99|dev=Linux · Chrome" }
       ]
     };
   }
@@ -582,6 +634,76 @@
     }).sort((a, b) => String(b.lastAt).localeCompare(String(a.lastAt)));
   }
 
+  /* 🃏 마비노기 듀얼 행 (pid=md_… 또는 ua에 app=md) — 다른 앱 통계에서 제외한다 */
+  function isMdRow(r) {
+    const pid = String((r && r.playerId) || "");
+    const ua = String((r && r.ua) || "");
+    return /^md_/i.test(pid) || /(?:^|\|)\s*app\s*=\s*md(?:\||$)/i.test(ua);
+  }
+  /* ua 칸: app=md|lv=6|st=13|bt=42|rf=ig|dev=iPhone · Safari */
+  function mdUaInfo(ua) {
+    const o = { app: "", lv: 0, st: 0, bt: 0, rf: "", dev: "" };
+    String(ua || "").split("|").forEach((part) => {
+      const i = part.indexOf("=");
+      if (i < 0) return;
+      const k = part.slice(0, i).trim().toLowerCase();
+      const v = part.slice(i + 1).trim();
+      if (k === "app") o.app = v.toLowerCase();
+      else if (k === "lv") o.lv = parseInt(v, 10) || 0;
+      else if (k === "st") o.st = parseInt(v, 10) || 0;
+      else if (k === "bt") o.bt = parseInt(v, 10) || 0;
+      else if (k === "rf") o.rf = v;
+      else if (k === "dev") o.dev = v;
+    });
+    return o;
+  }
+  function mdSummary(rawRows) {
+    const today = todayKey();
+    const byPid = {};
+    (rawRows || []).forEach((r) => {
+      if (!isMdRow(r) || isTestRow(r)) return;
+      const pid = String(r.playerId || "");
+      if (!pid) return;
+      const at = String(r.updatedAt || "");
+      const info = mdUaInfo(r.ua);
+      const hero = String(r.heroName || "");
+      const p = byPid[pid] || (byPid[pid] = {
+        pid, device: "", nick: "", ref: "", refAt: "", stage: 0, title: "", lv: 1, battles: 0, lastAt: "", lastEvent: ""
+      });
+      const dev = info.dev || (/·/.test(hero) ? hero : "");
+      if (dev) p.device = dev;
+      else if (!p.device && hero) p.device = hero;
+      if (hero && hero !== p.device && !/·/.test(hero) && hero !== "기기 정보 없음") p.nick = hero;
+      p.stage = Math.max(p.stage, num(r.turn), num(r.maxTurn), info.st);
+      p.lv = Math.max(p.lv, info.lv || 1);
+      p.battles = Math.max(p.battles, num(r.affection), info.bt);
+      if (info.rf && (!p.refAt || at <= p.refAt)) { p.ref = info.rf; p.refAt = at; }
+      if (!p.lastAt || at > p.lastAt) {
+        p.lastAt = at;
+        p.lastEvent = String(r.lastEvent || "");
+        if (r.worldTitle) p.title = String(r.worldTitle);
+        if (info.dev) p.device = info.dev;
+      }
+    });
+    const players = Object.keys(byPid).map((k) => byPid[k]).sort((a, b) => String(b.lastAt).localeCompare(String(a.lastAt)));
+    let maxStage = 0, maxTitle = "";
+    players.forEach((p) => { if (p.stage > maxStage) { maxStage = p.stage; maxTitle = p.title || ("시즌 " + seasonIdOfStage(p.stage) + " · " + p.stage + "장"); } });
+    return {
+      players,
+      users: players.length,
+      todayUsers: players.filter((p) => p.lastAt && kstDayOf(p.lastAt) === today).length,
+      battles: players.reduce((s, p) => s + (p.battles || 0), 0),
+      maxStage, maxTitle
+    };
+  }
+  function seasonIdOfStage(n) {
+    n = num(n);
+    if (n >= 19) return 4;
+    if (n >= 13) return 3;
+    if (n >= 7) return 2;
+    return 1;
+  }
+
   /* 헤드리스/리눅스 자동 테스트 기기는 뺀다 */
   function isTestRow(r) {
     const ua = String(r.ua || "");
@@ -626,7 +748,7 @@
   }
   function novelSummary(rawRows) {
     const today = todayKey();
-    const rows = (rawRows || []).filter((r) => String(r.playerId || "") && !isTmaRow(r) && !isNovelTestRow(r) && !isSubRow(r));
+    const rows = (rawRows || []).filter((r) => String(r.playerId || "") && !isTmaRow(r) && !isMdRow(r) && !isNovelTestRow(r) && !isSubRow(r));
     const by = {};
     rows.forEach((r) => {
       const pid = String(r.playerId);
@@ -690,7 +812,7 @@
     const players = Object.keys(byPid).map((k) => byPid[k])
       .sort((a, b) => String(b.lastAt).localeCompare(String(a.lastAt)));
 
-    return { players, rooms: roomSummary(rawRows), novel: novelSummary(rawRows), rawRows, updatedAt: payload.updatedAt || payload.today || "" };
+    return { players, rooms: roomSummary(rawRows), novel: novelSummary(rawRows), md: mdSummary(rawRows), rawRows, updatedAt: payload.updatedAt || payload.today || "" };
   }
 
   /* ═══════════ 4. 그리기 ═══════════ */
@@ -769,6 +891,7 @@
 
     renderNovel(data.novel);
     renderRooms(data.rooms || []);
+    renderMd(data.md || emptyMd());
 
     const box = $("#rows");
     $("#list-meta").textContent = players.length ? players.length + "명 · 최근 접속순" : "";
@@ -836,20 +959,59 @@
     }).join("");
   }
 
+  /* ── 🃏 마비노기 듀얼 탭 ── */
+  function renderMd(d) {
+    d = d || emptyMd();
+    const players = d.players || [];
+    const maxStage = players.reduce((m, p) => Math.max(m, p.stage || 0), 0);
+    $("#md-users").innerHTML = (d.users || 0) + '<span class="u">명</span>';
+    $("#md-today").innerHTML = (d.todayUsers || 0) + '<span class="u">명</span>';
+    $("#md-battles").innerHTML = (d.battles || 0).toLocaleString("ko-KR") + '<span class="u">회</span>';
+    if (maxStage > 0) {
+      const t = d.maxTitle || ("시즌 " + seasonIdOfStage(maxStage) + " · " + maxStage + "장");
+      $("#md-stage").innerHTML = esc(t.replace("시즌 ", "시즌 "));
+    } else {
+      $("#md-stage").innerHTML = '–';
+    }
+    $("#md-meta").textContent = players.length ? players.length + "명 · 최근 접속순" : "";
+    const box = $("#md-rows");
+    if (!players.length) {
+      box.innerHTML = '<div class="empty">아직 마비노기 듀얼 기록이 없어요.<br>게임을 한 번 열면 여기에 나타납니다.</div>';
+      return;
+    }
+    box.innerHTML = players.map((p) => {
+      const dev = p.device || "기기 정보 없음";
+      const sub = p.nick ? esc(p.nick) : esc(String(p.pid).slice(0, 14)) + "…";
+      const rf = p.ref ? '<span class="chip ref">' + esc(refLabel(p.ref)) + "</span>" : '<span class="chip none">직접</span>';
+      const title = p.title || (p.stage ? "시즌 " + seasonIdOfStage(p.stage) + " · " + p.stage + "장" : "시작 전");
+      const stageCls = (p.stage >= maxStage && p.stage > 0) ? "chip stage" : "chip";
+      return '<div class="mdrow">' +
+        '<div class="dev" title="' + esc(p.pid) + '">' + esc(dev) + "<small>" + sub + "</small></div>" +
+        "<div>" + rf + "</div>" +
+        '<div class="md-stage"><span class="' + stageCls + '">' + esc(title) + "</span></div>" +
+        '<div class="md-meta">Lv.' + (p.lv || 1) + " · ⚔ " + (p.battles || 0) + "</div>" +
+        '<div class="when" title="' + esc(fmtTime(p.lastAt)) + '">' + esc(rel(p.lastAt)) + "</div>" +
+        "</div>";
+    }).join("");
+  }
+
   /* ── 앱 탭 전환 (기본 = 타운 머지, 마지막 탭을 기억) ── */
   function setTab(name, save) {
-    const t = (name === "novel") ? "novel" : "tma";
+    const t = (name === "novel" || name === "md") ? name : "tma";
     $("#tab-novel").hidden = (t !== "novel");
     $("#tab-tma").hidden = (t !== "tma");
+    $("#tab-md").hidden = (t !== "md");
     $("#tabbtn-novel").setAttribute("aria-selected", t === "novel" ? "true" : "false");
     $("#tabbtn-tma").setAttribute("aria-selected", t === "tma" ? "true" : "false");
+    $("#tabbtn-md").setAttribute("aria-selected", t === "md" ? "true" : "false");
     if (save !== false) lsSet(K.tab, t);
   }
   function initTabs() {
     document.querySelectorAll(".apptab").forEach((b) => {
       b.addEventListener("click", () => setTab(b.getAttribute("data-tab")));
     });
-    setTab(lsGet(K.tab) === "novel" ? "novel" : "tma", false);
+    const saved = lsGet(K.tab);
+    setTab((saved === "novel" || saved === "md") ? saved : "tma", false);
   }
 
   /* ═══════════ 5. 연결 ═══════════ */
@@ -878,7 +1040,7 @@
       jsonp(ep, 12000).then((payload) => {
         if (payload && payload.ok !== false) {
           const d = normalize(payload);
-          toast("연결됐어요 · 타운 머지 " + d.players.length + "명 / 전체 " + d.rawRows.length + "행");
+          toast("연결됐어요 · 타운 머지 " + d.players.length + "명 · 마비노기 듀얼 " + d.md.users + "명 / 전체 " + d.rawRows.length + "행");
         } else {
           toast("응답은 왔지만 실패했어요: " + ((payload && payload.error) || "?"));
         }
