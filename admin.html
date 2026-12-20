@@ -123,6 +123,21 @@
   .md-diff-btn { padding: 7px 12px; font-size: 12px; border-radius: 10px; }
   .md-diff-ctl.sending { opacity: .65; }
   .md-diff-btn:disabled, .md-diff-sel:disabled { opacity: .55; cursor: wait; }
+  /* 👑 v35 서브 관리자 원격 지정 / 해제 */
+  .md-role-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 0 13px 11px; }
+  .md-role-badge { display: inline-flex; align-items: center; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px; border: 1.5px solid var(--line); background: #f6f1e6; color: #8a7a5e; white-space: nowrap; }
+  .md-role-badge.on { background: linear-gradient(90deg, #fff3cf, #efe0ff); border-color: #d9b85c; color: #7a4a12; }
+  .md-role-state { font-size: 10.5px; font-weight: 800; color: var(--ink2); white-space: nowrap; }
+  .md-role-state.on { color: #6d28d9; }
+  .md-role-when { font-size: 10.5px; color: var(--ink2); font-weight: 700; }
+  .md-role-form { display: flex; align-items: center; gap: 6px; margin-left: auto; flex-wrap: wrap; }
+  .md-role-btn { padding: 7px 12px; font-size: 12px; border-radius: 10px; }
+  .md-role-off { border-color: #e3b7b7; color: #9b1c1c; background: #fff5f5; }
+  .md-role-ctl.sending { opacity: .65; }
+  .md-role-btn:disabled { opacity: .55; cursor: wait; }
+  @media (max-width: 520px) {
+    .md-role-form { margin-left: 0; }
+  }
   @media (max-width: 520px) {
     .md-diff-form { margin-left: 0; width: 100%; }
     .md-diff-sel { flex: 1 1 auto; min-width: 0; }
@@ -593,7 +608,9 @@
         /* 헤드리스 테스트 — 마비노기 듀얼 탭에서도 자동 제외 */
         { playerId: "md_9headless", heroName: "Linux · Chrome", worldId: "erin_arena", worldTitle: "시즌 4 · 20장", affection: 99, turn: 20, maxTurn: 20, lastEvent: "battle", firstSeen: ago(20), updatedAt: ago(1), dayKey: todayKey(), ua: "app=md|lv=9|st=20|bt=99|dev=Linux · Chrome" },
         /* v33: 원격 난이도 제어 행(__mddiff__) — 통계에서 빠지고 md_demo1 카드에만 원격 설정으로 표시된다 */
-        { playerId: "__mddiff__md_demo1", heroName: "난이도 제어", worldId: "md_diff", worldTitle: "L4", affection: 0, turn: 0, maxTurn: 0, lastEvent: "diff_set", firstSeen: ago(6), updatedAt: ago(6), dayKey: todayKey(), ua: "app=md_ctrl|lv=4|ts=" + (Date.now() - 360000) }
+        { playerId: "__mddiff__md_demo1", heroName: "난이도 제어", worldId: "md_diff", worldTitle: "L4", affection: 0, turn: 0, maxTurn: 0, lastEvent: "diff_set", firstSeen: ago(6), updatedAt: ago(6), dayKey: todayKey(), ua: "app=md_ctrl|lv=4|ts=" + (Date.now() - 360000) },
+        /* v35: 서브 관리자 제어 행(__mdrole__) — 통계에서 빠지고 md_demo1 카드에만 👑 서브 관리자(지정됨)로 표시된다 */
+        { playerId: "__mdrole__md_demo1", heroName: "서브 관리자 제어", worldId: "md_role", worldTitle: "subadmin", affection: 0, turn: 0, maxTurn: 0, lastEvent: "role_set", firstSeen: ago(5), updatedAt: ago(5), dayKey: todayKey(), ua: "app=md_ctrl|role=subadmin|ts=" + (Date.now() - 300000) }
       ]
     };
   }
@@ -677,10 +694,15 @@
   ];
   const MD_DIFF_DEFAULT = 6;
   const MD_DIFF_CTRL_PREFIX = '__mddiff__';
+  const MD_ROLE_CTRL_PREFIX = '__mdrole__';   /* v35: 👑 서브 관리자 제어 행(__mdrole__<pid>) */
   const MD_DIFF_OVERLAY = {};   /* 방금 보낸 원격 명령 — 새로고침으로 시트가 따라올 때까지 화면에 먼저 반영 */
   const MD_DIFF_BUSY = {};      /* 전송 중인 대상 pid — 중복 클릭 방지 */
+  const MD_ROLE_OVERLAY = {};   /* v35: 방금 보낸 서브 관리자 지정/해제 — 화면에 먼저 반영 */
+  const MD_ROLE_BUSY = {};      /* v35: 전송 중인 대상 pid — 중복 클릭 방지 */
+  /* v33/v35: 원격 제어 행(__mddiff__ 난이도 · __mdrole__ 서브 관리자)은 3개 탭 통계에서 모두 제외 */
   function isMdCtrlRow(r) {
-    return String((r && r.playerId) || '').indexOf(MD_DIFF_CTRL_PREFIX) === 0;
+    const pid = String((r && r.playerId) || '');
+    return pid.indexOf(MD_DIFF_CTRL_PREFIX) === 0 || pid.indexOf(MD_ROLE_CTRL_PREFIX) === 0;
   }
   function mdCtrlTargetPid(r) {
     return String((r && r.playerId) || '').slice(MD_DIFF_CTRL_PREFIX.length);
@@ -712,10 +734,11 @@
   function mdRemoteMap(rawRows) {
     const map = {};
     (rawRows || []).forEach((r) => {
-      if (!isMdCtrlRow(r)) return;
+      const pidStr = String((r && r.playerId) || '');
+      if (pidStr.indexOf(MD_DIFF_CTRL_PREFIX) !== 0) return;   /* v35: __mdrole__ 행은 난이도 맵에서 제외 */
       const info = mdDiffParseRow(r);
       if (!info) return;
-      const pid = mdCtrlTargetPid(r);
+      const pid = pidStr.slice(MD_DIFF_CTRL_PREFIX.length);
       if (!pid) return;
       const prev = map[pid];
       if (!prev || info.at > prev.at) map[pid] = info;
@@ -797,6 +820,105 @@
     });
   }
 
+  /* ══════════ 👑 v35 서브 관리자 원격 지정 / 해제 (제어 행 __mdrole__<pid>) ══════════
+     · pid        = '__mdrole__' + 대상 pid
+     · worldId    = 'md_role'
+     · worldTitle = 'subadmin' (지정 · 전체 GM 권한 ON) | 'user' (해제)
+     · event      = 'role_set'
+     · ua         = 'app=md_ctrl|role=subadmin|ts=<ms>' (또는 role=user) */
+  function mdRoleParseRow(r) {
+    const wt = String((r && r.worldTitle) || '').trim().toLowerCase();
+    const ua = String((r && r.ua) || '');
+    let uaRole = '';
+    ua.split('|').forEach((part) => {
+      const i = part.indexOf('=');
+      if (i < 0) return;
+      if (part.slice(0, i).trim().toLowerCase() === 'role') uaRole = part.slice(i + 1).trim().toLowerCase();
+    });
+    let on = null;
+    if (wt === 'subadmin') on = true;
+    else if (wt === 'user') on = false;
+    else if (uaRole === 'subadmin') on = true;
+    else if (uaRole === 'user') on = false;
+    if (on === null) return null;
+    return { on: on, at: String((r && r.updatedAt) || '') };
+  }
+  function mdRoleMap(rawRows) {
+    const map = {};
+    (rawRows || []).forEach((r) => {
+      const pidStr = String((r && r.playerId) || '');
+      if (pidStr.indexOf(MD_ROLE_CTRL_PREFIX) !== 0) return;
+      const info = mdRoleParseRow(r);
+      if (!info) return;
+      const pid = pidStr.slice(MD_ROLE_CTRL_PREFIX.length);
+      if (!pid) return;
+      const prev = map[pid];
+      if (!prev || info.at > prev.at) map[pid] = info;
+    });
+    return map;
+  }
+  function mdRoleEffective(pid, rowRole) {
+    const ov = MD_ROLE_OVERLAY[pid];
+    if (!ov) return rowRole || null;
+    if (rowRole && !!rowRole.on === !!ov.on) { delete MD_ROLE_OVERLAY[pid]; return rowRole; }
+    return ov;
+  }
+  function mdRoleCtlHTML(pid, rowRole) {
+    const eff = mdRoleEffective(pid, rowRole || null);
+    const on = !!(eff && eff.on);
+    const busy = !!MD_ROLE_BUSY[pid];
+    const when = eff && eff.at ? `<span class="md-role-when">${esc(rel(eff.at))}</span>` : '';
+    const state = on ? '지정됨 · 전체 GM 권한' : '미지정 · 일반 유저';
+    const btnTxt = on ? '해제' : '지정';
+    const btnCls = on ? 'btn md-role-btn md-role-off' : 'btn primary md-role-btn md-role-on';
+    return `<div class="md-role-ctl${busy ? ' sending' : ''}" data-md-role-ctl="${esc(pid)}">` +
+      `<span class="md-role-badge${on ? ' on' : ''}" data-md-role-badge="${esc(pid)}">👑 서브 관리자</span>` +
+      `<span class="md-role-state${on ? ' on' : ''}" data-md-role-state="${esc(pid)}">${state}</span>${when}` +
+      `<div class="md-role-form">` +
+        `<button class="${btnCls}" type="button" data-md-role-toggle="${esc(pid)}" data-md-role-next="${on ? 'user' : 'subadmin'}" aria-pressed="${on ? 'true' : 'false'}"${busy ? ' disabled' : ''}>${btnTxt}</button>` +
+      `</div>` +
+    `</div>`;
+  }
+  function mdRoleSetBusy(pid, busy) {
+    const box = document.querySelector('#md-rows .md-role-ctl[data-md-role-ctl="' + pid + '"]');
+    if (!box) return;
+    box.classList.toggle('sending', !!busy);
+    box.querySelectorAll('button').forEach((el) => { el.disabled = !!busy; });
+  }
+  function mdRoleSend(pid, on) {
+    if (!pid || MD_ROLE_BUSY[pid]) return;
+    if (!S.endpoint) { toast('먼저 ⚙ 설정에서 연결 주소를 넣어 주세요'); return; }
+    on = !!on;
+    MD_ROLE_BUSY[pid] = true;
+    mdRoleSetBusy(pid, true);
+    const ts = Date.now();
+    const body = JSON.stringify({
+      playerId: MD_ROLE_CTRL_PREFIX + pid,
+      heroName: '서브 관리자 제어',
+      worldId: 'md_role',
+      worldTitle: on ? 'subadmin' : 'user',
+      partnerName: '',
+      event: 'role_set',
+      ua: 'app=md_ctrl|role=' + (on ? 'subadmin' : 'user') + '|ts=' + ts
+    });
+    fetch(S.endpoint, {
+      method: 'POST', mode: 'no-cors', keepalive: true,
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+      body: body
+    }).then(() => {
+      delete MD_ROLE_BUSY[pid];
+      MD_ROLE_OVERLAY[pid] = { on: on, at: new Date().toISOString() };
+      try { renderMd(S.data && S.data.md ? S.data.md : emptyMd()); } catch (e) { }
+      toast(on
+        ? '👑 서브 관리자로 지정했어요 — 친구 기기에 전체 GM 권한이 열립니다'
+        : '👑 서브 관리자 해제를 보냈어요 — 친구 기기가 일반 모드로 돌아갑니다');
+    }).catch(() => {
+      delete MD_ROLE_BUSY[pid];
+      mdRoleSetBusy(pid, false);
+      toast('보내지 못했어요 — 연결을 확인해 주세요');
+    });
+  }
+
   /* ua 칸: app=md|id=민수|lv=6|st=13|bt=42|rf=ig|dev=iPhone · Safari (v20 id=닉네임) */
   function mdUaInfo(ua) {
     const o = { app: "", id: "", lv: 0, st: 0, bt: 0, rf: "", dev: "" };
@@ -855,6 +977,9 @@
     /* v33: 각 유저에게 적용된 원격 난이도 설정(__mddiff__ 제어 행의 최신 값) */
     const remoteMap = mdRemoteMap(rawRows);
     players.forEach((p) => { p.remote = remoteMap[p.pid] || null; });
+    /* v35: 각 유저의 서브 관리자 지정 상태(__mdrole__ 제어 행의 최신 값) */
+    const roleMap = mdRoleMap(rawRows);
+    players.forEach((p) => { p.role = roleMap[p.pid] || null; });
     let maxStage = 0, maxTitle = "";
     players.forEach((p) => { if (p.stage > maxStage) { maxStage = p.stage; maxTitle = p.title || ("시즌 " + seasonIdOfStage(p.stage) + " · " + p.stage + "장"); } });
     return {
@@ -1166,6 +1291,7 @@
           '<div class="when" title="' + esc(fmtTime(p.lastAt)) + '">' + esc(rel(p.lastAt)) + "</div>" +
         '</div>' +
         mdDiffCtlHTML(p.pid, p.remote || null) +
+        mdRoleCtlHTML(p.pid, p.role || null) +
         "</div>";
     }).join("");
     /* v33: 🎚️ 적용·기본 버튼 연결 */
@@ -1178,6 +1304,13 @@
     });
     box.querySelectorAll('[data-md-diff-default]').forEach((btn) => {
       btn.onclick = () => mdDiffSend(btn.getAttribute('data-md-diff-default'), MD_DIFF_DEFAULT, true);
+    });
+    /* v35: 👑 서브 관리자 지정/해제 토글 버튼 연결 */
+    box.querySelectorAll('[data-md-role-toggle]').forEach((btn) => {
+      btn.onclick = () => {
+        const pid = btn.getAttribute('data-md-role-toggle');
+        mdRoleSend(pid, btn.getAttribute('data-md-role-next') === 'subadmin');
+      };
     });
   }
 
