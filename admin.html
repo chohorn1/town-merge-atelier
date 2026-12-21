@@ -943,11 +943,29 @@
     if (/%[0-9A-Fa-f]{2}/.test(t)) { try { t = decodeURIComponent(t); } catch (e) { } }
     return t.slice(0, 24);
   }
+  /* 🧹 자동 테스트(sendBeacon)가 라이브 시트에 남긴 더미 '민수' 행 제외 목록 */
+  const MD_TEST_PIDS = [
+    "md_mxvdnu2nqsmj", "md_mxvdot5624qk", "md_mxwcupszsy8n", "md_mxwcve5cbbc4",
+    "md_mxwcvkb67cv7", "md_mxwd4vuy6fup", "md_mxwhhbbc7spu", "md_mxwhjra8z0fg",
+    "md_mxwhk076ies0", "md_mxwhkeubwqwy", "md_mxwhknzdljot", "md_mxwhmd83t6uw"
+  ];
+  /* 방어 가드: 목록에 없는 행이라도 '민수' + 0전 + 0스테이지(시작 전)이면 테스트 더미로 본다.
+     실제 민수가 플레이해서 전투수(bt) 또는 스테이지(st)가 1 이상이면 절대 숨기지 않는다. */
+  function isMdTestRow(r) {
+    const pid = String(r.playerId || "");
+    if (MD_TEST_PIDS.indexOf(pid) >= 0) return true;
+    if (!isMdRow(r)) return false;
+    const info = mdUaInfo(r.ua);
+    const nick = mdNick(info.id || r.heroName || "");
+    const battles = Math.max(num(r.affection), info.bt);
+    const stage = Math.max(num(r.turn), num(r.maxTurn), info.st);
+    return nick === "민수" && battles === 0 && stage === 0;
+  }
   function mdSummary(rawRows) {
     const today = todayKey();
     const byPid = {};
     (rawRows || []).forEach((r) => {
-      if (!isMdRow(r) || isTestRow(r) || isMdCtrlRow(r)) return;
+      if (!isMdRow(r) || isTestRow(r) || isMdCtrlRow(r) || isMdTestRow(r)) return;
       const pid = String(r.playerId || "");
       if (!pid) return;
       const at = String(r.updatedAt || "");
