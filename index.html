@@ -1294,6 +1294,10 @@
 window.__TMA_STATS = (function () {
   var ENDPOINT = "https://script.google.com/macros/s/AKfycbzWZlNqOqDPqt3GKF6Xr4hf9We1c5xZWTXER7AArmwE7S8RGSfpEuqgvpDqvThjXZke/exec";
   var K = { pid: "tma_web_pid", ref: "tma_web_ref", ord: "tma_web_ord", day: "tma_web_day", sess: "tma_web_sess" };
+  /* v102: 접속 시각(관리자 최근 접속) 실시간 반영 — 20초 안 중복 호출만 묶고, 보는 동안 2분마다 갱신 */
+  var VISIT_MIN_GAP = 20000;
+  var VISIT_HEARTBEAT_MS = 120000;
+  var lastVisitAt = 0, lastVisitCh = 0, lastVisitTitle = "";
 
   function rd(store, k) { try { return store.getItem(k) || ""; } catch (e) { return ""; } }
   function wr(store, k, v) { try { store.setItem(k, v); } catch (e) {} }
@@ -1407,14 +1411,20 @@ window.__TMA_STATS = (function () {
   }
 
   return {
-    /* 첫 진입 — 같은 탭 세션과 같은 날에는 한 번만 */
+    /* v102: 접속 시각 갱신 — 예전에는 같은 탭 세션 1번 + '같은 날' 1번만 보내서 그날 두 번째로 앱을
+       열거나 백그라운드에서 돌아와도 관리자 '최근 접속'이 하루 첫 접속 시각에 멈춰 있었다.
+       이제 앱을 열 때마다 · 돌아올 때마다 · 보는 동안 2분마다 · 떠날 때 보낸다(20초 안 중복만 묶음). */
     visit: function (ch, title) {
       try {
-        ch = ch || chapterNow();
-        if (rd(window.sessionStorage, K.sess) === "1") return;
+        if (ch) lastVisitCh = ch;
+        if (title) lastVisitTitle = String(title);
+        ch = ch || lastVisitCh || chapterNow();
+        title = title || lastVisitTitle || "";
+        var now = Date.now();
+        if (lastVisitAt && (now - lastVisitAt) < VISIT_MIN_GAP) return;
         wr(window.sessionStorage, K.sess, "1");
-        if (ls(K.day) === dayKey()) return;
         lsSet(K.day, dayKey());
+        lastVisitAt = now;
         send("visit", ch, title);
       } catch (e) {}
     },
@@ -1435,6 +1445,17 @@ window.__TMA_STATS = (function () {
       return { pid: pid(), ref: ref(), device: device(), ch: chapterNow(), orders: ordersNow(), ua: uaStr(chapterNow()) };
     }
   };
+})();
+/* v102: 접속 시각 갱신 훅 — 포그라운드 복귀 · 화면 이탈 · 오프라인 복원 · 2분 하트비트.
+   홈 화면 바로가기(PWA)는 페이지를 새로 불러오지 않고 돌아오므로 visibilitychange 가 핵심이다. */
+(function () {
+  try {
+    function tmaTouch() { try { window.__TMA_STATS && window.__TMA_STATS.visit(); } catch (e) {} }
+    document.addEventListener("visibilitychange", tmaTouch);   /* visible 복귀 = 지금 시각, hidden 이탈 = 마지막 사용 시각 */
+    window.addEventListener("pagehide", tmaTouch);
+    window.addEventListener("pageshow", function (e) { if (e && e.persisted) tmaTouch(); });
+    setInterval(function () { try { if (document.visibilityState !== "hidden") tmaTouch(); } catch (e) {} }, 120000);
+  } catch (e) {}
 })();
 </script>
 
